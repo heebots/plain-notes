@@ -2,7 +2,7 @@
 
 [Release readiness (한국어)](PUBLIC-RELEASE.ko.md) · [시작하기 (한국어)](START-HERE.ko.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Beta validation](BETA-VALIDATION.md)
 
-**Just notes. Connected to AI.** Plain Notes is a local-first, MIT-licensed notes app. Notes are Markdown files you control. The app runs offline on Windows and Android with no Plain Notes account or server. Optional sync goes through **your own Google Drive**: every device keeps a full copy, so your phone works even when the computer is off (see [Sync with Google Drive](#sync-with-google-drive)). [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
+**Just notes.** Plain Notes is a local-first, MIT-licensed notes app. Notes are Markdown files you control. The app runs offline on Windows and Android with no Plain Notes account or server. Optional sync goes through **your own Google Drive**: every device keeps a full copy, so your phone works even when the computer is off (see [Sync with Google Drive](#sync-with-google-drive)). [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
 ## Windows quick start
 
