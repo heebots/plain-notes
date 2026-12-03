@@ -13,6 +13,7 @@ import { streamNotes } from './portable-export.mjs';
 import { MAX_IMPORT, archivePath } from './zip.mjs';
 import { exportableNotes } from './exchange.mjs';
 import { remoteAccess, isForwarded } from './remote.mjs';
+import { syncService } from './sync.mjs';
 
 const clientDir = fileURLToPath(new URL('../app/', import.meta.url));
 const staticFiles = new Map([
@@ -120,10 +121,11 @@ const filename = req => {
 /**
  * @param {ReturnType<typeof settings>} config
  * @param {number} port
- * @param {{idleShutdown?: number, remotePort?: number}} [options] idleShutdown: stop after this many ms without a
- * request from an open window. remotePort: loopback port a reverse proxy forwards other devices to.
+ * @param {{idleShutdown?: number, remotePort?: number, sync?: Parameters<typeof syncService>[2]}} [options] idleShutdown: stop
+ * after this many ms without a request from an open window. remotePort: loopback port a reverse proxy forwards
+ * other devices to. sync: Google Drive sync options (tests use a stand-in Drive).
  */
-export function startServer(config = settings(), port = 0, {idleShutdown = 0, remotePort = port ? port + 2 : 0} = {}) {
+export function startServer(config = settings(), port = 0, {idleShutdown = 0, remotePort = port ? port + 2 : 0, sync: syncOptions} = {}) {
   const access = remoteAccess(config.data);
   let lastActivity = Date.now();
   let vault = new Vault(config.current());
@@ -153,7 +155,8 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
     const host = '127.0.0.1:' + address.port;
     const origin = 'http://' + host;
     try {
-      const pageNavigation = req.method === 'GET' && ['/', '/pair'].includes(req.url) && req.headers['sec-fetch-mode'] === 'navigate';
+      const pageNavigation = req.method === 'GET' && req.headers['sec-fetch-mode'] === 'navigate' &&
+        (['/', '/pair'].includes(req.url) || (!remote && req.url?.startsWith('/oauth/callback?')));
       /** @type {{id: string} | null} */
       let device = null;
       let pageOrigin = origin;
@@ -173,6 +176,16 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       const {pathname} = url;
       const method = req.method;
       if (pathname === '/favicon.ico' && method === 'GET') { res.writeHead(204).end(); return; }
+      // Google sends the browser back here after sign-in; the one-time state check guards it.
+      if (!remote && pathname === '/oauth/callback' && method === 'GET') {
+        let message = 'Google Drive is connected. You can close this tab and return to Plain Notes.';
+        let ok = true;
+        try { await sync.complete(url); } catch (error) { ok = false; message = error.message; }
+        res.writeHead(ok ? 200 : 400, {'Content-Type': 'text/html; charset=utf-8'});
+        res.end('<!doctype html><meta charset="utf-8"><title>Plain Notes</title><body style="font:16px system-ui;margin:3rem;max-width:36rem">' +
+          '<h1>Plain Notes</h1><p>' + escapeAttribute(message) + '</p></body>');
+        return;
+      }
       if (remote && pathname === '/api/pair' && method === 'POST') {
         const {code, name} = await body(req);
         const paired = access.pair(code, name);
@@ -203,9 +216,18 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       }
       if (req.headers['x-plain-notes'] !== (remote ? access.sessionToken(device) : token)) throw problem(403, 'Invalid local session');
       lastActivity = Date.now();
+      // Edits trigger a Drive sync shortly after they settle.
+      if (method !== 'GET') res.once('finish', () => { if (res.statusCode < 400) sync.touch(); });
       // Server administration stays on the computer that runs Plain Notes.
-      if (remote && (pathname === '/api/quit' || pathname.startsWith('/api/remote') || (pathname === '/api/settings' && method !== 'GET'))) {
+      if (remote && (pathname === '/api/quit' || pathname.startsWith('/api/remote') || pathname.startsWith('/api/sync') || (pathname === '/api/settings' && method !== 'GET'))) {
         throw problem(403, 'Only available on the computer running Plain Notes');
+      }
+      if (pathname === '/api/sync' && method === 'GET') return json(res, sync.status());
+      if (pathname === '/api/sync/connect' && method === 'POST') return json(res, {url: sync.begin(origin + '/oauth/callback')});
+      if (pathname === '/api/sync/run' && method === 'POST') return json(res, await sync.run());
+      if (pathname === '/api/sync/disconnect' && method === 'POST') {
+        const {deleteCloud} = await body(req);
+        return json(res, {...await sync.disconnect({deleteCloud: deleteCloud === true}), ...sync.status()});
       }
       if (pathname === '/api/remote' && method === 'GET') return json(res, remoteSummary());
       if (pathname === '/api/remote' && method === 'POST') {
@@ -369,6 +391,7 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       else res.destroy();
     }
   };
+  const sync = syncService(config, () => vault, syncOptions);
   const server = createServer((req, res) => void handle(req, res, false));
   const remoteServer = createServer((req, res) => void handle(req, res, true));
   for (const listener of [server, remoteServer]) {
@@ -408,7 +431,9 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       }, 30_000) : undefined;
       idleTimer?.unref();
       void syncRemoteListener();
+      void sync.run();
       server.once('close', () => {
+        sync.stop();
         if (remoteServer.listening) remoteServer.close();
         clearInterval(trashTimer);
         clearInterval(idleTimer);
@@ -416,7 +441,7 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       });
       const address = server.address();
       if (!address || typeof address === 'string') { server.close(); reject(new Error('Missing loopback address')); return; }
-      fulfill({server, token, origin: 'http://127.0.0.1:' + address.port, remote: {access, server: remoteServer, ready: syncRemoteListener}});
+      fulfill({server, token, origin: 'http://127.0.0.1:' + address.port, remote: {access, server: remoteServer, ready: syncRemoteListener}, sync});
     });
   });
 }

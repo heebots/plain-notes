@@ -20,7 +20,8 @@ import { webLink } from './rich-format.mjs';
  * historyDialog: HTMLDialogElement, revisionList: HTMLSelectElement, restoreRevisionCopy: HTMLButtonElement,
  * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, quitDialog: HTMLDialogElement, folderDialog: HTMLDialogElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
- * remoteOrigin: HTMLInputElement, remoteEnabled: HTMLInputElement, remotePair: HTMLButtonElement, remoteSave: HTMLButtonElement
+ * remoteOrigin: HTMLInputElement, remoteEnabled: HTMLInputElement, remotePair: HTMLButtonElement, remoteSave: HTMLButtonElement,
+ * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteCloud: HTMLInputElement
  * }} Controls
  */
 /** @template {string} Id @param {Id} id @returns {Id extends keyof Controls ? Controls[Id] : HTMLElement} */
@@ -42,7 +43,9 @@ const serverPreferences = (() => {
   try { return JSON.parse(document.querySelector('meta[name="plain-notes-preferences"]')?.getAttribute('content') || '{}') || {}; }
   catch { return {}; }
 })();
-const appMode = document.querySelector('meta[name="plain-notes-mode"]')?.getAttribute('content') === 'remote' ? 'remote' : 'local';
+// local: the computer running Plain Notes. remote: a paired device using that computer.
+// device: the Android app, which keeps its own copy and syncs through Google Drive.
+const appMode = (mode => ['remote', 'device'].includes(mode) ? mode : 'local')(document.querySelector('meta[name="plain-notes-mode"]')?.getAttribute('content'));
 document.documentElement.dataset.appMode = appMode;
 function preference(key, value) {
   if (value === undefined) return typeof serverPreferences[key] === 'string' ? serverPreferences[key] : null;
@@ -306,8 +309,8 @@ function updateEditorActions() {
   $('favorite').setAttribute('aria-pressed', String(active.favorite));
   $('trash').disabled = Boolean(active.fileConflict) || locked || conflict;
   $('trash').textContent = t(active.deleted ? 'restore' : 'remove');
-  $('deleteForever').hidden = !active.deleted;
-  $('deleteForever').disabled = $('trash').disabled;
+  $('deleteForever').hidden = !active.deleted && !active.fileConflict;
+  $('deleteForever').disabled = active.fileConflict ? locked : $('trash').disabled;
   $('trashRetention').hidden = !active.deleted;
   $('noteHistory').toggleAttribute('disabled', locked || Boolean(active.fileConflict));
   $('recover').disabled = locked;
@@ -1371,7 +1374,7 @@ $('trash').onclick = () => void run(async () => {
   }
 });
 $('deleteForever').onclick = () => {
-  if (!active?.deleted || !window.confirm(t('confirmDeleteForever'))) return;
+  if (!(active?.deleted || active?.fileConflict) || !window.confirm(t('confirmDeleteForever'))) return;
   const {id, revision} = active;
   void run(async () => {
     await api('notes/' + id, {method: 'DELETE', data: {revision}});
@@ -1517,11 +1520,10 @@ $('settings').onclick = () => void run(async () => {
   $('vaultPath').value = config.path;
   $('vaultPath').disabled = config.fixed;
   $('settingsCloud').toggleAttribute('disabled', config.fixed);
-  $('settingsAccountCloud').toggleAttribute('disabled', config.fixed);
   $('settingsLocal').hidden = config.fixed || !config.provider;
   $('settingsLocalHelp').hidden = $('settingsLocal').hidden;
   $('displayName').value = displayName;
-  if (appMode === 'remote') $('vaultPath').disabled = true;
+  if (appMode !== 'local') $('vaultPath').disabled = true;
   else await showRemote(await api('remote'));
   $('settingsDialog').showModal();
 });
@@ -1558,7 +1560,7 @@ $('remotePair').onclick = () => void run(async () => {
   $('pairingCode').hidden = false;
   explain('pairingCodeHint');
 });
-if (appMode === 'remote') $('quit').hidden = true;
+if (appMode !== 'local') $('quit').hidden = true;
 $('quit').onclick = () => void run(async () => {
   if (!await flush()) return;
   await api('quit', {method: 'POST', data: {}});
@@ -1618,7 +1620,62 @@ $('welcomeForm').onsubmit = event => {
   $('welcomeStorage').showModal();
 };
 $('skipWelcome').onclick = () => finishWelcome($('welcomeName').value.trim());
-$('welcomeCloud').onclick = $('settingsAccountCloud').onclick = () => $('cloudAccountDialog').showModal();
+// Google Drive sync: every device keeps a full copy and syncs through the user's own Drive.
+let driveWatch = 0;
+function showDrive(state) {
+  const connected = state.connected;
+  const when = state.lastSync ? new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(state.lastSync)) : '';
+  $('driveStatus').textContent = !state.configured ? t('driveNotConfigured') : !connected ? t('driveNotConnected')
+    : state.syncing ? t('driveSyncing') : state.lastError || (when ? t('driveLastSync', 0).replace('0', when) : t('driveNever'));
+  $('driveStatus').classList.toggle('attention', Boolean(state.lastError) || !state.configured);
+  $('driveConnect').hidden = connected;
+  $('driveConnect').disabled = !state.configured;
+  $('driveSyncNow').hidden = !connected;
+  $('driveDisconnect').hidden = !connected;
+  $('driveDeleteRow').hidden = !connected;
+}
+async function openDrive(parent) {
+  if (appMode === 'remote') return;
+  parent?.close();
+  showDrive(await api('sync'));
+  $('cloudAccountDialog').showModal();
+}
+$('welcomeCloud').onclick = () => void run(async () => {
+  finishWelcome($('welcomeName').value.trim());
+  await openDrive($('welcomeStorage'));
+});
+$('settingsAccountCloud').onclick = () => void run(() => openDrive($('settingsDialog')));
+$('driveConnect').onclick = () => void run(async () => {
+  const {url} = await api('sync/connect', {method: 'POST', data: {}});
+  // On the computer, Google sign-in opens in the browser; the Android app signs in natively.
+  if (url) window.open(url, '_blank', 'noopener');
+  $('driveStatus').textContent = t('driveWaiting');
+  clearInterval(driveWatch);
+  const started = Date.now();
+  driveWatch = window.setInterval(() => void (async () => {
+    const state = await api('sync').catch(() => null);
+    if (!state || Date.now() - started > 10 * 60_000) { clearInterval(driveWatch); return; }
+    if (state.connected) {
+      showDrive(state);
+      if (state.lastSync) { clearInterval(driveWatch); await refresh(); }
+    }
+  })(), 2000);
+});
+$('driveSyncNow').onclick = () => void run(async () => {
+  $('driveStatus').textContent = t('driveSyncing');
+  showDrive(await api('sync/run', {method: 'POST', data: {}}).then(() => api('sync')));
+  await refresh();
+});
+$('driveDisconnect').onclick = () => {
+  const deleteCloud = $('driveDeleteCloud').checked;
+  if (!window.confirm(t('driveConfirmDisconnect'))) return;
+  if (deleteCloud && !window.confirm(t('driveConfirmDelete'))) return;
+  void run(async () => {
+    showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud}}));
+    $('driveDeleteCloud').checked = false;
+  });
+};
+$('cloudAccountDialog').addEventListener('close', () => clearInterval(driveWatch));
 function returnToWelcomeName() {
   $('welcomeStorage').close();
   $('welcomeDialog').showModal();
@@ -1745,6 +1802,11 @@ window.addEventListener('beforeunload', event => {
     event.preventDefault();
     event.returnValue = '';
   }
+});
+// The Android app's background sync changed notes: show them.
+window.addEventListener('plain-notes-synced', event => {
+  const detail = /** @type {CustomEvent} */ (event).detail || {};
+  if (detail.downloaded || detail.deletedHere || detail.conflicts) void refresh();
 });
 window.addEventListener('focus', () => {
   if (!locked && !draggedNotes.length && !connectionNotice) void refresh().catch(failed);

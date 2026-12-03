@@ -54,6 +54,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/build-android-assets.mjs
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       # Signing secrets are optional: without them the workflow produces a debug APK for testing.
       - name: Prepare release signing key

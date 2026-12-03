@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0-alpha.1
+
+- **Sync with Google Drive.** Every device keeps a full copy and syncs through the user's own Google Drive (`drive.file` scope: Plain Notes sees only its own folder). The phone works offline and without the computer. Edits on two devices never overwrite each other; the losing version becomes a read-only conflict copy on every device, which can now be deleted after review.
+- **Android app works offline.** The interface and the notes live on the phone; Google sign-in uses Google Play services. Replaces the shell that needed the computer to be on.
+- **Complete deletion.** Deleting forever (or emptying Trash, or the 30-day expiry) removes the note, its history and unused attachments on this device, permanently in Google Drive, and on the other devices. Disconnecting can also delete the Drive copy for all devices.
+- **Uninstall can delete notes.** The Windows uninstaller asks, defaulting to No, whether to delete notes and settings in `%LOCALAPPDATA%\Plain Notes`. New guide: docs/DATA-AND-DELETION (Korean and English).
+- Shared note format module used by the desktop app, the Android app and sync; Google Cloud setup guide for maintainers (docs/GOOGLE-DRIVE-SETUP).
+- The browser-based "use this computer from elsewhere" mode remains as an advanced option for iPhone and other computers.
+
 ## 0.2.0-alpha.1
 
 - **Use from other devices.** The computer running Plain Notes can serve your phone and other computers through your own HTTPS reverse proxy (Tailscale Serve recommended). Devices pair with a one-time code under Settings → Other devices and can be removed at any time. The app still listens only on loopback; remote requests arrive on a separate port that requires a paired device.

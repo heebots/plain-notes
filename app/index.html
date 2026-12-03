@@ -23,7 +23,7 @@
       <button class="mobile-only mobile-back" id="mobileMenuBack" type="button" data-text="backToNotes"></button>
       <button id="home" class="brand" type="button"><span class="mark" aria-hidden="true"><span class="disk"></span></span><strong id="brandName" dir="auto">Plain Notes</strong></button>
       <button id="new" class="primary"><span aria-hidden="true">+</span><span data-text="newNote"></span></button>
-      <div id="transfer">
+      <div id="transfer" class="desktop-only">
         <button id="transferToggle" type="button" aria-controls="transferActions" aria-expanded="false"><span data-text="transfer"></span><span class="transfer-chevron" aria-hidden="true"></span></button>
         <div id="transferActions" class="transfer-actions" hidden>
           <button id="import" type="button" data-text="import"></button>
@@ -210,10 +210,10 @@
         <label><span data-text="appearance"></span><select id="theme"><option value="system" data-text="system"></option><option value="light" data-text="light"></option><option value="dark" data-text="dark"></option></select></label>
       </div>
       <label><span data-text="editorSize"></span><select id="editorSize"><option value="small" data-text="sizeSmall"></option><option value="medium" data-text="sizeMedium"></option><option value="large" data-text="sizeLarge"></option></select></label>
+      <div class="remote-hidden"><button id="settingsAccountCloud" type="button" class="primary" data-text="connectCloud"></button></div>
       <div id="storageSettings" class="local-only">
       <label><span data-text="storage"></span><input id="vaultPath" required></label>
       <p class="hint" data-text="vaultHelp"></p>
-      <button id="settingsAccountCloud" type="button" data-text="connectCloud"></button>
       <button id="settingsCloud" type="button" data-text="desktopSyncFolder"></button>
       <button id="settingsLocal" type="button" data-text="disconnectCloud" aria-describedby="settingsLocalHelp" hidden></button>
       <p id="settingsLocalHelp" class="hint" data-text="disconnectCloudHelp" hidden></p>
@@ -252,8 +252,15 @@
   </dialog>
   <dialog id="cloudAccountDialog" aria-labelledby="cloudAccountHeading">
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
-    <p class="hint" data-text="cloudAccountUnavailable"></p>
-    <div class="dialog-actions"><button type="button" data-close class="primary" data-text="close"></button></div>
+    <p class="hint" data-text="driveSyncHelp"></p>
+    <p id="driveStatus" class="drive-status" role="status"></p>
+    <label class="check" id="driveDeleteRow" hidden><input id="driveDeleteCloud" type="checkbox"> <span data-text="driveDeleteCloud"></span></label>
+    <div class="dialog-actions">
+      <button type="button" data-close data-text="close"></button>
+      <button id="driveDisconnect" type="button" data-text="driveDisconnect" hidden></button>
+      <button id="driveSyncNow" type="button" data-text="driveSyncNow" hidden></button>
+      <button id="driveConnect" type="button" class="primary" data-text="driveConnect"></button>
+    </div>
   </dialog>
   <dialog id="cloudDialog" aria-labelledby="cloudHeading">
     <form id="cloudForm">

@@ -37,6 +37,15 @@ jobs:
             [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:CERTIFICATE_BASE64))
             "WINDOWS_CERTIFICATE_PATH=$path" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           }
+      - name: Add the Google client for Drive sync
+        shell: pwsh
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          if ($env:GOOGLE_CLIENT_ID) {
+            @{clientId = $env:GOOGLE_CLIENT_ID; clientSecret = $env:GOOGLE_CLIENT_SECRET} | ConvertTo-Json | Set-Content -LiteralPath src/google-client.json -Encoding utf8
+          } else { Write-Warning 'GOOGLE_DESKTOP_CLIENT_ID is not set: this build cannot connect Google Drive.' }
       - shell: pwsh
         env:
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
@@ -58,6 +67,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/build-android-assets.mjs
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build signed APK
         env:

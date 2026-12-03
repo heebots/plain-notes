@@ -1,18 +1,20 @@
 # Plain Notes for Android
 
-A thin app around the Plain Notes web interface served by **your own computer**. The phone keeps no notes of its own: it opens the HTTPS address of the computer running Plain Notes (see "Use from other devices" in the main README), pairs once with a code, and then shows the same vault as the computer.
+The Android app bundles the Plain Notes interface and keeps notes on the phone, in the same format as the desktop vault, so it works offline and without the computer. **Settings → Sync with Google Drive** connects the user's own Google Drive; the phone, the computer and other devices then keep each other up to date (see the main README).
 
-- HTTPS only, system certificates only. Invalid certificates are refused.
-- Navigation stays on the configured address; other links open in the browser.
-- Native helpers: file picker for attachments and imports, Downloads for exports and attachments.
-- No analytics, no third-party services, no backup of app data (`allowBackup="false"`).
+- Notes live in the app's private storage (WebView IndexedDB) and are excluded from Android backup. Uninstalling the app deletes them; the copy in Google Drive stays until the user deletes it.
+- Network access is limited by the page's Content Security Policy to `https://www.googleapis.com`. Google sign-in uses Google Play services (Google Identity Services, scope `drive.file`); the app stores no Google token.
+- Native helpers: Google sign-in, the file picker for attachments, saving attachments to Downloads.
 - Android 10 (API 29) or later.
+
+The Google Cloud Android OAuth client must list package `org.plainnotes.app` and the SHA-1 of the signing key; see [docs/GOOGLE-DRIVE-SETUP.md](../docs/GOOGLE-DRIVE-SETUP.md).
 
 ## Build
 
-JDK 17, Gradle 8.9, Android SDK Platform 35 and Build Tools 35.0.0.
+JDK 17, Gradle 8.9, Android SDK Platform 35 and Build Tools 35.0.0. The web interface is copied from `app/` first:
 
 ```
+node scripts/build-android-assets.mjs
 gradle -p android :app:assembleDebug     # android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
