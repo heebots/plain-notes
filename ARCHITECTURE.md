@@ -10,6 +10,10 @@ Plain Notes runs in a regular browser against a local Node.js process. It binds 
 | src/exchange.mjs and src/zip.mjs | Import adapters and bounded ZIP handling |
 | src/settings.mjs | Local device settings and selected vault path |
 | src/ai.mjs and src/mcp.mjs | Capture validation and optional stdio MCP bridge |
+| app/note-format.mjs | Note file format shared by desktop, Android and sync (pure JavaScript, including SHA-256) |
+| app/sync-core.mjs, app/drive-client.mjs | Two-way sync engine and minimal Google Drive v3 client (fetch only) |
+| app/device-backend.mjs | The Android app's on-device vault (IndexedDB) answering the same /api routes |
+| src/sync.mjs, src/google-auth.mjs | Desktop Google sign-in (PKCE, loopback) and sync scheduling |
 | src/remote.mjs | Remote access for paired devices: HTTPS reverse-proxy origin, pairing codes, hashed device credentials, per-device session tokens |
 | android/ | Android shell app: WebView restricted to the configured HTTPS origin, file chooser, downloads |
 | installer/ | Inno Setup script for the per-user Windows installer |
@@ -47,3 +51,7 @@ The browser form and MCP use the same capture service. An external AI supplies t
 ## Remote access
 
 The app listens only on loopback. Port 43147 serves the local window and refuses any request that carries reverse-proxy headers. When the user enables access from other devices, a second loopback listener (43149) opens for the user's HTTPS reverse proxy (Tailscale Serve, Caddy, Cloudflare Tunnel). Every request on it must carry a paired device cookie (`HttpOnly; Secure; SameSite=Strict`, 256-bit secret stored as a SHA-256 hash in `remote.json`). Unpaired requests receive only the pairing page. Pairing codes are 8 characters from a 31-symbol alphabet, valid for 10 minutes and for five wrong attempts. The app page served to a device carries a per-device session token (HMAC of the device id) that API calls must echo, and state-changing requests must come from the configured origin. Paired devices cannot change the vault, read its path, quit the app or manage devices. Idle shutdown is disabled while remote access is on.
+
+## Google Drive sync
+
+Every device keeps a complete vault. `app/sync-core.mjs` compares, per path (`notes/*.md`, `files/<sha256>`, `folders/<sha256>.json`), the local SHA-256 and the Drive MD5 with the values recorded at that device's last sync. Changes on one side are copied to the other; changes on both sides keep the local version and save the remote one as a conflict copy (`notes/<id> (conflict from Drive …).md`), which is uploaded so every device sees it; a deletion propagates only if the other side is unchanged. Attachments are content-addressed and verified on download. Deletions in Drive are permanent. The desktop store hashes files with a size/mtime cache and removes local history when a note is deleted elsewhere. The Android app runs the same engine against IndexedDB. Drive access uses only the `drive.file` scope; the desktop app and the Android app must share one Google Cloud project.

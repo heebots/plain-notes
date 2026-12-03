@@ -17,3 +17,5 @@ android/.gradle/
 android/app/build/
 remote.json
 preferences.json
+android/app/src/main/assets/www/
+src/google-client.json

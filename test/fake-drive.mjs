@@ -1,0 +1,133 @@
+import { createServer } from 'node:http';
+import { createHash, randomBytes } from 'node:crypto';
+
+// A small in-memory stand-in for the parts of Google Drive v3 and Google OAuth that
+// Plain Notes uses, so sync can be tested end to end without the network.
+export async function fakeDrive({pageSize = 3} = {}) {
+  const files = new Map();
+  const sessions = new Map();
+  const tokens = new Set();
+  const stats = {requests: 0, uploads: 0, deletes: 0, resumable: 0, unauthorized: 0};
+  let next = 1;
+  const md5 = data => createHash('md5').update(data).digest('hex');
+  const issue = () => { const value = 'access-' + randomBytes(8).toString('hex'); tokens.add(value); return value; };
+  const children = id => [...files.values()].filter(file => file.parents.includes(id));
+  function remove(id) {
+    for (const child of children(id)) remove(child.id);
+    files.delete(id);
+  }
+  function matches(file, q) {
+    for (const [, key, value] of q.matchAll(/appProperties has \{ key='([^']+)' and value='([^']+)' \}/g)) {
+      if (file.appProperties?.[key] !== value) return false;
+    }
+    const parent = q.match(/'([^']+)' in parents/)?.[1];
+    if (parent && !file.parents.includes(parent)) return false;
+    const mime = q.match(/mimeType='([^']+)'/)?.[1];
+    if (mime && file.mimeType !== mime) return false;
+    return true;
+  }
+  const view = file => ({id: file.id, name: file.name, mimeType: file.mimeType, appProperties: file.appProperties,
+    ...(file.data ? {md5Checksum: md5(file.data), size: String(file.data.length)} : {})});
+  function parseMultipart(body, type) {
+    const boundary = type.match(/boundary=(.+)$/)[1];
+    const text = body.toString('latin1');
+    const parts = text.split('--' + boundary).slice(1, -1);
+    const meta = JSON.parse(Buffer.from(parts[0].split('\r\n\r\n').slice(1).join('\r\n\r\n').replace(/\r\n$/, ''), 'latin1').toString('utf8'));
+    const media = parts[1].slice(parts[1].indexOf('\r\n\r\n') + 4).replace(/\r\n$/, '');
+    return {meta, data: Buffer.from(media, 'latin1')};
+  }
+  const server = createServer(async (req, res) => {
+    stats.requests++;
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks);
+    const url = new URL(req.url, 'http://drive.test');
+    // Like Google's APIs, allow calls from a web page (the Android app's WebView).
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Expose-Headers', 'Location');
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {'Access-Control-Allow-Methods': 'GET,POST,PATCH,PUT,DELETE', 'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Upload-Content-Length'});
+      return res.end();
+    }
+    const send = (status, value, headers = {}) => {
+      res.writeHead(status, {'Content-Type': 'application/json', ...headers});
+      res.end(value === undefined ? '' : JSON.stringify(value));
+    };
+    if (url.pathname === '/token') {
+      const form = new URLSearchParams(body.toString());
+      if (form.get('grant_type') === 'authorization_code' && form.get('code') === 'good-code' && form.get('code_verifier')) {
+        return send(200, {access_token: issue(), refresh_token: 'refresh-1', expires_in: 3600, token_type: 'Bearer', scope: 'https://www.googleapis.com/auth/drive.file'});
+      }
+      if (form.get('grant_type') === 'refresh_token' && form.get('refresh_token') === 'refresh-1') return send(200, {access_token: issue(), expires_in: 3600});
+      return send(400, {error: 'invalid_grant'});
+    }
+    if (url.pathname === '/revoke') return send(200, {});
+    if (url.pathname.startsWith('/upload/session/')) {
+      const session = sessions.get(url.pathname.split('/').pop());
+      if (!session) return send(404, {});
+      sessions.delete(url.pathname.split('/').pop());
+      stats.uploads++;
+      const file = session.id ? files.get(session.id) : {id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: {}};
+      file.data = body;
+      files.set(file.id, file);
+      return send(200, view(file));
+    }
+    const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
+    if (!tokens.has(auth)) { stats.unauthorized++; return send(401, {error: 'unauthorized'}); }
+    const id = url.pathname.match(/\/files\/([^/]+)$/)?.[1];
+    if (url.pathname === '/drive/v3/files' && req.method === 'GET') {
+      const q = url.searchParams.get('q') || '';
+      const all = [...files.values()].filter(file => matches(file, q)).sort((a, b) => a.id.localeCompare(b.id));
+      const start = Number(url.searchParams.get('pageToken') || 0);
+      const page = all.slice(start, start + pageSize);
+      return send(200, {files: page.map(view), ...(start + pageSize < all.length ? {nextPageToken: String(start + pageSize)} : {})});
+    }
+    if (url.pathname === '/drive/v3/files' && req.method === 'POST') {
+      const meta = JSON.parse(body.toString());
+      const file = {id: 'f' + next++, name: meta.name, mimeType: meta.mimeType, parents: meta.parents || [], appProperties: meta.appProperties || {}};
+      files.set(file.id, file);
+      return send(200, view(file));
+    }
+    if (url.pathname.startsWith('/upload/drive/v3/files')) {
+      const type = url.searchParams.get('uploadType');
+      if (id && !files.has(id)) return send(404, {});
+      if (type === 'resumable') {
+        stats.resumable++;
+        const sid = randomBytes(6).toString('hex');
+        sessions.set(sid, {id, meta: body.length ? JSON.parse(body.toString()) : {}});
+        return send(200, undefined, {Location: 'http://' + req.headers.host + '/upload/session/' + sid});
+      }
+      const {meta, data} = parseMultipart(body, req.headers['content-type']);
+      stats.uploads++;
+      const file = id ? files.get(id) : {id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: {}};
+      file.data = data;
+      files.set(file.id, file);
+      return send(200, view(file));
+    }
+    if (id && req.method === 'GET' && url.searchParams.get('alt') === 'media') {
+      const file = files.get(id);
+      if (!file) return send(404, {});
+      res.writeHead(200, {'Content-Type': 'application/octet-stream'});
+      return res.end(file.data);
+    }
+    if (id && req.method === 'DELETE') {
+      if (!files.has(id)) return send(404, {});
+      stats.deletes++;
+      remove(id);
+      res.writeHead(204).end();
+      return;
+    }
+    send(400, {error: 'unsupported ' + req.method + ' ' + url.pathname});
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  return {
+    base, server, files, stats,
+    urls: {authorization: base + '/auth', token: base + '/token', revoke: base + '/revoke'},
+    token: async () => [...tokens][0] || issue(),
+    expireTokens: () => tokens.clear(),
+    issue,
+    byName: name => [...files.values()].filter(file => file.name === name),
+    close: () => new Promise(resolve => server.close(resolve)),
+  };
+}

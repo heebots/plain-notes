@@ -327,7 +327,7 @@ dialog input, dialog select, dialog textarea { width: 100%; border: 1px solid va
 .pairing-code { font: 600 1.6rem/1.2 ui-monospace, monospace; letter-spacing: .12em; }
 fieldset.remote { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
 
-:root[data-app-mode="remote"] .local-only { display: none !important; }
+:root[data-app-mode="remote"] .remote-hidden, :root[data-app-mode="remote"] .local-only, :root[data-app-mode="device"] .local-only, :root[data-app-mode="device"] .desktop-only { display: none !important; }
 .check { display: flex !important; align-items: center; justify-content: flex-start; gap: .45rem; }
 .check input { width: auto !important; flex: none; margin: 0; }
 .check span { flex: 1; text-align: start; }

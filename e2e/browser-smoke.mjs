@@ -68,9 +68,10 @@ try {
   await page.locator('#welcomeCloud').click();
   await page.locator('#cloudAccountDialog').waitFor({state:'visible'});
   assert.equal(await page.locator('#cloudPath').isVisible(), false);
+  // The test build has no Google client: the sync screen says so and cannot connect.
+  await wait('#driveStatus', 'This build has no Google client configured');
+  assert.equal(await page.locator('#driveConnect').isDisabled(), true);
   await page.locator('#cloudAccountDialog button[data-close]').click();
-  await page.locator('#welcomeStorage').waitFor({state:'visible'});
-  await page.locator('#skipWelcome').click();
   await wait('#brandName', 'Alex’s Notes');
   await wait('#empty p', 'Write down your thoughts, paste text from articles or conversations, or import existing notes.');
   assert.equal(await page.locator('#empty .mark').evaluate(mark => getComputedStyle(mark).backgroundColor), 'rgba(0, 0, 0, 0)');

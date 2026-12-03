@@ -1,75 +1,72 @@
 package org.plainnotes.app;
 
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.content.IntentSender;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Insets;
 import android.net.Uri;
-import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.MediaStore;
-import android.text.InputType;
 import android.util.Base64;
-import android.view.Gravity;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
-import android.webkit.SslErrorHandler;
-import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.webkit.WebViewAssetLoader;
+
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.Scope;
+
+import org.json.JSONObject;
+
 import java.io.OutputStream;
+import java.util.Collections;
 import java.util.Locale;
 
 /**
- * A thin shell around the Plain Notes web app served by the user's own computer.
- *
- * The phone stores no notes itself. It opens one HTTPS address (the user's reverse
- * proxy in front of Plain Notes), keeps navigation on that origin, and offers two
- * native helpers the web page cannot do inside a WebView: choosing files and saving
- * downloads.
+ * Plain Notes for Android. The interface is bundled in the app and notes are stored
+ * on the phone (WebView IndexedDB), so it works offline and without the computer.
+ * Google Drive sync runs in the web code; this activity only supplies what a WebView
+ * cannot do itself: Google sign-in, the file picker, and saving files to Downloads.
  */
 public class MainActivity extends Activity {
-    private static final String PREFERENCES = "plain-notes";
-    private static final String SERVER = "server";
+    static final String APP_ORIGIN = "https://appassets.androidplatform.net";
+    static final String START_URL = APP_ORIGIN + "/assets/www/index.html";
+    static final String DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
     private static final int FILE_CHOOSER = 1;
+    private static final int AUTHORIZE = 2;
     private static final int MAX_BRIDGE_BYTES = 30 * 1024 * 1024;
 
-    private FrameLayout root;
     private WebView webView;
-    private String serverOrigin;
-    /** Origin of the page currently shown; the JavaScript bridge only answers this origin. */
+    private WebViewAssetLoader assets;
+    /** Origin of the page shown; the JavaScript bridge answers only the bundled app. */
     private volatile String pageOrigin = "";
     private ValueCallback<Uri[]> pendingFiles;
+    private int pendingAuthorization = -1;
     private final boolean korean = Locale.getDefault().getLanguage().equals("ko");
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (getActionBar() != null) getActionBar().hide();
-        root = new FrameLayout(this);
+        FrameLayout root = new FrameLayout(this);
         // Android 15 draws apps edge to edge; keep content clear of the system bars and keyboard.
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -80,133 +77,11 @@ public class MainActivity extends Activity {
             return insets;
         });
         setContentView(root);
-        serverOrigin = preferences().getString(SERVER, "");
-        if (serverOrigin.isEmpty()) showSetup(null);
-        else showApp(state);
-    }
-
-    private SharedPreferences preferences() {
-        return getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-    }
-
-    private String text(String english, String korean) {
-        return this.korean ? korean : english;
-    }
-
-    /** Accept only an https origin with no credentials, path, query or fragment. */
-    static String validOrigin(String input) {
-        if (input == null) return null;
-        String value = input.trim();
-        if (!value.contains("://")) value = "https://" + value;
-        Uri uri = Uri.parse(value);
-        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getHost().isEmpty()) return null;
-        if (uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) return null;
-        String path = uri.getPath();
-        if (path != null && !path.isEmpty() && !path.equals("/")) return null;
-        String origin = "https://" + uri.getHost().toLowerCase(Locale.ROOT);
-        if (uri.getPort() != -1 && uri.getPort() != 443) origin += ":" + uri.getPort();
-        return origin;
-    }
-
-    private static String originOf(String url) {
-        if (url == null) return "";
-        Uri uri = Uri.parse(url);
-        if (uri.getScheme() == null || uri.getHost() == null) return "";
-        String origin = uri.getScheme().toLowerCase(Locale.ROOT) + "://" + uri.getHost().toLowerCase(Locale.ROOT);
-        int port = uri.getPort();
-        if (port != -1 && !(port == 443 && "https".equalsIgnoreCase(uri.getScheme()))) origin += ":" + port;
-        return origin;
-    }
-
-    private void showSetup(String error) {
-        if (webView != null) {
-            root.removeView(webView);
-            webView.destroy();
-            webView = null;
-        }
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setGravity(Gravity.CENTER_VERTICAL);
-        int padding = dp(24);
-        form.setPadding(padding, padding, padding, padding);
-
-        TextView title = new TextView(this);
-        title.setText("Plain Notes");
-        title.setTextSize(26);
-        form.addView(title);
-
-        TextView intro = new TextView(this);
-        intro.setText(text(
-            "Enter the https:// address of the computer that runs Plain Notes (Settings → Other devices on that computer).",
-            "Plain Notes가 실행 중인 컴퓨터의 https:// 주소를 입력하세요. (그 컴퓨터의 설정 → 다른 기기)"));
-        intro.setPadding(0, dp(12), 0, dp(12));
-        form.addView(intro);
-
-        EditText address = new EditText(this);
-        address.setHint("https://my-pc.tailnet.ts.net");
-        address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        address.setSingleLine(true);
-        address.setText(serverOrigin);
-        form.addView(address);
-
-        TextView message = new TextView(this);
-        message.setText(error == null ? "" : error);
-        message.setPadding(0, dp(8), 0, dp(8));
-        form.addView(message);
-
-        Button connect = new Button(this);
-        connect.setText(text("Connect", "연결"));
-        connect.setOnClickListener(view -> {
-            String origin = validOrigin(address.getText().toString());
-            if (origin == null) {
-                message.setText(text("Use an https:// address without a path.", "경로 없이 https:// 주소를 입력하세요."));
-                return;
-            }
-            if (!origin.equals(serverOrigin)) {
-                // A different server must not receive the previous server's device cookie.
-                CookieManager.getInstance().removeAllCookies(null);
-            }
-            serverOrigin = origin;
-            preferences().edit().putString(SERVER, origin).apply();
-            root.removeAllViews();
-            showApp(null);
-        });
-        form.addView(connect);
-        root.removeAllViews();
-        root.addView(form, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    private void showError(String detail) {
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        int padding = dp(24);
-        panel.setPadding(padding, padding, padding, padding);
-        TextView message = new TextView(this);
-        message.setText(text(
-            "Plain Notes on your computer cannot be reached. Check that the computer is on, Plain Notes is running, and this phone can reach " + serverOrigin + ".",
-            "컴퓨터의 Plain Notes에 연결할 수 없습니다. 컴퓨터가 켜져 있고 Plain Notes가 실행 중인지, 이 휴대폰에서 " + serverOrigin + "에 접속할 수 있는지 확인하세요.")
-            + (detail == null ? "" : "\n\n" + detail));
-        message.setGravity(Gravity.CENTER);
-        panel.addView(message);
-        Button retry = new Button(this);
-        retry.setText(text("Try again", "다시 시도"));
-        retry.setOnClickListener(view -> {
-            root.removeView(panel);
-            webView.setVisibility(View.VISIBLE);
-            webView.loadUrl(serverOrigin + "/");
-        });
-        panel.addView(retry);
-        Button change = new Button(this);
-        change.setText(text("Change address", "주소 변경"));
-        change.setOnClickListener(view -> showSetup(null));
-        panel.addView(change);
-        webView.setVisibility(View.GONE);
-        root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    private void showApp(Bundle state) {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+
+        assets = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -217,19 +92,19 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setGeolocationEnabled(false);
-        settings.setSaveFormData(false);
-
-        CookieManager cookies = CookieManager.getInstance();
-        cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(webView, false);
 
         webView.addJavascriptInterface(new Bridge(), "PlainNotesAndroid");
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assets.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                if (originOf(url.toString()).equals(serverOrigin)) return false;
-                // Everything else opens outside the app, and only web links are allowed.
+                if (APP_ORIGIN.equals(originOf(url))) return false;
+                // Links in notes open in the browser; only web links are allowed.
                 String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
                 if (scheme.equals("https") || scheme.equals("http")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, url)); } catch (ActivityNotFoundException ignored) { }
@@ -239,19 +114,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                pageOrigin = originOf(url);
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) showError(String.valueOf(error.getDescription()));
-            }
-
-            @Override
-            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                // Never accept an invalid certificate: that is exactly what an attacker would present.
-                handler.cancel();
-                showError(text("The server's HTTPS certificate is not valid.", "서버의 HTTPS 인증서가 올바르지 않습니다."));
+                pageOrigin = originOf(Uri.parse(url));
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -271,21 +134,52 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) -> {
-            if (!originOf(url).equals(serverOrigin)) return;
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-            String cookie = CookieManager.getInstance().getCookie(url);
-            if (cookie != null) request.addRequestHeader("Cookie", cookie);
-            request.addRequestHeader("User-Agent", userAgent);
-            String name = URLUtil.guessFileName(url, contentDisposition, mimeType);
-            request.setTitle(name);
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
-            ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
-            Toast.makeText(this, text("Downloading ", "다운로드 중: ") + name, Toast.LENGTH_SHORT).show();
-        });
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        if (state == null || webView.restoreState(state) == null) webView.loadUrl(serverOrigin + "/");
+        if (state == null || webView.restoreState(state) == null) webView.loadUrl(START_URL);
+    }
+
+    private static String originOf(Uri uri) {
+        if (uri == null || uri.getScheme() == null || uri.getHost() == null) return "";
+        String origin = uri.getScheme().toLowerCase(Locale.ROOT) + "://" + uri.getHost().toLowerCase(Locale.ROOT);
+        if (uri.getPort() != -1) origin += ":" + uri.getPort();
+        return origin;
+    }
+
+    private String text(String english, String korean) {
+        return this.korean ? korean : english;
+    }
+
+    /** Ask Google for a drive.file access token, showing the consent screen only when allowed. */
+    private void requestToken(int id, boolean interactive) {
+        AuthorizationRequest request = AuthorizationRequest.builder()
+            .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_FILE)))
+            .build();
+        Identity.getAuthorizationClient(this).authorize(request)
+            .addOnSuccessListener(result -> {
+                if (result.hasResolution()) {
+                    if (!interactive || result.getPendingIntent() == null) {
+                        reply(id, null, text("Sign in to Google again from Settings.", "설정에서 Google에 다시 로그인하세요."));
+                        return;
+                    }
+                    try {
+                        pendingAuthorization = id;
+                        startIntentSenderForResult(result.getPendingIntent().getIntentSender(), AUTHORIZE, null, 0, 0, 0, null);
+                    } catch (IntentSender.SendIntentException error) {
+                        pendingAuthorization = -1;
+                        reply(id, null, error.getMessage());
+                    }
+                } else {
+                    reply(id, result.getAccessToken(), null);
+                }
+            })
+            .addOnFailureListener(error -> reply(id, null, error.getMessage()));
+    }
+
+    private void reply(int id, String token, String error) {
+        String script = "window.__plainNotesAuthResult && window.__plainNotesAuthResult(" + id + ","
+            + (token == null ? "null" : JSONObject.quote(token)) + ","
+            + (error == null ? "null" : JSONObject.quote(error)) + ")";
+        runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(script, null); });
     }
 
     @Override
@@ -297,20 +191,27 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != FILE_CHOOSER || pendingFiles == null) return;
-        pendingFiles.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
-        pendingFiles = null;
+        if (requestCode == FILE_CHOOSER && pendingFiles != null) {
+            pendingFiles.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            pendingFiles = null;
+        } else if (requestCode == AUTHORIZE && pendingAuthorization != -1) {
+            int id = pendingAuthorization;
+            pendingAuthorization = -1;
+            try {
+                AuthorizationResult result = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);
+                reply(id, result.getAccessToken(), null);
+            } catch (ApiException error) {
+                reply(id, null, text("Google sign-in was cancelled.", "Google 로그인이 취소되었습니다."));
+            }
+        }
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView == null) { super.onBackPressed(); return; }
         // Let the app close an open note or menu first; otherwise leave the app.
         webView.evaluateJavascript("typeof window.plainNotesBack === 'function' && window.plainNotesBack()", handled -> {
-            if ("true".equals(handled)) return;
-            if (webView.canGoBack()) webView.goBack();
-            else MainActivity.super.onBackPressed();
+            if (!"true".equals(handled)) MainActivity.super.onBackPressed();
         });
     }
 
@@ -320,15 +221,23 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    /** Saves files the web page created in memory (attachments), which a WebView cannot download itself. */
+    /** Native helpers for the bundled web app. Every method checks that the bundled app is the caller. */
     private final class Bridge {
         @JavascriptInterface
+        public void authorize(int id, boolean interactive) {
+            if (!APP_ORIGIN.equals(pageOrigin)) return;
+            runOnUiThread(() -> requestToken(id, interactive));
+        }
+
+        @JavascriptInterface
+        public void signOut() {
+            // Plain Notes keeps no Google token on the phone; access can be removed under
+            // Google Account → Security → Third-party connections.
+        }
+
+        @JavascriptInterface
         public boolean saveFile(String name, String mimeType, String base64) {
-            if (!serverOrigin.equals(pageOrigin) || base64 == null || base64.length() > MAX_BRIDGE_BYTES * 4 / 3 + 4) return false;
+            if (!APP_ORIGIN.equals(pageOrigin) || base64 == null || base64.length() > MAX_BRIDGE_BYTES * 4 / 3 + 4) return false;
             String safeName = name == null ? "attachment" : name.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_");
             if (safeName.isEmpty() || safeName.length() > 200) safeName = "attachment";
             try {

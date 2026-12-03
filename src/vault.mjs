@@ -1,12 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync, openSync, closeSync, fsyncSync, lstatSync, unlinkSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 
-export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+import { uuid, hashPattern, problem, safeName, normalize, encode, decode as decodeWith, folderName } from '../app/note-format.mjs';
+export { uuid, hashPattern, problem, safeName, normalize, encode, folderName };
 export const digest = value => createHash('sha256').update(value).digest('hex');
-export const hashPattern = /^[a-f0-9]{64}$/;
-export const problem = (status, message) => Object.assign(new Error(message), {status});
+/** Parse a note file. Uses Node's native SHA-256 for the revision. */
+export const decode = (raw, id, fallback) => decodeWith(raw, id, fallback, digest);
 export const vaultPaths = ['notes', 'files', 'history', 'folders'];
 export const folderMarker = /^folders\/([a-f0-9]{64})\.json$/;
 export function selectionIds(value, allowCopies = false) {
@@ -16,53 +17,9 @@ export function selectionIds(value, allowCopies = false) {
   }
   return [...new Set(value)];
 }
-export const safeName = name => basename(String(name).replaceAll('\\', '/')).replace(/[\x00-\x1f\x7f]/g, '').slice(0, 220) || 'attachment';
-const header = '<!-- plain-notes ';
 const now = () => new Date().toISOString();
 const trashLifetime = 30 * 24 * 60 * 60 * 1000;
 const cleanText = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
-const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : now();
-const link = value => {
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
-  } catch { return ''; }
-};
-export function normalize(input, id) {
-  input = input && typeof input === 'object' ? input : {};
-  return {
-    id,
-    title: cleanText(input.title, 300),
-    body: typeof input.body === 'string' ? input.body.slice(0, 2_000_000) : '',
-    folder: cleanText(input.folder, 240),
-    tags: Array.isArray(input.tags) ? [...new Set(input.tags.slice(0, 100).map(tag => cleanText(tag, 80)).filter(Boolean))] : [],
-    favorite: input.favorite === true,
-    created: date(input.created),
-    updated: date(input.updated),
-    source: link(input.source),
-    deleted: input.deleted === true,
-    // A note in Trash always carries the time it was deleted; date() falls back to now.
-    deletedAt: input.deleted === true ? date(input.deletedAt) : null,
-    ...(typeof input.parentRevision === 'string' && hashPattern.test(input.parentRevision) ? {parentRevision:input.parentRevision} : {}),
-    attachments: Array.isArray(input.attachments) ? input.attachments.slice(0, 250).filter(file => file && hashPattern.test(file.hash)).map(file => ({hash: file.hash, name: safeName(file.name)})) : [],
-  };
-}
-export function encode(note) {
-  const {body, ...metadata} = note;
-  return header + JSON.stringify(metadata).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e') + ' -->\n' + body;
-}
-export function decode(raw, id, fallback) {
-  const content = raw.replace(/^\uFEFF/, '');
-  if (content.startsWith(header)) {
-    const end = / -->\r?\n/.exec(content);
-    if (end && end.index < 300_000) {
-      const note = normalize({...JSON.parse(content.slice(header.length, end.index)), body: content.slice(end.index + end[0].length)}, id);
-      return {...note, revision: digest(raw)};
-    }
-    throw new Error('Invalid Plain Notes metadata');
-  }
-  return {...normalize({title: content.match(/^#\s+(.+)$/m)?.[1] || fallback, body: content, created: '1970-01-01', updated: '1970-01-01'}, id), revision: digest(raw)};
-}
 export function atomicWrite(path, data) {
   const temp = path + '.' + randomUUID() + '.tmp';
   try {
@@ -79,12 +36,6 @@ function items(path) {
 function plainFile(path) {
   const stat = lstatSync(path, {throwIfNoEntry: false});
   return stat?.isFile() && !stat.isSymbolicLink();
-}
-export function folderName(value) {
-  if (typeof value !== 'string' || !value.trim() || value.trim().length > 240 || /[\x00-\x1f\x7f]/.test(value)) {
-    throw problem(400, 'Enter a folder name between 1 and 240 characters');
-  }
-  return value.trim();
 }
 export function folderRecord(bytes, key) {
   try {
@@ -347,6 +298,18 @@ export class Vault {
   }
   deleteForever(id, revision) {
     const note = this.get(id);
+    // A conflict copy can be discarded once its content has been reviewed or copied.
+    if (note.fileConflict) {
+      const file = join(this.root, 'notes', note.fileConflict);
+      if (note.revision !== revision || !plainFile(file) || digest(readFileSync(file)) !== revision) {
+        throw problem(409, 'The file changed on disk');
+      }
+      unlinkSync(file);
+      this.forget(note.id);
+      this.files.delete(note.fileConflict);
+      this.collectAttachments(note.attachments.map(item => item.hash));
+      return;
+    }
     if (!note.deleted || note.fileConflict || note.revision !== revision) {
       throw problem(409, 'Only an unchanged note in Trash can be permanently deleted');
     }
