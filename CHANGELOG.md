@@ -1,0 +1,211 @@
+# Changelog
+
+## 0.2.0-alpha.1
+
+- **Use from other devices.** The computer running Plain Notes can serve your phone and other computers through your own HTTPS reverse proxy (Tailscale Serve recommended). Devices pair with a one-time code under Settings → Other devices and can be removed at any time. The app still listens only on loopback; remote requests arrive on a separate port that requires a paired device.
+- **Android app.** A thin, signed-APK shell around the web interface: HTTPS-only, restricted to your configured address, with file picker and Downloads support. Replaces the separate offline mobile prototype.
+- **Windows installer.** Per-user Inno Setup installer with Start menu and optional desktop shortcuts, optional start at sign-in, upgrade in place and removal from Installed apps. The portable ZIP remains.
+- Release workflow builds the installer, portable ZIP and Android APK with SHA-256 files; code signing is applied when certificates are configured.
+- Folder imports may be up to 512 MiB per request.
+- Removed compatibility code for earlier alpha data (browser-stored preferences, trash without deletion time), the IndexedDB mobile prototype, the unfinished in-app Google sign-in experiment, and the old install/uninstall scripts.
+
+## 0.1.0-alpha.38
+
+- Keep revision history light: autosaves in a 10-minute editing window collapse to its first and latest snapshots, the latest saved version always stays in history for sync recovery, and each note keeps its newest 20. Older excess snapshots are pruned at startup.
+- Autosave after one second of inactivity instead of 280 ms, and save immediately when the window is hidden.
+- Reuse parsed notes between requests and update the search index row by row. With 3,000 notes, listing after an edit drops from about 660 ms to under 10 ms.
+- Permanently deleting a note (or emptying Trash, or Trash expiry) removes attachments that no remaining note or snapshot uses.
+- Evernote import keeps checklists as to-do tables and tables as Plain Notes tables.
+- Stream exports through single-use download links. Full backups are no longer limited to 160 MB.
+- Store interface preferences in preferences.json beside settings.json instead of browser storage, so they survive a port change.
+- The browser extension finds the app on port 43147 or 43148.
+- The background app stops about 15 minutes after its last window closes.
+- The installer keeps only the current and previous program versions. Add Uninstall Plain Notes.cmd.
+- Leave development and verification scripts out of the Windows download.
+
+## 0.1.0-alpha.37
+
+- Install each Windows version in a separate directory so an open process cannot block an update by locking an older program directory.
+- Point the Start menu shortcut at the new version only after its program files are present.
+
+## 0.1.0-alpha.36
+
+- Open the Windows installation in a dedicated Edge or Chrome app window when available.
+- Add an Android debug build project that packages the offline mobile editor.
+
+## 0.1.0-alpha.33
+
+- Focus on Google Drive for desktop folder setup and account sign-in development.
+- Keep previously saved vault paths when a retired storage provider is present in older settings.
+- Open the app from the Windows Start menu through the bundled runtime, with a minimized launcher.
+- Update the public website draft and release instructions.
+
+## 0.1.0-alpha.32
+
+- The optional Start menu installer respects the Windows PowerShell execution policy.
+- The Windows portable package contains no self-extracting setup executable.
+
+## 0.1.0-alpha.28
+
+- Split onboarding into a name dialog and a storage choice dialog.
+- Save edits before quitting, then stop the local server and close the app window when the browser permits it.
+- Include the Windows recovery launcher in the portable package.
+
+## 0.1.0-alpha.27
+
+- Replaced the narrow-layout Menu label with a three-line icon.
+
+## 0.1.0-alpha.26 — 2026-12-01
+
+- Rejected truncated ENEX containers and inconsistent ZIP headers before importing.
+- Added regression coverage for malformed and oversized imports and for preservation of the existing vault.
+
+## 0.1.0-alpha.25 — 2026-12-01
+
+- Shared the Windows package file list between the builder and installer.
+- Added a dependency license gate, strengthened draft-release checks, and documented the installation and verification steps.
+- Rejected pending writes when another window changes the active vault during request upload.
+
+## 0.1.0-alpha.24 — 2026-12-01
+
+- Added a separate mobile browser prototype with an offline app shell and IndexedDB notes and attachments.
+- Added an installed-extension smoke test and a mobile offline reopening test to Windows CI.
+
+## 0.1.0-alpha.23 — 2026-12-01
+
+- Added a note history viewer, side-by-side body preview, and recovery as a separate note.
+- Recorded revision ancestry and highlighted possible parallel edits when both history branches have arrived.
+- Included the Chrome extension in the Windows per-user installer.
+
+## 0.1.0-alpha.22 — 2026-12-01
+
+- Added a Chrome extension for reviewed, local capture of selected web and AI conversation text.
+- Limited default MCP access to creating notes. Reading and searching require explicit opt-in.
+
+## 0.1.0-alpha.21 — 2026-12-01
+
+- Added cloud-first onboarding with device-only use, explicit open and create actions for desktop sync folders, and automatic checks for incoming file changes.
+
+## 0.1.0-alpha.20 — 2026-12-01
+
+- Added separate menu, note-list and editor screens at phone widths.
+- Persisted pending text edits in the browser for recovery after reconnection and reopening.
+
+## 0.1.0-alpha.19 — 2026-12-01
+
+- Kept the formatting toolbar at the top of the note pane when scrolling.
+
+## 0.1.0-alpha.18 — 2026-12-01
+
+- Moved font family and size to the leading toolbar, grouped additional formatting horizontally, and placed image insertion in the Insert menu.
+- Linked typed and pasted web addresses and retained nested formatting in browser clipboard content.
+- Imported ENEX files from a folder independently, mapped file names to note folders, and reported individual failures.
+
+## 0.1.0-alpha.17 — 2026-12-01
+
+- Kept the editing toolbar on one row and moved detailed formatting and tables into menus.
+- Separated cursor-position image insertion from general file attachment.
+- Moved Quit Plain Notes to the bottom of the sidebar and labeled the Settings exit Back to notes.
+
+## 0.1.0-alpha.16 — 2026-12-01
+
+- Added cursor-position image insertion, clipboard and drop support, sizing, and captions.
+- Added rich clipboard paste, links, highlighting, paragraph styles, text fonts and sizes, indentation, and inline checklists.
+- Added rich tables with formatted cells, horizontal merging, splitting, and adjustable column widths.
+- Preserved rich blocks in Markdown, backup ZIP and HTML export through a shared restricted markup schema.
+
+## 0.1.0-alpha.15 — 2026-11-30
+
+- Added Empty Trash to the Trash list with confirmation and an item count.
+- Removed the manual AI conversation capture action from the sidebar.
+
+## 0.1.0-alpha.14 — 2026-11-30
+
+- Excluded notes in Trash and empty folders from full exports.
+- Added permanent deletion from Trash and a 30-day retention period.
+
+- Group editing controls into text styles, paragraphs and insert tools.
+- Replace the text color menu with a swatch palette and a custom color picker.
+- Verify the original ENEX creation date appears in the editor footer after import.
+
+## 0.1.0-alpha.13 — 2026-11-30
+
+- Add a general Markdown table with row and column controls.
+- Add optional Type and Details columns to to-do tables while keeping legacy Markdown checklist support.
+- Add underline, a text color palette and inline clear formatting. Preserve these styles and tables in HTML export.
+- Add a Korean checklist comparing the implementation and editor gaps with the initial proposal and later requests.
+
+## 0.1.0-alpha.12 — 2026-11-30
+
+- Add numbered lists, strikethrough, code blocks, dividers and an editable to-do table to the toolbar.
+- Store to-do rows as Markdown task list entries and display their completion status in HTML exports.
+- Show the note's original creation date in the footer.
+
+## 0.1.0-alpha.11 — 2026-11-30
+
+- Click the display name or app mark to return to the All notes home screen.
+- Choose Plain Notes ZIP backup, Markdown, plain text or HTML for selected and full exports.
+- Package multiple portable export files or related attachments in a ZIP.
+
+## 0.1.0-alpha.10 — 2026-11-30
+
+- Open the existing file picker directly from the empty editor.
+- Use a compact, keyboard-operable scroll indicator at the right edge of the editor.
+
+## 0.1.0-alpha.9 — 2026-11-30
+
+- Remove the first-run and empty-state icon backplates and draw the disk at its display size.
+- Revise the empty-state instructions and lift button labels slightly across the app.
+
+## 0.1.0-alpha.8 — 2026-11-30
+
+- Place a small pale-blue favorite star after note titles and use thin, arrowless scrollbars in Chromium.
+- Select new and recovered notes consistently, and remove inline references when their last attachment is removed.
+- Remove the superseded single-file import route and unused view labels from all locale packs.
+
+## 0.1.0-alpha.7 — 2026-11-30
+
+- Expand Import / Export inline in the sidebar and select notes by clicking their rows.
+- Keep the local Windows app running after the launcher exits.
+- Add explicit quit and reconnect actions. Reconnection keeps pending edits in the same vault and checks the original file revision before saving.
+
+## 0.1.0-alpha.6 — 2026-11-30
+
+- Add a sidebar Import / Export menu with individual file import, folder import, selected-note export and full vault export.
+- Add note checkboxes, Ctrl and Shift selection, and multi-note drops onto folders, tags, Favorites and Trash.
+- Export selected notes and their referenced attachments in an independent ZIP.
+
+## 0.1.0-alpha.5 — 2026-11-30
+
+- Add sidebar folder creation and drag-to-move for notes. Empty folders persist in the vault and travel in ZIP backups.
+- Add an optional first-run display name that can be changed in Settings.
+- Enlarge the floppy-disk mark, remove its header background and tighten sidebar alignment and spacing.
+
+## 0.1.0-alpha.4 — 2026-11-30
+
+- Combine basic rich-text editing and formatted display in one editor while keeping Markdown on disk.
+- Default to a smaller editor type scale and offer Small, Medium and Large in Settings.
+- Make metadata fields unobtrusive, label the file button and move editor scrolling to the workspace edge.
+
+## 0.1.0-alpha.3 — 2026-11-30
+
+- Refine the typography, spacing, navigation alignment and note list in a light gray and pale blue palette.
+- Add a compact floppy-disk mark to the app header and empty screen.
+
+## 0.1.0-alpha.2 — 2026-11-30
+
+- Make English the default and offer 23 languages in Settings. Arabic, Hebrew and Persian use right-to-left layout. Some help and technical messages use English.
+- Refresh the editor, navigation, dialogs and dark mode with a white and sky-blue palette and updated typography.
+- Require a successful connection before the editor appears. Show launcher instructions when the app HTML is opened as a local file.
+- Accept UTF-16 files with a byte order mark. Raise the Evernote ENEX file limit to 120 MiB within the 160 MiB batch limit.
+- Exercise both create buttons, the local launcher, Evernote import and ZIP round-trip in browser verification.
+
+## 0.1.0-alpha.1 — 2026-11-30
+
+- First Windows x64 alpha with local Markdown, SQLite FTS5, autosave, trash, favorites, folders, tags and attachments.
+- Korean and English interface, system/light/dark appearance and Markdown formatting toolbar with preview.
+- ENEX, Markdown, Notion ZIP, TXT and HTML import with attachment handling and ZIP export.
+- Local AI capture and optional stdio MCP search, read and create.
+- Configurable vault folder, revision checks, retained history and conflict copy handling.
+- Windows portable build and install helper, CI checks, manual draft release and Pages workflows.
+

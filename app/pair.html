@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plain Notes · Pair this device</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./pair.mjs"></script>
+</head>
+<body class="pair-page">
+  <main class="pair-card">
+    <h1>Plain Notes</h1>
+    <p id="pairIntro">On the computer running Plain Notes, open <strong>Settings → Other devices</strong> and choose <strong>Pair a device</strong>. Enter the code shown there.</p>
+    <form id="pairForm">
+      <label><span id="codeLabel">Pairing code</span><input id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" required placeholder="ABCD-2345"></label>
+      <label><span id="nameLabel">Name for this device</span><input id="name" maxlength="60" placeholder="My phone"></label>
+      <p id="pairError" class="attention" role="alert"></p>
+      <button id="pairSubmit" class="primary" type="submit">Pair</button>
+    </form>
+  </main>
+</body>
+</html>

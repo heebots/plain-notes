@@ -1,0 +1,24 @@
+# Security
+
+This is an alpha. Review changes to this surface before sharing the app more widely.
+
+## Implemented controls
+
+- The app listens on 127.0.0.1 and checks the exact Host header, Origin when present and cross-site request metadata. The public app page allows top-level browser navigation. API calls require a random per-launch header token. There are no permissive CORS headers.
+- The app applies a restrictive Content Security Policy, denies framing and renders notes via DOM nodes and text, with HTTP(S) link allowlisting. It loads local raster attachments only and never automatically fetches remote images. Other attachment types download as binary.
+- Imports read selected files into memory with size limits, ZIP path validation, supported compression checks, CRC validation and bounded expansion. ENEX conversion never resolves external entities or downloads DTDs. Import parsing does not evaluate Markdown, HTML or script contents.
+- Notes and blobs are written locally with atomic rename. SHA-256 revisions protect against predictable stale writes. Blob hashes detect corruption. Trash and history are retained.
+- MCP runs only when the user configures a local client. It exposes new capture by default. Search and read require explicit read opt-in. Client-side approval and retention are governed by that client.
+- Remote access (off by default) never binds a network interface. A separate loopback port, opened only while access is enabled, serves the user's own HTTPS reverse proxy. Every request on it needs a paired device cookie (`HttpOnly; Secure; SameSite=Strict`, 256-bit secret, stored hashed) plus a per-device session header; state-changing requests must come from the configured HTTPS origin, and responses carry HSTS. Pairing codes expire after 10 minutes or five wrong attempts. Paired devices cannot change or see the vault location, stop the app or manage devices, and removal takes effect on the next request. The local port rejects requests carrying reverse-proxy headers, so a proxy pointed at the wrong port cannot reach the local session.
+- The Android app loads only the configured HTTPS origin, trusts only system certificate authorities, refuses certificate errors, disables file and content access in its WebView, opens other links in the browser, and exposes a single file-saving bridge that answers only that origin. App data is excluded from Android backup.
+- The Windows installer runs without administrator rights, installs into the user's profile and never touches the vault or settings on upgrade or removal. Builds verify the pinned Node.js archive SHA-256; CI signs the installer when a certificate is configured.
+- The browser extension receives only an explicitly selected excerpt and its source URL. It uses short-lived session storage and a loopback-only handoff. Saving requires confirmation in the app.
+
+## Trust boundaries and known risks
+
+Local processes acting as the current user can access the vault and the loopback session. The app page that carries the session token is served to any local process, so other Windows accounts signed in to the same computer can reach the API while the app runs. Treat other local accounts as outside the trust boundary; use Plain Notes on a computer whose accounts you trust. Export downloads use single-use links that expire after one minute. Vault content and ZIP exports are plaintext. Until a code-signing certificate is configured, the Windows installer is unsigned; verify its SHA-256 against the release page. A paired device has full access to notes: remove lost devices under Settings → Other devices. Anyone who controls the reverse proxy or its HTTPS certificate (for Tailscale, the tailnet) is inside the trust boundary for remote access. Manually opening attachments can invoke their associated app. Keep storage and install directories under your own control.
+
+The ZIP and ENEX readers are deliberately limited and need fuzzing and independent review before a stable release. Exports stream to disk up to the classic ZIP limit (about 4 GB); larger vaults should be copied as a folder. Imports are read into memory: 160 MiB per ZIP or ENEX file and 512 MiB per folder import request. External provider conflict handling cannot guarantee distributed consistency. History keeps the first and latest snapshot of each 10-minute editing window and at most 20 per note. Permanently deleting a note removes attachments that no other note or snapshot mentions; attachments removed from a note's text while it stays in use are not collected.
+
+To report a security issue before public release, use a private channel with the project owner. Once the repository is live, enable GitHub private vulnerability reporting before directing reporters there. Include a synthetic reproducer and avoid sending personal notes.
+

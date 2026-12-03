@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+// Release builds are signed when the keystore environment variables are set
+// (see android/README.md). Without them Gradle produces an unsigned release APK.
+def keystorePath = System.getenv('PLAIN_NOTES_KEYSTORE')
+
+android {
+    namespace 'org.plainnotes.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.plainnotes.app'
+        minSdk 29
+        targetSdk 35
+        versionCode 200
+        versionName '0.2.0-alpha.1'
+    }
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('PLAIN_NOTES_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PLAIN_NOTES_KEY_ALIAS')
+                keyPassword System.getenv('PLAIN_NOTES_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePath) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
