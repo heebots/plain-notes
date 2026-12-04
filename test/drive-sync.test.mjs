@@ -296,3 +296,26 @@ test('a stalled Drive request gives up instead of blocking sync forever', async 
   assert.ok(Date.now() - started < 5000);
   clearTimeout(keepAlive);
 });
+
+test('Trash emptied automatically after 30 days is removed on every device and in Drive', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = device(drive, 'pc'), phone = device(drive, 'phone');
+    const image = pc.vault.addFile('old.png', Buffer.from('old pixels'));
+    let note = pc.vault.create({title: 'Old', body: 'x', attachments: [image]});
+    note = pc.vault.update(note.id, {deleted: true}, note.revision);
+    await pc.sync(); await phone.sync();
+    phone.vault.refresh();
+    assert.equal(phone.trash().length, 1);
+    pc.vault.purgeExpiredTrash(Date.parse(note.deletedAt) + 31 * 24 * 60 * 60 * 1000);
+    assert.equal(pc.trash().length, 0);
+    const result = await pc.sync();
+    assert.equal(result.deletedThere, 2, 'note and its attachment leave Drive');
+    await phone.sync();
+    phone.vault.refresh();
+    assert.equal(phone.trash().length, 0);
+    assert.deepEqual(files(phone.vault), []);
+    assert.equal(history(phone.vault).some(name => name.startsWith(note.id)), false);
+    assert.equal(drive.byName('Old.md').length + [...drive.files.values()].filter(file => file.name === note.id + '.md').length, 0);
+  } finally { await drive.close(); }
+});
