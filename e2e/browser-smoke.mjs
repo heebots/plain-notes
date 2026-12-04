@@ -626,10 +626,12 @@ try {
   // The list refreshes right after the restored note opens.
   await page.waitForFunction(() => [...document.querySelectorAll('.note')].filter(note => note.textContent.includes('Capture fixture')).length === 2);
   await page.goto(site);
-  await wait('h1', '노트는 내 파일에');
-  await page.getByRole('link', {name:'Windows 설치 안내'}).click();
-  await wait('h1', 'Plain Notes 설치');
+  await wait('h1', 'Your notes, your files');
+  await page.getByRole('link', {name:'Installation guide'}).click();
+  await wait('h1', 'Install Plain Notes');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole('link', {name:'Privacy', exact:true}).click();
+  await wait('h1', 'Privacy policy');
   const anonymous = await browser.newPage();
   await anonymous.goto(url);
   // Preferences belong to the local app, so a second browser profile skips onboarding.

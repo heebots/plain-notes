@@ -39,6 +39,7 @@
         <h2 data-text="tags"></h2><div id="tags" class="facets"></div>
       </div>
       <div class="utility">
+        <button id="syncBadge" type="button" class="sync-badge remote-hidden" hidden><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeText"></span></button>
         <button id="settings" data-text="settings"></button>
         <button id="quit" type="button" data-text="quitApp"></button>
       </div>
@@ -210,7 +211,12 @@
         <label><span data-text="appearance"></span><select id="theme"><option value="system" data-text="system"></option><option value="light" data-text="light"></option><option value="dark" data-text="dark"></option></select></label>
       </div>
       <label><span data-text="editorSize"></span><select id="editorSize"><option value="small" data-text="sizeSmall"></option><option value="medium" data-text="sizeMedium"></option><option value="large" data-text="sizeLarge"></option></select></label>
-      <div class="remote-hidden"><button id="settingsAccountCloud" type="button" class="primary" data-text="connectCloud"></button></div>
+      <fieldset id="driveSettings" class="drive-settings remote-hidden">
+        <legend data-text="connectCloud"></legend>
+        <p id="driveSettingsStatus" class="drive-status" role="status"></p>
+        <p class="hint" data-text="driveFolderHelp"></p>
+        <div><button id="settingsAccountCloud" type="button" class="primary" data-text="driveConnect"></button></div>
+      </fieldset>
       <div id="storageSettings" class="local-only">
       <label><span data-text="storage"></span><input id="vaultPath" required></label>
       <p class="hint" data-text="vaultHelp"></p>
@@ -252,8 +258,14 @@
   </dialog>
   <dialog id="cloudAccountDialog" aria-labelledby="cloudAccountHeading">
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
-    <p class="hint" data-text="driveSyncHelp"></p>
     <p id="driveStatus" class="drive-status" role="status"></p>
+    <ul class="drive-help hint">
+      <li data-text="driveHelpFolder"></li>
+      <li data-text="driveHelpPrivacy"></li>
+      <li data-text="driveHelpAuto"></li>
+      <li data-text="driveHelpOffline"></li>
+    </ul>
+    <p id="driveSignInHint" class="hint" data-text="driveHelpSignIn"></p>
     <label class="check" id="driveDeleteRow" hidden><input id="driveDeleteCloud" type="checkbox"> <span data-text="driveDeleteCloud"></span></label>
     <div class="dialog-actions">
       <button type="button" data-close data-text="close"></button>

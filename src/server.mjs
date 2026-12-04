@@ -178,7 +178,9 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       if (pathname === '/favicon.ico' && method === 'GET') { res.writeHead(204).end(); return; }
       // Google sends the browser back here after sign-in; the one-time state check guards it.
       if (!remote && pathname === '/oauth/callback' && method === 'GET') {
-        let message = 'Google Drive is connected. You can close this tab and return to Plain Notes.';
+        const korean = /^ko\b/i.test(String(req.headers['accept-language'] || ''));
+        let message = korean ? 'Google Drive에 연결되었습니다. 첫 동기화가 자동으로 시작됩니다. 이 창을 닫고 Plain Notes로 돌아가세요.'
+          : 'Google Drive is connected and the first sync has started on its own. You can close this window and return to Plain Notes.';
         let ok = true;
         try { await sync.complete(url); } catch (error) { ok = false; message = error.message; }
         res.writeHead(ok ? 200 : 400, {'Content-Type': 'text/html; charset=utf-8'});
@@ -217,7 +219,8 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       if (req.headers['x-plain-notes'] !== (remote ? access.sessionToken(device) : token)) throw problem(403, 'Invalid local session');
       lastActivity = Date.now();
       // Edits trigger a Drive sync shortly after they settle.
-      if (method !== 'GET') res.once('finish', () => { if (res.statusCode < 400) sync.touch(); });
+      const housekeeping = pathname.startsWith('/api/sync') || pathname === '/api/heartbeat' || pathname === '/api/preferences';
+      if (method !== 'GET' && !housekeeping) res.once('finish', () => { if (res.statusCode < 400) sync.touch(); });
       // Server administration stays on the computer that runs Plain Notes.
       if (remote && (pathname === '/api/quit' || pathname.startsWith('/api/remote') || pathname.startsWith('/api/sync') || (pathname === '/api/settings' && method !== 'GET'))) {
         throw problem(403, 'Only available on the computer running Plain Notes');

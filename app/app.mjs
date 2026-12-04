@@ -686,8 +686,8 @@ async function refresh() {
   renderList(section.notes, section.conflicts, all.folders || []);
   return all;
 }
-async function checkCloudUpdates() {
-  if (!cloudProvider || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
+async function checkCloudUpdates(force = false) {
+  if ((!cloudProvider && !force) || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
       document.hidden || connectionNotice || document.querySelector('dialog[open]')) return;
   checkingCloud = true;
   try {
@@ -1525,6 +1525,7 @@ $('settings').onclick = () => void run(async () => {
   $('displayName').value = displayName;
   if (appMode !== 'local') $('vaultPath').disabled = true;
   else await showRemote(await api('remote'));
+  if (appMode !== 'remote') showDrive(await api('sync'));
   $('settingsDialog').showModal();
 });
 // Other devices: remote access through the user's own HTTPS reverse proxy.
@@ -1621,35 +1622,92 @@ $('welcomeForm').onsubmit = event => {
 };
 $('skipWelcome').onclick = () => finishWelcome($('welcomeName').value.trim());
 // Google Drive sync: every device keeps a full copy and syncs through the user's own Drive.
+// Sync itself is automatic (after edits, every minute, and when the window comes back);
+// the window follows its status so changes from other devices appear without any button.
 let driveWatch = 0;
+let driveFollow = 0;
+let driveState = null;
+const tx = (key, text) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', text);
+function syncAgo(iso) {
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return t('timeJustNow');
+  if (minutes < 60) return t('timeMinutes', minutes);
+  return new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(iso));
+}
+function driveText(state) {
+  if (!state.configured) return t('driveNotConfigured');
+  if (!state.connected) return /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
+  if (state.syncing) return state.lastSync ? t('driveSyncing') : t('driveFirstSync');
+  if (state.lastError) return tx('driveProblem', state.lastError.replace(/\.?$/, '.'));
+  return state.lastSync ? tx('driveAuto', syncAgo(state.lastSync)) : t('driveNever');
+}
+function showSyncBadge(state) {
+  const badge = $('syncBadge');
+  const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
+  badge.hidden = !state?.connected && !expired;
+  if (badge.hidden) return;
+  const problem = expired || (Boolean(state.lastError) && !state.syncing);
+  badge.classList.toggle('busy', Boolean(state.syncing));
+  badge.classList.toggle('problem', problem);
+  $('syncBadgeText').textContent = state.syncing ? t('syncBadgeBusy') : problem ? t('syncBadgeProblem')
+    : state.lastSync ? tx('syncBadgeOn', syncAgo(state.lastSync)) : t('syncBadgeBusy');
+  badge.title = driveText(state);
+}
 function showDrive(state) {
+  driveState = state;
   const connected = state.connected;
-  const when = state.lastSync ? new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(state.lastSync)) : '';
-  $('driveStatus').textContent = !state.configured ? t('driveNotConfigured') : !connected ? t('driveNotConnected')
-    : state.syncing ? t('driveSyncing') : state.lastError || (when ? t('driveLastSync', 0).replace('0', when) : t('driveNever'));
-  $('driveStatus').classList.toggle('attention', Boolean(state.lastError) || !state.configured);
+  const text = driveText(state);
+  const problem = (Boolean(state.lastError) && !state.syncing) || !state.configured;
+  for (const id of ['driveStatus', 'driveSettingsStatus']) {
+    $(id).textContent = text;
+    $(id).classList.toggle('attention', problem);
+  }
+  $('settingsAccountCloud').textContent = t(connected ? 'driveManage' : 'driveConnect');
   $('driveConnect').hidden = connected;
   $('driveConnect').disabled = !state.configured;
+  $('driveSignInHint').hidden = connected;
   $('driveSyncNow').hidden = !connected;
+  $('driveSyncNow').disabled = Boolean(state.syncing);
   $('driveDisconnect').hidden = !connected;
   $('driveDeleteRow').hidden = !connected;
+  showSyncBadge(state);
+  // While a sync runs and the dialog is open, keep following it until it finishes.
+  clearTimeout(driveFollow);
+  if (connected && state.syncing && $('cloudAccountDialog').open) {
+    driveFollow = window.setTimeout(() => void pollDrive(), 1500);
+  }
+}
+async function pollDrive() {
+  if (appMode === 'remote') return null;
+  const before = driveState;
+  const state = await api('sync').catch(() => null);
+  if (!state) return null;
+  showDrive(state);
+  // A finished sync that brought changes from Drive: show them, including in the open note.
+  const finished = state.lastSync && state.lastSync !== before?.lastSync && !state.syncing;
+  const summary = state.summary || {};
+  if (finished && (summary.downloaded || summary.deletedHere || summary.conflicts)) await checkCloudUpdates(true);
+  return state;
 }
 async function openDrive(parent) {
   if (appMode === 'remote') return;
   parent?.close();
-  showDrive(await api('sync'));
+  const state = await api('sync');
   $('cloudAccountDialog').showModal();
+  showDrive(state);
 }
 $('welcomeCloud').onclick = () => void run(async () => {
   finishWelcome($('welcomeName').value.trim());
   await openDrive($('welcomeStorage'));
 });
 $('settingsAccountCloud').onclick = () => void run(() => openDrive($('settingsDialog')));
+$('syncBadge').onclick = () => void run(() => openDrive(null));
 $('driveConnect').onclick = () => void run(async () => {
   const {url} = await api('sync/connect', {method: 'POST', data: {}});
-  // On the computer, Google sign-in opens in the browser; the Android app signs in natively.
+  // On the computer, Google sign-in opens in a browser window; the Android app signs in natively.
   if (url) window.open(url, '_blank', 'noopener');
   $('driveStatus').textContent = t('driveWaiting');
+  $('driveStatus').classList.remove('attention');
   clearInterval(driveWatch);
   const started = Date.now();
   driveWatch = window.setInterval(() => void (async () => {
@@ -1657,13 +1715,14 @@ $('driveConnect').onclick = () => void run(async () => {
     if (!state || Date.now() - started > 10 * 60_000) { clearInterval(driveWatch); return; }
     if (state.connected) {
       showDrive(state);
-      if (state.lastSync) { clearInterval(driveWatch); await refresh(); }
+      if (state.lastSync && !state.syncing) { clearInterval(driveWatch); await refresh(); }
     }
-  })(), 2000);
+  })(), 1500);
 });
 $('driveSyncNow').onclick = () => void run(async () => {
-  $('driveStatus').textContent = t('driveSyncing');
-  showDrive(await api('sync/run', {method: 'POST', data: {}}).then(() => api('sync')));
+  showDrive({...driveState, syncing: true});
+  await api('sync/run', {method: 'POST', data: {}});
+  await pollDrive();
   await refresh();
 });
 $('driveDisconnect').onclick = () => {
@@ -1675,7 +1734,7 @@ $('driveDisconnect').onclick = () => {
     $('driveDeleteCloud').checked = false;
   });
 };
-$('cloudAccountDialog').addEventListener('close', () => clearInterval(driveWatch));
+$('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
 function returnToWelcomeName() {
   $('welcomeStorage').close();
   $('welcomeDialog').showModal();
@@ -1806,10 +1865,17 @@ window.addEventListener('beforeunload', event => {
 // The Android app's background sync changed notes: show them.
 window.addEventListener('plain-notes-synced', event => {
   const detail = /** @type {CustomEvent} */ (event).detail || {};
-  if (detail.downloaded || detail.deletedHere || detail.conflicts) void refresh();
+  if (detail.downloaded || detail.deletedHere || detail.conflicts) void checkCloudUpdates(true);
+  void pollDrive();
 });
 window.addEventListener('focus', () => {
   if (!locked && !draggedNotes.length && !connectionNotice) void refresh().catch(failed);
+  // Coming back to the window: catch up with other devices now rather than at the next minute.
+  if (appMode === 'local' && driveState?.connected && !driveState.syncing &&
+      (!driveState.lastSync || Date.now() - Date.parse(driveState.lastSync) > 15_000)) {
+    void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
+    window.setTimeout(() => void pollDrive(), 500);
+  }
 });
 document.addEventListener('keydown', event => {
   if (!(event.ctrlKey || event.metaKey) || document.querySelector('dialog[open]')) return;
@@ -1842,5 +1908,9 @@ export async function start() {
   if (!welcomed) $('welcomeDialog').showModal();
   document.documentElement.dataset.captureReady = 'true';
   setInterval(() => void checkCloudUpdates(), 5000);
+  if (appMode !== 'remote') {
+    await pollDrive();
+    setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);
+  }
 }
 

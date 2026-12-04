@@ -1,6 +1,6 @@
 # Plain Notes
 
-[Release readiness (한국어)](PUBLIC-RELEASE.ko.md) · [시작하기 (한국어)](START-HERE.ko.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Beta validation](BETA-VALIDATION.md)
+[Release readiness](RELEASE-READINESS.md) · [Where notes live and deleting them](docs/DATA-AND-DELETION.md) · [Android emulator testing](docs/ANDROID-EMULATOR.md) · [Code signing](docs/CODE-SIGNING.md) · [Privacy](site/privacy.html) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 **Just notes.** Plain Notes is a local-first, MIT-licensed notes app. Notes are Markdown files you control. The app runs offline on Windows and Android with no Plain Notes account or server. Optional sync goes through **your own Google Drive**: every device keeps a full copy, so your phone works even when the computer is off (see [Sync with Google Drive](#sync-with-google-drive)). [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
@@ -9,9 +9,9 @@
 1. Download **Plain-Notes-Setup-<version>-x64.exe** from the release page and check its SHA-256 against the `.sha256` file next to it.
 2. Run the installer. It installs for your user account only (no administrator rights) into `%LOCALAPPDATA%\Programs\Plain Notes` and adds a Start menu entry. Optional: a desktop icon, and starting Plain Notes in the background at sign-in (only needed when other devices use this computer).
 3. Open **Plain Notes** from the Start menu. It opens in an Edge or Chrome app window. Choose **Quit Plain Notes** at the bottom of the sidebar to stop it; otherwise it stops by itself about 15 minutes after its last window closes (unless other devices are allowed).
-4. Remove it from **Settings → Apps → Installed apps → Plain Notes**. At the end the uninstaller asks whether to delete your notes too (default No). See [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
+4. Remove it from **Settings → Apps → Installed apps → Plain Notes**. The uninstaller asks whether to delete your notes too (default No); Yes also signs this computer out of Google Drive. See [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
-A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**, run **Start Plain Notes.cmd**) is also published for people who prefer not to install. Both include the Node.js runtime. Until releases are code-signed, Windows SmartScreen may warn about an unknown publisher. For important notes, keep a separate backup and test an import with a small sample first.
+A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**) is also published for people who prefer not to install: unblock it in the file's Properties, extract it and run **Start Plain Notes.cmd**. Both include the Node.js runtime. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher (**More info → Run anyway**) and **Smart App Control blocks it outright**; use the portable ZIP on those PCs (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)). The app opens at a `127.0.0.1` address, which only exists on your computer. To check a download, compare its SHA-256 with the `.sha256` file or run `gh attestation verify <file> --repo heebots/plainnotes`. For important notes, keep a separate backup and test an import with a small sample first.
 
 ## Using the app
 
@@ -21,7 +21,7 @@ A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**, run **Start Plain Not
 - Use **Insert → Insert image** in the toolbar to place a PNG, JPEG, GIF or WebP at the cursor. Use **Add file** to attach files for download.
 - Open **Import / Export** below New note. Use **Import** or **Import existing note** in the empty editor to select TXT, HTML, Markdown, ENEX or ZIP files. Use **Import folder** for an Obsidian vault or an unzipped export with linked files. Original files stay where they are.
 - **Export selected notes** and **Export all notes** let you choose ZIP backup, Markdown, plain text or HTML. A ZIP backup keeps note properties and referenced attachments. Exporting all skips Trash and empty folders. Portable formats create a standalone file for a single note without attachments, or a ZIP containing the chosen files and attachments.
-- Open a note in **Trash** to restore it or choose **Delete forever** and confirm. The Trash list also has **Empty Trash** for permanently deleting all Trash items, including those hidden by a search. Notes in Trash expire 30 days after they were deleted. Plain Notes checks at startup and once a minute while running. Permanent deletion removes the note file, its local revision history and any attachments that no other note or saved revision uses. Exports and copies kept by sync providers remain outside this cleanup.
+- Open a note in **Trash** to restore it or choose **Delete forever** and confirm. The Trash list also has **Empty Trash** for permanently deleting all Trash items, including those hidden by a search. Notes in Trash expire 30 days after they were deleted. The desktop app checks at startup and once a minute while running; the Android app when it opens and hourly while open. Permanent deletion removes the note file, its local revision history and any attachments that no other note or saved revision uses; with Google Drive sync it also deletes them permanently in Drive and on your other devices. Exports you saved and copies kept by other sync providers remain outside this cleanup.
 - Click the name or icon in the top left to return to **All notes** and clear the selection and search.
 - In **Settings**, choose **Language**, **Appearance** or **Editor text size**. English, light mode and Small are the defaults. The interface offers 23 languages, with English fallback for some labels, help and technical errors.
 - The first-run display name is optional. Change or clear it under **Settings → Display name**. Interface preferences are saved by the app in `preferences.json` next to `settings.json`.
@@ -32,24 +32,27 @@ The default vault is **%LOCALAPPDATA%\Plain Notes\vault** on Windows. Settings c
 
 Google Drive for desktop can sync a vault folder you own. Keep the entire vault available offline on every device. Wait for upload and download to finish before editing the same note on another device. Named Markdown conflict files become read-only notes in Plain Notes and can be copied into new notes. If a save detects a changed file, **Save as copy** preserves your edits. The saved history also supports manual recovery. Automatic provider conflict merging and multi-device locking are deferred.
 
-Choose **Google Drive desktop folder** in Settings to configure a synced folder. Direct account sign-in remains experimental. Sign in in the provider's desktop app and select a private, offline-available folder. Choose **Open existing vault** on a second computer after its provider client has downloaded the complete vault. Use **Create new vault** only when starting a separate vault. Plain Notes refreshes changes received by the desktop client while the app is open. The provider app handles sign-in and file transfer. Use multifactor authentication and keep a separate backup.
+Choose **Use a Google Drive desktop app folder (advanced)** in Settings to configure a synced folder. You do not need this when you use [Sync with Google Drive](#sync-with-google-drive). Direct account sign-in remains experimental. Sign in in the provider's desktop app and select a private, offline-available folder. Choose **Open existing vault** on a second computer after its provider client has downloaded the complete vault. Use **Create new vault** only when starting a separate vault. Plain Notes refreshes changes received by the desktop client while the app is open. The provider app handles sign-in and file transfer. Use multifactor authentication and keep a separate backup.
 
 **History** (in the note's tools menu) compares the current body with saved revisions and can recover one into a separate note. To keep the vault light, autosaves within a 10-minute editing window collapse into two snapshots: the first and the latest. The latest saved version is always in history, so a sync client that overwrites the note cannot lose it. Moving a note to or from Trash starts a new window, and each note keeps its newest 20 snapshots. The app can flag a possible parallel edit when both branches and their common ancestor are present in the vault history.
 
 ## Sync with Google Drive
 
-Open **Settings → Sync with Google Drive** (or choose it on first run) and sign in to Google. Plain Notes creates one folder, **Plain Notes**, in your Drive and can see nothing else there (it uses Google's `drive.file` permission). Every device keeps a full copy of the notes and syncs every minute, a few seconds after edits, and when the app opens, so each device works offline and the computer does not need to stay on.
+Open **Settings → Sync with Google Drive → Connect Google Drive** (or choose it on first run) and sign in to Google. Plain Notes creates one folder, **Plain Notes**, in your Drive and can see nothing else there (it uses Google's `drive.file` permission). Every device keeps a full copy of the notes, so each device works offline and the computer does not need to stay on.
+
+Sync is automatic, with no button to press: a few seconds after an edit, every minute, and when you come back to the window. The status at the bottom of the sidebar (**Synced · just now**, **Syncing…**, **Check sync**) opens the sync details; changes from other devices appear in the list and in the open note on their own. **Sync now** is there for an immediate check.
 
 - Editing the same note on two devices never loses either version: one is kept and the other is saved as a read-only conflict copy that both devices see. Copy what you need, then delete the copy.
 - Deleting a note forever deletes it everywhere: on this device, permanently in Drive, and on your other devices, together with its history and unused attachments.
-- **Disconnect** stops sync on this device. Tick **Also permanently delete the copy in Google Drive** to remove the Drive folder for all devices; the notes on each device stay.
+- **Disconnect** (under **Manage sync**) stops sync on this device and withdraws its Google sign-in. Tick **Also permanently delete the copy in Google Drive** to remove the Drive folder for all devices; the notes on each device stay.
+- While the Google Cloud project is in testing, Google sign-ins expire after seven days and the app asks you to reconnect; publishing the app removes this limit.
 - Revision history stays on the computer that made it; the phone shows the latest version.
 
 Builds need a Google Cloud OAuth client; see [docs/GOOGLE-DRIVE-SETUP.md](docs/GOOGLE-DRIVE-SETUP.md).
 
 ### Android app
 
-The Android app (Android 10 or later) bundles the same interface and stores notes on the phone, so it works offline. Connect Google Drive in its Settings to share notes with your computer. Download **Plain-Notes-<version>-android.apk** from the release page, compare its SHA-256 with the published value, allow installation from your browser or file manager when Android asks, and open it. Updates install over the old version and keep the notes. Uninstalling the app deletes the notes stored on the phone. See [android/README.md](android/README.md) for building and signing.
+The Android app (Android 10 or later) bundles the same interface and stores notes on the phone, so it works offline. Connect Google Drive in its Settings to share notes with your computer. Download **Plain-Notes-<version>-android.apk** from the release page, compare its SHA-256 with the published value, allow installation from your browser or file manager when Android asks, and open it. Updates install over the old version and keep the notes. Uninstalling the app deletes the notes stored on the phone; they are excluded from Android backup and device transfer. Work-managed phones often block APK installs ("Action not allowed"); test with a personal phone or the [Android emulator](docs/ANDROID-EMULATOR.md) instead. See [android/README.md](android/README.md) for building and signing.
 
 ### Advanced: use this computer from a browser elsewhere
 

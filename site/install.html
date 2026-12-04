@@ -1,27 +1,32 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Windows 설치 안내 · Plain Notes</title>
+  <title>Install · Plain Notes</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header wrap"><a class="wordmark" href="index.html"><span aria-hidden="true">≡</span> Plain Notes</a><nav aria-label="사이트 메뉴"><a href="index.html#features">기능</a><a href="install.html" aria-current="page">설치 안내</a></nav></header>
+  <header class="header wrap"><a class="wordmark" href="index.html"><span aria-hidden="true">≡</span> Plain Notes</a><nav aria-label="Site"><a href="index.html#features">Features</a><a href="install.html" aria-current="page">Install</a><a href="privacy.html">Privacy</a></nav></header>
   <main class="wrap guide">
-    <p class="eyebrow">WINDOWS X64</p>
-    <h1>Plain Notes 설치</h1>
-    <p class="lede">릴리스 페이지에서 설치 파일과 Android APK를 받을 수 있습니다. 각 파일 옆의 SHA-256 값으로 무결성을 확인하세요.</p>
+    <p class="eyebrow">WINDOWS X64 · ANDROID 10+</p>
+    <h1>Install Plain Notes</h1>
+    <p class="lede">The <a href="https://github.com/heebots/plainnotes/releases">release page</a> has the Windows installer, a portable ZIP and the Android APK, each with a SHA-256 checksum and a build provenance attestation.</p>
+    <h2>Windows</h2>
     <ol>
-      <li><strong>설치 파일 실행</strong><p><code>Plain-Notes-Setup-버전-x64.exe</code>를 실행합니다. 관리자 권한 없이 내 계정에만 설치됩니다. 서명 전에는 SmartScreen 경고가 나올 수 있습니다 (<b>추가 정보 → 실행</b>).</p></li>
-      <li><strong>앱 열기</strong><p>시작 메뉴에서 <b>Plain Notes</b>를 엽니다.</p></li>
-      <li><strong>첫 노트 만들기</strong><p>첫 실행에서 <b>이 기기에서만 사용</b>을 선택하고 새 노트를 만든 뒤 <b>Saved</b> 표시를 확인하세요.</p></li>
+      <li><strong>Installer or portable ZIP</strong><p>Run <code>Plain-Notes-Setup-version-x64.exe</code> to install for your account only, without administrator rights. To skip installing, extract <code>Plain-Notes-version-Windows-x64.zip</code> and run <b>Start Plain Notes.cmd</b>.</p></li>
+      <li><strong>If Windows blocks it</strong><p>For a SmartScreen warning choose <b>More info → Run anyway</b>. If <b>Smart App Control</b> blocks the installer (no option to continue), use the portable ZIP: tick "Unblock" in the ZIP file's properties, then extract it.</p></li>
+      <li><strong>First note</strong><p>Open the app, create a note and watch for <b>Saved</b>. Choose a language under Settings → Language.</p></li>
     </ol>
-    <h2>휴대폰에서 사용</h2>
-    <p>내 컴퓨터가 서버가 됩니다. 컴퓨터와 휴대폰에 Tailscale을 설치하고 <code>tailscale serve --bg --https=443 http://127.0.0.1:43149</code>를 실행한 뒤, 앱의 <b>설정 → 다른 기기</b>에서 주소를 저장하고 <b>기기 연결</b> 코드를 휴대폰 앱에 입력하세요. Android 앱은 APK로 설치합니다 (Android 10 이상).</p>
-    <h2>노트 보관 위치와 백업</h2>
-    <p>노트는 <code>%LOCALAPPDATA%\Plain Notes\vault</code>에 Markdown 파일로 저장됩니다. ZIP 내보내기 또는 앱을 닫은 상태의 폴더 복사로 백업하세요. 앱을 제거해도 노트는 남습니다.</p>
+    <h2>Android</h2>
+    <ol>
+      <li><strong>Install the APK</strong><p>Download <code>Plain-Notes-version-android.apk</code> to the phone and open it from your file manager. Allow installing unknown apps for that app when Android asks.</p></li>
+      <li><strong>Work phones</strong><p>"Action not allowed" means a company policy blocks the install. Use a personal phone or the Android emulator on a computer.</p></li>
+    </ol>
+    <h2>Google Drive sync</h2>
+    <p>On each device choose <b>Settings → Sync with Google Drive → Connect Google Drive</b> and sign in with the same Google account. A "Plain Notes" folder appears in your Drive and sync runs automatically from then on. The app can only see its own files in that folder.</p>
+    <h2>Deleting and uninstalling</h2>
+    <p>Deleted notes stay in Trash for 30 days, then are removed for good. Deleting forever reaches every device and Drive. To remove your notes along with the app, first disconnect with "Also permanently delete the copy in Google Drive", answer Yes when uninstalling on Windows, then uninstall the phone app.</p>
   </main>
-  <footer class="footer wrap"><strong>Plain Notes</strong><span>MIT License</span></footer>
+  <footer class="footer wrap"><strong>Plain Notes</strong><span>MIT License · <a href="privacy.html">Privacy policy</a></span></footer>
 </body>
 </html>
-

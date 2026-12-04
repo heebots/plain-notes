@@ -287,6 +287,9 @@ export async function startDeviceBackend({storage, tokens, driveBase} = {}) {
   }
   const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(), 4000); };
   setInterval(() => { if (document.visibilityState === 'visible') void sync(); }, SYNC_INTERVAL);
+  // Notes kept in Trash past the retention period are removed while the app stays open too,
+  // not only at start-up; the removal then reaches the other devices through Drive.
+  setInterval(() => void vault.purgeExpiredTrash().then(touch).catch(() => null), 60 * 60_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void sync(); });
   await vault.purgeExpiredTrash();
 

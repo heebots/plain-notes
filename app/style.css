@@ -326,8 +326,20 @@ dialog input, dialog select, dialog textarea { width: 100%; border: 1px solid va
 .remote-devices li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
 .pairing-code { font: 600 1.6rem/1.2 ui-monospace, monospace; letter-spacing: .12em; }
 fieldset.remote { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
+fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
+.drive-status { margin: 0; font-weight: 600; }
+.drive-help { margin: .2rem 0 .4rem; padding-inline-start: 1.1rem; display: grid; gap: .3rem; }
+.sync-badge { display: flex !important; align-items: center; gap: .45rem; color: var(--muted); }
+.sync-badge[hidden] { display: none !important; }
+.sync-dot { width: .55rem; height: .55rem; border-radius: 50%; flex: none; background: #2f8a5b; }
+.sync-badge.busy .sync-dot { background: var(--accent); animation: sync-pulse 1.2s ease-in-out infinite; }
+.sync-badge.problem { color: var(--warning); }
+.sync-badge.problem .sync-dot { background: var(--warning); }
+@keyframes sync-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sync-badge.busy .sync-dot { animation: none; } }
 
 :root[data-app-mode="remote"] .remote-hidden, :root[data-app-mode="remote"] .local-only, :root[data-app-mode="device"] .local-only, :root[data-app-mode="device"] .desktop-only { display: none !important; }
 .check { display: flex !important; align-items: center; justify-content: flex-start; gap: .45rem; }
+.check[hidden] { display: none !important; }
 .check input { width: auto !important; flex: none; margin: 0; }
 .check span { flex: 1; text-align: start; }

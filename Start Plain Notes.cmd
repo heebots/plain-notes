@@ -11,6 +11,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-"%NODE%" "%APP%src\launch.mjs" --open
+"%NODE%" "%APP%src\launch.mjs" --open --app-window
 if errorlevel 1 pause
 
