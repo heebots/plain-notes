@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const target = join(root, 'android', 'app', 'src', 'main', 'assets', 'www');
-const exclude = new Set(['pair.html', 'pair.mjs', 'boot.js']);
+const exclude = new Set(['pair.html', 'pair.mjs', 'boot.js', 'web-boot.mjs', 'web-tokens.mjs']);
 rmSync(target, {recursive: true, force: true});
 mkdirSync(target, {recursive: true});
 for (const name of readdirSync(join(root, 'app'))) {

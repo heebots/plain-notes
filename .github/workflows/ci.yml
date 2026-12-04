@@ -28,6 +28,10 @@ jobs:
         run: npm run test:e2e
       - if: runner.os == 'Windows'
         run: npm run test:extension
+      # The browser app is what most people use: test it on both systems.
+      - if: runner.os != 'Windows'
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:web
   windows-package:
     needs: checks
     runs-on: windows-latest

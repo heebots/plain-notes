@@ -21,6 +21,7 @@ jobs:
       - run: npx playwright install chromium
       - run: npm run test:e2e
       - run: npm run test:extension
+      - run: npm run test:web
   windows:
     needs: checks
     runs-on: windows-latest

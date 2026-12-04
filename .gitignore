@@ -19,3 +19,4 @@ remote.json
 preferences.json
 android/app/src/main/assets/www/
 src/google-client.json
+_site/

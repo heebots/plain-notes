@@ -10,6 +10,7 @@
     "test": "node --test",
     "test:e2e": "node e2e/browser-smoke.mjs",
     "test:extension": "node e2e/extension-smoke.mjs",
+    "test:web": "node e2e/web-app-smoke.mjs",
     "check": "node scripts/check.mjs",
     "check:licenses": "node scripts/check-dependencies.mjs",
     "typecheck": "tsc -p jsconfig.json",

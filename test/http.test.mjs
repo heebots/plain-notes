@@ -132,3 +132,30 @@ test('HTTP session, note CRUD, attachments, import batch, and ZIP export', async
   assert.equal(settings({PLAIN_NOTES_DATA: root}).provider(), 'google');
 });
 
+
+test('the app started for a window stops soon after its last window closes, but not on reload', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'plain-notes-close-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const config = settings({PLAIN_NOTES_VAULT: join(root, 'vault'), PLAIN_NOTES_DATA: join(root, 'data')});
+  const {server, token, origin} = await startServer(config, 0, {idleShutdown: 15 * 60_000});
+  t.after(() => { if (server.listening) server.close(); });
+  const beat = id => fetch(origin + '/api/heartbeat', {method: 'POST', headers: {'X-Plain-Notes': token, 'Content-Type': 'application/json'}, body: JSON.stringify({window: id})});
+  const close = (id, sentToken = token) => fetch(origin + '/api/closing', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({token: sentToken, window: id})});
+  const closed = once(server, 'close');
+
+  // A wrong token cannot close the app.
+  assert.equal((await close('window-a', 'x'.repeat(token.length))).status, 403);
+  // Two windows; closing one keeps the app running.
+  await beat('window-a'); await beat('window-b');
+  assert.equal((await close('window-a')).status, 204);
+  await new Promise(resolve => setTimeout(resolve, 5600));
+  assert.equal(server.listening, true);
+  // Closing the last window and reloading (a new window checks in) keeps it running.
+  assert.equal((await close('window-b')).status, 204);
+  await beat('window-c');
+  await new Promise(resolve => setTimeout(resolve, 5600));
+  assert.equal(server.listening, true);
+  // Closing the last window for good stops the app a few seconds later.
+  assert.equal((await close('window-c')).status, 204);
+  await closed;
+});
