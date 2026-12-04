@@ -4,7 +4,7 @@
 
 | 동작 | 결과 |
 | --- | --- |
-| **휴지통으로 이동** | 모든 기기에서 휴지통으로 이동합니다. 30일 뒤 자동으로 영구 삭제됩니다. |
+| **삭제** (휴지통으로 이동) | 모든 기기에서 휴지통으로 이동합니다. 휴지통에서 복원할 수 있고, 30일 뒤 자동으로 영구 삭제됩니다 (PC는 실행 중 1분마다, 휴대폰은 앱을 열 때와 열려 있는 동안 1시간마다 확인). |
 | **영구 삭제** (휴지통에서) · **휴지통 비우기** · 30일 자동 삭제 | 그 노트 파일, 수정 이력, 다른 노트가 쓰지 않는 첨부파일을 지웁니다. 동기화 중이면 Google Drive에서도 영구 삭제되고(Drive 휴지통에 남지 않음), 다른 기기에서도 다음 동기화 때 같은 방식으로 지워집니다. |
 | **충돌 사본 삭제** | 확인을 마친 충돌 사본을 모든 기기에서 지웁니다. |
 
@@ -17,21 +17,21 @@
 | PC: `%LOCALAPPDATA%\Plain Notes` | `vault` 폴더(노트·첨부·이력), 설정, 연결된 기기 목록, Google Drive 연결 정보 |
 | PC: 설정에서 다른 위치로 지정한 보관함 | 지정한 폴더 |
 | Google Drive: **Plain Notes** 폴더 | 동기화 중인 모든 노트와 첨부 (Plain Notes가 만든 폴더) |
-| Android 휴대폰 | 앱 전용 저장 공간 (다른 앱이 볼 수 없음, 백업 대상에서 제외) |
+| Android 휴대폰 | 앱 전용 저장 공간 (다른 앱이 볼 수 없음, Google 백업과 기기 간 이전에서 제외) |
 
 ## 앱을 지울 때 노트까지 지우려면
 
 **1. Google Drive 사본부터 (동기화를 쓴 경우)**
-앱에서 **설정 → Google Drive 동기화 → "Google Drive에 있는 노트 사본도 완전히 삭제"를 체크 → 연결 해제**. Drive의 Plain Notes 폴더가 영구 삭제됩니다. 앱을 이미 지웠다면 [drive.google.com](https://drive.google.com)에서 **Plain Notes** 폴더를 삭제하고 Drive **휴지통에서도** 삭제하세요.
+앱에서 **설정 → Google Drive 동기화 → 동기화 관리 → "Google Drive에 있는 노트 사본도 완전히 삭제"를 체크 → 연결 해제**. Drive의 Plain Notes 폴더가 영구 삭제됩니다. 앱을 이미 지웠다면 [drive.google.com](https://drive.google.com)에서 **Plain Notes** 폴더를 삭제하고 Drive **휴지통에서도** 삭제하세요.
 
-**2. Google 계정 접근 권한 해제 (선택)**
-[myaccount.google.com/connections](https://myaccount.google.com/connections)에서 Plain Notes를 찾아 **액세스 권한 삭제**.
+**2. Google 계정 접근 권한 해제**
+앱에서 연결 해제하거나 PC 제거 때 "예"를 고르면 그 기기의 Google 로그인이 자동으로 해제됩니다. 앱을 이미 지웠거나 확실히 하고 싶다면 [myaccount.google.com/connections](https://myaccount.google.com/connections)에서 Plain Notes를 찾아 **액세스 권한 삭제**를 누르세요.
 
 **3. PC**
-**Windows 설정 → 앱 → 설치된 앱 → Plain Notes → 제거**. 제거가 끝나면 "이 컴퓨터의 노트와 설정도 삭제할까요?"라고 묻습니다. **예**를 누르면 `%LOCALAPPDATA%\Plain Notes`가 영구 삭제됩니다 (기본은 "아니요"). 설정에서 다른 위치로 보관함을 옮겼다면 그 폴더는 직접 지우세요. 포터블 ZIP으로 썼다면 압축을 푼 폴더와 `%LOCALAPPDATA%\Plain Notes`를 지우면 됩니다.
+**Windows 설정 → 앱 → 설치된 앱 → Plain Notes → 제거**. 제거가 끝나면 "이 컴퓨터의 노트와 설정도 삭제할까요?"라고 묻습니다. **예**를 누르면 이 컴퓨터의 Google 로그인을 해제한 뒤 `%LOCALAPPDATA%\Plain Notes`를 영구 삭제합니다 (기본은 "아니요"). 설정에서 다른 위치로 보관함을 옮겼다면 그 폴더는 직접 지우세요. 포터블 ZIP으로 썼다면 압축을 푼 폴더와 `%LOCALAPPDATA%\Plain Notes`를 지우면 됩니다.
 
 **4. Android**
-앱을 제거하면 휴대폰에 있던 노트도 함께 지워집니다 (Android가 앱 데이터를 삭제). Google Drive 사본은 1번에서 지웁니다.
+앱을 제거하면 휴대폰에 있던 노트와 로그인 정보가 함께 지워집니다. Android 백업이나 새 휴대폰으로의 데이터 이전에도 포함되지 않습니다. Google Drive 사본은 1번에서 지웁니다.
 
 **5. 다른 기기**
 각 기기에서 3·4번을 반복합니다. Drive 사본을 지운 뒤에는 다른 기기의 노트는 그 기기에만 남습니다.

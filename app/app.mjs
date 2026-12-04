@@ -1636,16 +1636,17 @@ function syncAgo(iso) {
 }
 function driveText(state) {
   if (!state.configured) return t('driveNotConfigured');
-  if (!state.connected) return t('driveNotConnected');
+  if (!state.connected) return /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
   if (state.syncing) return state.lastSync ? t('driveSyncing') : t('driveFirstSync');
   if (state.lastError) return tx('driveProblem', state.lastError.replace(/\.?$/, '.'));
   return state.lastSync ? tx('driveAuto', syncAgo(state.lastSync)) : t('driveNever');
 }
 function showSyncBadge(state) {
   const badge = $('syncBadge');
-  badge.hidden = !state?.connected;
+  const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
+  badge.hidden = !state?.connected && !expired;
   if (badge.hidden) return;
-  const problem = Boolean(state.lastError) && !state.syncing;
+  const problem = expired || (Boolean(state.lastError) && !state.syncing);
   badge.classList.toggle('busy', Boolean(state.syncing));
   badge.classList.toggle('problem', problem);
   $('syncBadgeText').textContent = state.syncing ? t('syncBadgeBusy') : problem ? t('syncBadgeProblem')

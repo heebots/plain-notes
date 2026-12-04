@@ -627,9 +627,11 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('.note')].filter(note => note.textContent.includes('Capture fixture')).length === 2);
   await page.goto(site);
   await wait('h1', '노트는 내 파일에');
-  await page.getByRole('link', {name:'Windows 설치 안내'}).click();
+  await page.getByRole('link', {name:'설치 안내 보기'}).click();
   await wait('h1', 'Plain Notes 설치');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole('link', {name:'개인정보', exact:true}).click();
+  await wait('h1', '개인정보처리방침');
   const anonymous = await browser.newPage();
   await anonymous.goto(url);
   // Preferences belong to the local app, so a second browser profile skips onboarding.

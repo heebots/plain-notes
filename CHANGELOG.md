@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0-alpha.2
+
+- **Sync you can see.** Settings has a "Sync with Google Drive" section that explains the "Plain Notes" Drive folder and shows the sync state. A sidebar status (Synced · just now / Syncing… / Check sync) opens the details. Notes changed on other devices appear in the list and in the open note without pressing anything; returning to the window catches up immediately. The dialog follows the first sync to the end instead of staying on "Syncing…".
+- **Clearer sign-in.** The sign-in steps, the "unverified app" hint and a bilingual return page; an expired Google sign-in now says so instead of showing "Off".
+- **Sturdier sync.** Every Google Drive request has a deadline, so a stalled connection cannot block later syncs. Sync-status and heartbeat requests no longer schedule extra syncs.
+- **Deletion everywhere.** Delete-forever and Empty Trash confirmations say the deletion reaches other devices and Drive. The Android app clears expired Trash while it stays open. Uninstalling on Windows with "delete my data" also withdraws the Google sign-in. Android app data is excluded from backup and device transfer.
+- The portable launcher opens Plain Notes in its own app window.
+- Release builds can be code-signed for free through SignPath Foundation once the project is approved (docs/CODE-SIGNING). GitHub Actions updated to Node 24 versions.
+- Documentation: rewritten Korean getting-started guide, Android emulator testing guide, publishing the Google app, privacy policy page for the website.
+
 ## 0.3.0-alpha.1
 
 - **Sync with Google Drive.** Every device keeps a full copy and syncs through the user's own Google Drive (`drive.file` scope: Plain Notes sees only its own folder). The phone works offline and without the computer. Edits on two devices never overwrite each other; the losing version becomes a read-only conflict copy on every device, which can now be deleted after review.

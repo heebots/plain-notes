@@ -16,7 +16,7 @@ AppName=Plain Notes
 AppVersion={#AppVersion}
 AppVerName=Plain Notes {#AppVersion}
 AppPublisher=Plain Notes contributors
-VersionInfoVersion=0.3.0.1
+VersionInfoVersion=0.3.0.2
 DefaultDirName={localappdata}\Programs\Plain Notes
 DefaultGroupName=Plain Notes
 DisableProgramGroupPage=yes
@@ -49,11 +49,11 @@ Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 [CustomMessages]
 english.StartAtSignIn=Start Plain Notes in the background when I sign in (needed only for use from other devices)
 english.LaunchApp=Open Plain Notes
-english.DeleteData=Also delete your notes and settings on this computer?%n%nThis permanently deletes the folder%n%1%nincluding the default vault, attachments, revision history and device pairings, and signs this computer out of Google Drive. It cannot be undone.%n%nNot affected: a vault you placed elsewhere in Settings, the copy in Google Drive (use Settings → Sync with Google Drive → Disconnect and delete the copy in Google Drive first), other devices, and exports you saved.%n%nChoose No to keep your notes.
+english.DeleteData=Also delete your notes and settings on this computer?%n%nThis permanently deletes the folder%n%1%nincluding the default vault, attachments, revision history and device pairings, and signs this computer out of Google Drive. It cannot be undone.%n%nNot affected: a vault you placed elsewhere in Settings, the copy in Google Drive (first use Settings → Sync with Google Drive → Manage sync → tick "Also permanently delete the copy in Google Drive" → Disconnect), other devices, and exports you saved.%n%nChoose No to keep your notes.
 #if FileExists(CompilerPath + "Languages\Korean.isl")
 korean.StartAtSignIn=로그인할 때 Plain Notes를 백그라운드로 시작 (다른 기기에서 사용할 때만 필요)
 korean.LaunchApp=Plain Notes 열기
-korean.DeleteData=이 컴퓨터의 노트와 설정도 삭제할까요?%n%n다음 폴더를 영구 삭제합니다.%n%1%n기본 보관함, 첨부파일, 수정 이력, 연결된 기기가 포함되고 이 컴퓨터의 Google Drive 로그인도 해제되며, 되돌릴 수 없습니다.%n%n삭제되지 않는 것: 설정에서 다른 위치로 지정한 보관함, Google Drive의 사본(먼저 앱의 설정 → Google Drive 동기화 → "Google Drive 사본도 삭제"로 연결 해제), 다른 기기, 직접 저장한 내보내기 파일.%n%n노트를 남기려면 '아니요'를 누르세요.
+korean.DeleteData=이 컴퓨터의 노트와 설정도 삭제할까요?%n%n다음 폴더를 영구 삭제합니다.%n%1%n기본 보관함, 첨부파일, 수정 이력, 연결된 기기가 포함되고 이 컴퓨터의 Google Drive 로그인도 해제되며, 되돌릴 수 없습니다.%n%n삭제되지 않는 것: 설정에서 다른 위치로 지정한 보관함, Google Drive의 사본(먼저 앱의 설정 → Google Drive 동기화 → 동기화 관리 → "Google Drive에 있는 노트 사본도 완전히 삭제" 체크 → 연결 해제), 다른 기기, 직접 저장한 내보내기 파일.%n%n노트를 남기려면 '아니요'를 누르세요.
 #endif
 
 [Tasks]

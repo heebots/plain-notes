@@ -8,7 +8,7 @@ The app requests only `https://www.googleapis.com/auth/drive.file`: it can creat
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, for example `plain-notes`.
 2. **APIs & Services → Library**: enable **Google Drive API**.
-3. **Google Auth Platform → Branding** (OAuth consent screen): app name `Plain Notes`, support email, logo, home page, privacy policy and terms links (GitHub Pages works). User type: **External**.
+3. **Google Auth Platform → Branding** (OAuth consent screen): app name `Plain Notes`, support email, logo, home page `https://heebots.github.io/plainnotes/`, privacy policy `https://heebots.github.io/plainnotes/privacy.html`. User type: **External**. (Publish the website with Actions → **Publish official website**.)
 4. **Data access**: add the scope `.../auth/drive.file` only.
 5. **Audience**: while testing, add your own Google accounts as test users. Before a public release, choose **Publish app** so any Google account can sign in. Brand verification (the app name and logo on Google's consent screen) is recommended.
 
@@ -28,6 +28,16 @@ Sign-in uses PKCE and a loopback redirect to `http://127.0.0.1:<port>/oauth/call
 3. Nothing goes into the app: Google Play services matches the app by package name and signing certificate.
 
 Both clients must be in the **same project**: files created with `drive.file` belong to the project, so the phone sees the folder the computer created and the other way round.
+
+## 4. Publish the app (before a public release)
+
+While the app is **in testing**, only listed test users (up to 100) can sign in and **Google sign-ins expire after seven days**; the app then shows "Google sign-in expired" and needs connecting again. Before giving the app to users:
+
+1. Fill in the home page and privacy policy links on the Branding page and publish the website.
+2. **Audience → Publish app.** `drive.file` is a non-sensitive scope, so no review is needed.
+3. Optional: request **brand verification** so Google's consent screen shows the app name and logo.
+
+Sign-ins made during testing are not extended automatically; reconnect those devices once after publishing.
 
 ## How it behaves
 

@@ -9,8 +9,8 @@ jobs:
   checks:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
       - run: npm ci
@@ -25,7 +25,7 @@ jobs:
     needs: checks
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: choco install innosetup --no-progress -y
       - name: Prepare code signing certificate
         shell: pwsh
@@ -50,7 +50,47 @@ jobs:
         env:
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: ./scripts/build-windows.ps1
-      - uses: actions/upload-artifact@v4
+      # Free code signing for open-source projects through SignPath Foundation (see
+      # docs/CODE-SIGNING.md). Runs only once the SignPath token and repository variables exist.
+      - name: Check for SignPath
+        id: signpath
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $setup = Get-ChildItem dist -Filter 'Plain-Notes-Setup-*.exe' | Select-Object -First 1
+          "enabled=$([bool]($env:SIGNPATH_API_TOKEN -and $setup))" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($setup) { "setup=$($setup.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+      - name: Upload the unsigned installer for signing
+        id: unsigned
+        if: steps.signpath.outputs.enabled == 'True'
+        uses: actions/upload-artifact@v5
+        with:
+          name: windows-unsigned-installer
+          path: ${{ steps.signpath.outputs.setup }}
+          if-no-files-found: error
+      - name: Sign the installer with SignPath
+        if: steps.signpath.outputs.enabled == 'True'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: Use the signed installer
+        if: steps.signpath.outputs.enabled == 'True'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed -Recurse -Filter 'Plain-Notes-Setup-*.exe' | Select-Object -First 1
+          if (-not $signed -or (Get-AuthenticodeSignature $signed.FullName).Status -ne 'Valid') { throw 'SignPath did not return a validly signed installer.' }
+          $target = '${{ steps.signpath.outputs.setup }}'
+          Copy-Item -LiteralPath $signed.FullName -Destination $target -Force
+          $checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
+          "$checksum  $(Split-Path -Leaf $target)" | Set-Content -LiteralPath ($target + '.sha256') -Encoding Ascii
+      - uses: actions/upload-artifact@v5
         with:
           name: windows
           path: dist/*.*
@@ -59,15 +99,15 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
       - run: node scripts/build-android-assets.mjs
@@ -91,7 +131,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           cp android/app/build/outputs/apk/release/app-release.apk "dist/Plain-Notes-$version-android.apk"
           (cd dist && sha256sum "Plain-Notes-$version-android.apk" > "Plain-Notes-$version-android.apk.sha256")
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: android
           path: dist/*
@@ -102,8 +142,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
         with:
           path: release
           merge-multiple: true
