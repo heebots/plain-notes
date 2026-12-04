@@ -23,8 +23,10 @@ async function openBrowser(origin) {
   ]).find(existsSync);
   const executable = appBrowser || join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe');
   const args = appBrowser ? ['--app=' + origin + '/'] : [origin + '/'];
+  // windowsHide would also hide the browser's first window (Edge and Chrome honour the
+  // show-window flag Windows passes them), so it is set only for Explorer.
   const browser = spawn(executable, args, {
-    windowsHide: true, stdio: 'ignore',
+    windowsHide: !appBrowser, stdio: 'ignore',
   });
   await new Promise((resolve, reject) => {
     browser.once('spawn', () => { browser.unref(); resolve(undefined); });
