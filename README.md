@@ -45,7 +45,6 @@ Sync is automatic, with no button to press: a few seconds after an edit, every m
 - Editing the same note on two devices never loses either version: one is kept and the other is saved as a read-only conflict copy that both devices see. Copy what you need, then delete the copy.
 - Deleting a note forever deletes it everywhere: on this device, permanently in Drive, and on your other devices, together with its history and unused attachments.
 - **Disconnect** (under **Manage sync**) stops sync on this device and withdraws its Google sign-in. Tick **Also permanently delete the copy in Google Drive** to remove the Drive folder for all devices; the notes on each device stay.
-- While the Google Cloud project is in testing, Google sign-ins expire after seven days and the app asks you to reconnect; publishing the app removes this limit.
 - Revision history stays on the computer that made it; the phone shows the latest version.
 
 Builds need a Google Cloud OAuth client; see [docs/GOOGLE-DRIVE-SETUP.md](docs/GOOGLE-DRIVE-SETUP.md).

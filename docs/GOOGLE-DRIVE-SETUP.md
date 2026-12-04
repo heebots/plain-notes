@@ -45,3 +45,10 @@ Sign-ins made during testing are not extended automatically; reconnect those dev
 - Each device keeps a full copy and syncs every minute, a few seconds after edits, and when the app opens.
 - Edits on two devices to the same note never overwrite each other: the newer sync keeps its version and saves the other as a read-only conflict copy that both devices see.
 - Deleting forever in the app deletes the file in Drive permanently (not to Drive's trash), and the other devices delete it too, with its history and unused attachments.
+
+## This repository's current setup (December 4, 2026)
+
+- Project `plain-notes-516407`, Drive API enabled, only the `drive.file` scope registered.
+- Clients: `Plain Notes desktop` (desktop app) and `Plain Notes Android` (package `org.plainnotes.app`, release-key SHA-1 `15:C5:38:…:89:FB`).
+- Branding: home page `https://heebots.github.io/plain-notes/`, privacy policy `…/privacy.html`, authorized domain `heebots.github.io`. No logo (uploading one requires verification).
+- Publishing status: **In production**, so any Google account can connect and sign-ins no longer expire after seven days.

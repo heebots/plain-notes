@@ -8,11 +8,10 @@
 
 ## Before public beta
 
-1. **Publish the Google app** (leave testing mode: 100-user cap and seven-day sign-in expiry) and the website with its privacy policy.
-2. **Code-sign the installer and uninstaller** through SignPath Foundation so Smart App Control allows them ([docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)).
-3. **Device validation.** Android sync on an emulator and a personal phone ([docs/ANDROID-EMULATOR.md](docs/ANDROID-EMULATOR.md)); clean Windows 10/11 install, upgrade and removal; two-device conflict, offline and deletion checks.
-4. **Reach work-managed phones.** Evaluate Google Play internal testing or a web app (PWA) build of the Android interface, since managed phones block APK installs.
-5. Issue templates, known-limitations list and release-notes subscription.
+1. **Code-sign the installer and uninstaller** through SignPath Foundation so Smart App Control allows them ([docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)).
+2. **Device validation.** Android sync on an emulator and a personal phone ([docs/ANDROID-EMULATOR.md](docs/ANDROID-EMULATOR.md)); clean Windows 10/11 install, upgrade and removal; two-device conflict, offline and deletion checks.
+3. **Reach work-managed phones.** Evaluate Google Play internal testing or a web app (PWA) build of the Android interface, since managed phones block APK installs.
+4. Issue templates, known-limitations list and release-notes subscription.
 
 ## Toward 1.0
 
