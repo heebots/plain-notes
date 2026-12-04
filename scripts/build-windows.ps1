@@ -31,7 +31,7 @@ try {
     }
     # Development and verification tools stay in the repository, not in the user download.
     $developmentOnly = @(
-        'scripts\check.mjs', 'scripts\check-dependencies.mjs', 'scripts\check-cloud-vault.mjs', 'scripts\site.mjs', 'scripts\build-windows.ps1'
+        'scripts\check.mjs', 'scripts\check-dependencies.mjs', 'scripts\check-cloud-vault.mjs', 'scripts\site.mjs', 'scripts\build-windows.ps1', 'scripts\inno-sign.ps1', 'scripts\build-android-assets.mjs'
     )
     foreach ($name in $developmentOnly) {
         $path = Join-Path $stage $name
@@ -55,6 +55,11 @@ try {
             if (-not $signtool) { throw 'signtool.exe was not found.' }
             $arguments += '/DSignTool'
             $arguments += "/Ssigntool=`"$($signtool.FullName)`" sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f `"$env:WINDOWS_CERTIFICATE_PATH`" /p `"$env:WINDOWS_CERTIFICATE_PASSWORD`" `$f"
+        } elseif ($env:PN_SIGN_MODE -in @('capture', 'apply')) {
+            # Release workflow with SignPath: see scripts/inno-sign.ps1.
+            $helper = Join-Path $source 'scripts\inno-sign.ps1'
+            $arguments += '/DSignTool'
+            $arguments += "/Ssigntool=powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$helper`" -Mode $env:PN_SIGN_MODE -File `$f"
         }
         & $iscc @arguments (Join-Path $source 'installer\PlainNotes.iss')
         if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed.' }

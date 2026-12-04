@@ -1,6 +1,6 @@
 # Plain Notes
 
-[시작하기 (한국어)](START-HERE.ko.md) · [Release readiness (한국어)](PUBLIC-RELEASE.ko.md) · [Where notes live and deleting them](docs/DATA-AND-DELETION.md) · [Android emulator testing](docs/ANDROID-EMULATOR.md) · [Code signing](docs/CODE-SIGNING.md) · [Privacy](site/privacy.html) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+[Release readiness](RELEASE-READINESS.md) · [Where notes live and deleting them](docs/DATA-AND-DELETION.md) · [Android emulator testing](docs/ANDROID-EMULATOR.md) · [Code signing](docs/CODE-SIGNING.md) · [Privacy](site/privacy.html) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 **Just notes.** Plain Notes is a local-first, MIT-licensed notes app. Notes are Markdown files you control. The app runs offline on Windows and Android with no Plain Notes account or server. Optional sync goes through **your own Google Drive**: every device keeps a full copy, so your phone works even when the computer is off (see [Sync with Google Drive](#sync-with-google-drive)). [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
@@ -11,7 +11,7 @@
 3. Open **Plain Notes** from the Start menu. It opens in an Edge or Chrome app window. Choose **Quit Plain Notes** at the bottom of the sidebar to stop it; otherwise it stops by itself about 15 minutes after its last window closes (unless other devices are allowed).
 4. Remove it from **Settings → Apps → Installed apps → Plain Notes**. The uninstaller asks whether to delete your notes too (default No); Yes also signs this computer out of Google Drive. See [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
-A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**) is also published for people who prefer not to install: unblock it in the file's Properties, extract it and run **Start Plain Notes.cmd**. Both include the Node.js runtime. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher (**More info → Run anyway**) and **Smart App Control blocks it outright**; use the portable ZIP on those PCs (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)). The app opens at a `127.0.0.1` address, which only exists on your computer. For important notes, keep a separate backup and test an import with a small sample first.
+A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**) is also published for people who prefer not to install: unblock it in the file's Properties, extract it and run **Start Plain Notes.cmd**. Both include the Node.js runtime. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher (**More info → Run anyway**) and **Smart App Control blocks it outright**; use the portable ZIP on those PCs (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)). The app opens at a `127.0.0.1` address, which only exists on your computer. To check a download, compare its SHA-256 with the `.sha256` file or run `gh attestation verify <file> --repo heebots/plainnotes`. For important notes, keep a separate backup and test an import with a small sample first.
 
 ## Using the app
 

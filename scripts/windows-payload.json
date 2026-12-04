@@ -1,7 +1,7 @@
 [
   "src", "app", "scripts", "browser-extension",
   "Start Plain Notes.cmd", "Start Plain Notes - Recovery.cmd",
-  "START-HERE.ko.md", "README.md", "BETA-VALIDATION.md", "PUBLIC-RELEASE.ko.md",
+  "README.md", "RELEASE-READINESS.md",
   "THIRD-PARTY-NOTICES.md", "LICENSE", "SECURITY.md", "ARCHITECTURE.md",
   "DECISIONS.md", "CONTRIBUTING.md", "ROADMAP.md", "CHANGELOG.md"
 ]

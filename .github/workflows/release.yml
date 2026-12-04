@@ -46,10 +46,6 @@ jobs:
           if ($env:GOOGLE_CLIENT_ID) {
             @{clientId = $env:GOOGLE_CLIENT_ID; clientSecret = $env:GOOGLE_CLIENT_SECRET} | ConvertTo-Json | Set-Content -LiteralPath src/google-client.json -Encoding utf8
           } else { Write-Warning 'GOOGLE_DESKTOP_CLIENT_ID is not set: this build cannot connect Google Drive.' }
-      - shell: pwsh
-        env:
-          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-        run: ./scripts/build-windows.ps1
       # Free code signing for open-source projects through SignPath Foundation (see
       # docs/CODE-SIGNING.md). Runs only once the SignPath token and repository variables exist.
       - name: Check for SignPath
@@ -57,17 +53,59 @@ jobs:
         shell: pwsh
         env:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
         run: |
+          "enabled=$([bool]($env:SIGNPATH_API_TOKEN -and -not $env:CERTIFICATE_BASE64))" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      # With SignPath this first build only collects the uninstaller Inno Setup wants signed
+      # (scripts/inno-sign.ps1); without it, this is the release build.
+      - name: Build
+        shell: pwsh
+        continue-on-error: ${{ steps.signpath.outputs.enabled == 'True' }}
+        env:
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          PN_SIGN_MODE: ${{ steps.signpath.outputs.enabled == 'True' && 'capture' || '' }}
+          PN_SIGN_CAPTURE: ${{ runner.temp }}/sign-capture
+        run: ./scripts/build-windows.ps1
+      - name: Upload the uninstaller for signing
+        id: uninstaller
+        if: steps.signpath.outputs.enabled == 'True'
+        uses: actions/upload-artifact@v5
+        with:
+          name: windows-unsigned-uninstaller
+          path: ${{ runner.temp }}/sign-capture/*.exe
+          if-no-files-found: error
+      - name: Sign the uninstaller with SignPath
+        if: steps.signpath.outputs.enabled == 'True'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.uninstaller.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ runner.temp }}/sign-signed
+      - name: Build with the signed uninstaller
+        id: rebuilt
+        if: steps.signpath.outputs.enabled == 'True'
+        shell: pwsh
+        env:
+          PN_SIGN_MODE: apply
+          PN_SIGN_SIGNED: ${{ runner.temp }}/sign-signed
+        run: |
+          Remove-Item dist -Recurse -Force -ErrorAction SilentlyContinue
+          ./scripts/build-windows.ps1
+          if (-not (Test-Path (Join-Path $env:PN_SIGN_SIGNED 'applied.txt'))) { throw 'The signed uninstaller did not match the one Inno Setup built.' }
           $setup = Get-ChildItem dist -Filter 'Plain-Notes-Setup-*.exe' | Select-Object -First 1
-          "enabled=$([bool]($env:SIGNPATH_API_TOKEN -and $setup))" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          if ($setup) { "setup=$($setup.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+          if (-not $setup) { throw 'The installer was not built.' }
+          "setup=$($setup.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Upload the unsigned installer for signing
         id: unsigned
         if: steps.signpath.outputs.enabled == 'True'
         uses: actions/upload-artifact@v5
         with:
           name: windows-unsigned-installer
-          path: ${{ steps.signpath.outputs.setup }}
+          path: ${{ steps.rebuilt.outputs.setup }}
           if-no-files-found: error
       - name: Sign the installer with SignPath
         if: steps.signpath.outputs.enabled == 'True'
@@ -86,7 +124,7 @@ jobs:
         run: |
           $signed = Get-ChildItem signed -Recurse -Filter 'Plain-Notes-Setup-*.exe' | Select-Object -First 1
           if (-not $signed -or (Get-AuthenticodeSignature $signed.FullName).Status -ne 'Valid') { throw 'SignPath did not return a validly signed installer.' }
-          $target = '${{ steps.signpath.outputs.setup }}'
+          $target = '${{ steps.rebuilt.outputs.setup }}'
           Copy-Item -LiteralPath $signed.FullName -Destination $target -Force
           $checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
           "$checksum  $(Split-Path -Leaf $target)" | Set-Content -LiteralPath ($target + '.sha256') -Encoding Ascii
@@ -141,15 +179,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with:
           path: release
           merge-multiple: true
+      # Anyone can check that a download was built here from this commit:
+      #   gh attestation verify <file> --repo heebots/plainnotes
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: |
+            release/*.exe
+            release/*.zip
+            release/*.apk
       - name: Upload to a new draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./package.json').version")
-          gh release create "v$version" release/* --target "$GITHUB_SHA" --title "Plain Notes $version" --notes-file CHANGELOG.md --draft --prerelease
+          gh release create "v$version" release/* --target "$GITHUB_SHA" --title "Plain Notes $version" --notes-file CHANGELOG.md --draft --prerelease --latest=false

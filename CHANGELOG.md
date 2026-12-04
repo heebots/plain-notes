@@ -8,7 +8,9 @@
 - **Deletion everywhere.** Delete-forever and Empty Trash confirmations say the deletion reaches other devices and Drive. The Android app clears expired Trash while it stays open. Uninstalling on Windows with "delete my data" also withdraws the Google sign-in. Android app data is excluded from backup and device transfer.
 - The portable launcher opens Plain Notes in its own app window.
 - Release builds can be code-signed for free through SignPath Foundation once the project is approved (docs/CODE-SIGNING). GitHub Actions updated to Node 24 versions.
-- Documentation: rewritten Korean getting-started guide, Android emulator testing guide, publishing the Google app, privacy policy page for the website.
+- **Supply-chain hardening.** Release files carry GitHub build provenance attestations; CodeQL scans pull requests weekly and on every change; Dependabot proposes npm, Actions and Gradle updates; releases are drafted as pre-releases, never "latest".
+- **Signing support.** With SignPath configured, the release workflow signs the uninstaller (two-pass build, scripts/inno-sign.ps1) and the installer, and verifies both.
+- Documentation is English-only: the Korean guides were folded into the README and docs (Android emulator testing, code signing, Google app publishing, data and deletion), with a new RELEASE-READINESS.md and an English website including a privacy policy page. The app keeps its full Korean interface. Old alpha-era validation records were removed.
 
 ## 0.3.0-alpha.1
 

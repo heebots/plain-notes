@@ -4,6 +4,12 @@ Windows **Smart App Control** blocks unsigned installers outright (no "Run anywa
 
 The portable ZIP runs through the signed Node.js runtime (OpenJS Foundation), so it usually runs before signing is in place. Until then, point Smart App Control users to the ZIP.
 
+Independently of Authenticode, every release file carries a GitHub build provenance attestation. Anyone can check that a download was built by this repository's release workflow:
+
+```
+gh attestation verify Plain-Notes-Setup-<version>-x64.exe --repo heebots/plainnotes
+```
+
 ## Recommended: SignPath Foundation (free for open source)
 
 [SignPath Foundation](https://signpath.org) provides free code signing for open-source projects under an OSI-approved license. Plain Notes is MIT-licensed and built on GitHub-hosted runners, which fits. The certificate's publisher name is "SignPath Foundation".
@@ -25,11 +31,22 @@ Under **Settings → Secrets and variables → Actions** add:
 | Variable | `SIGNPATH_PROJECT_SLUG` | Project slug |
 | Variable | `SIGNPATH_POLICY_SLUG` | Signing policy slug |
 
-The project's artifact configuration should Authenticode-sign `Plain-Notes-Setup-*.exe` inside `<zip-file>`. From then on **Create draft release** sends the installer to SignPath, waits, checks the signature and attaches the signed installer. Without the token the step is skipped.
+Use one artifact configuration that Authenticode-signs every `.exe` in the uploaded ZIP, for example:
 
-### Open item: signing the uninstaller
+```xml
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="*.exe" max-matches="unbounded"><authenticode-sign /></pe-file>
+  </zip-file>
+</artifact-configuration>
+```
 
-Inno Setup writes a separate uninstaller (`unins000.exe`) at install time. Signing only the installer leaves the uninstaller unsigned, so Smart App Control may block **Uninstall** in Windows Settings. The next step after approval is to configure Inno Setup's `SignedUninstaller` with SignPath. Until then, Smart App Control users are better served by the portable ZIP.
+From then on **Create draft release** signs both executables users run:
+
+1. **Uninstaller.** Inno Setup writes the uninstaller while compiling and hands it to its SignTool. A first build collects it (`scripts/inno-sign.ps1 -Mode capture`), SignPath signs it, and a second build puts the signed copy in place (`-Mode apply`; the uninstaller is identical between builds, so it matches by hash). The workflow fails if the signed copy is not used.
+2. **Installer.** The finished `Plain-Notes-Setup-*.exe` is sent to SignPath, its signature is checked, and the checksum file is rewritten.
+
+Without the token these steps are skipped and the unsigned build is released as before. A configured PFX certificate (`WINDOWS_CERTIFICATE_BASE64`) takes precedence and signs both files locally. The two-build step has not run against a live SignPath project yet; check the first signed release's uninstaller (`Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\Plain Notes\unins000.exe"`).
 
 ### Policy text to publish (example)
 
