@@ -8,7 +8,7 @@ The app requests only `https://www.googleapis.com/auth/drive.file`: it can creat
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, for example `plain-notes`.
 2. **APIs & Services → Library**: enable **Google Drive API**.
-3. **Google Auth Platform → Branding** (OAuth consent screen): app name `Plain Notes`, support email, logo, home page `https://heebots.github.io/plainnotes/`, privacy policy `https://heebots.github.io/plainnotes/privacy.html`. User type: **External**. (Publish the website with Actions → **Publish official website**.)
+3. **Google Auth Platform → Branding** (OAuth consent screen): app name `Plain Notes`, support email, logo, home page `https://heebots.github.io/plain-notes/`, privacy policy `https://heebots.github.io/plain-notes/privacy.html`. User type: **External**. (Publish the website with Actions → **Publish official website**.)
 4. **Data access**: add the scope `.../auth/drive.file` only.
 5. **Audience**: while testing, add your own Google accounts as test users. Before a public release, choose **Publish app** so any Google account can sign in. Brand verification (the app name and logo on Google's consent screen) is recommended.
 

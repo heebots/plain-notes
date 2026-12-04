@@ -7,7 +7,7 @@ The portable ZIP runs through the signed Node.js runtime (OpenJS Foundation), so
 Independently of Authenticode, every release file carries a GitHub build provenance attestation. Anyone can check that a download was built by this repository's release workflow:
 
 ```
-gh attestation verify Plain-Notes-Setup-<version>-x64.exe --repo heebots/plainnotes
+gh attestation verify Plain-Notes-Setup-<version>-x64.exe --repo heebots/plain-notes
 ```
 
 ## Recommended: SignPath Foundation (free for open source)
@@ -16,7 +16,7 @@ gh attestation verify Plain-Notes-Setup-<version>-x64.exe --repo heebots/plainno
 
 ### Apply
 
-1. Apply at [signpath.org/apply](https://signpath.org/apply) with the repository (`https://github.com/heebots/plainnotes`), the license (MIT), the artifact to sign (`Plain-Notes-Setup-<version>-x64.exe` built by `release.yml`), and the download page.
+1. Apply at [signpath.org/apply](https://signpath.org/apply) with the repository (`https://github.com/heebots/plain-notes`), the license (MIT), the artifact to sign (`Plain-Notes-Setup-<version>-x64.exe` built by `release.yml`), and the download page.
 2. Publish a code signing policy in the README or on the website (see below).
 3. After approval SignPath sets up an organization, project and signing policy and explains the GitHub integration (Trusted Build System and the SignPath GitHub App).
 
