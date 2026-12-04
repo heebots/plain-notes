@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-alpha.3
+
+- **Fixed:** on Windows the app window could open hidden, so starting Plain Notes appeared to do nothing while the app ran in the background. The launcher no longer passes the hidden-window flag to Edge or Chrome.
+
 ## 0.3.0-alpha.2
 
 - **Sync you can see.** Settings has a "Sync with Google Drive" section that explains the "Plain Notes" Drive folder and shows the sync state. A sidebar status (Synced · just now / Syncing… / Check sync) opens the details. Notes changed on other devices appear in the list and in the open note without pressing anything; returning to the window catches up immediately. The dialog follows the first sync to the end instead of staying on "Syncing…".
