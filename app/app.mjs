@@ -1622,6 +1622,7 @@ $('welcomeForm').onsubmit = event => {
 $('skipWelcome').onclick = () => finishWelcome($('welcomeName').value.trim());
 // Google Drive sync: every device keeps a full copy and syncs through the user's own Drive.
 let driveWatch = 0;
+let driveFollow = 0;
 function showDrive(state) {
   const connected = state.connected;
   const when = state.lastSync ? new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(state.lastSync)) : '';
@@ -1633,12 +1634,21 @@ function showDrive(state) {
   $('driveSyncNow').hidden = !connected;
   $('driveDisconnect').hidden = !connected;
   $('driveDeleteRow').hidden = !connected;
+  // While a sync runs, keep the status current until it finishes, whichever way the dialog was opened.
+  clearTimeout(driveFollow);
+  if (connected && state.syncing && $('cloudAccountDialog').open) {
+    driveFollow = window.setTimeout(() => void api('sync').then(async next => {
+      showDrive(next);
+      if (!next.syncing) await refresh();
+    }).catch(() => null), 1500);
+  }
 }
 async function openDrive(parent) {
   if (appMode === 'remote') return;
   parent?.close();
-  showDrive(await api('sync'));
+  const state = await api('sync');
   $('cloudAccountDialog').showModal();
+  showDrive(state);
 }
 $('welcomeCloud').onclick = () => void run(async () => {
   finishWelcome($('welcomeName').value.trim());
@@ -1675,7 +1685,7 @@ $('driveDisconnect').onclick = () => {
     $('driveDeleteCloud').checked = false;
   });
 };
-$('cloudAccountDialog').addEventListener('close', () => clearInterval(driveWatch));
+$('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
 function returnToWelcomeName() {
   $('welcomeStorage').close();
   $('welcomeDialog').showModal();

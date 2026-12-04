@@ -283,3 +283,16 @@ test('unsafe or oversized files in Drive are never written to disk', async () =>
     assert.equal(readdirSync(join(pc.vault.root, 'notes')).some(name => name.includes('escape') || name.includes('huge')), false);
   } finally { await drive.close(); }
 });
+
+test('a stalled Drive request gives up instead of blocking sync forever', async () => {
+  const stalled = (url, init) => new Promise((resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(init.signal.reason));
+  });
+  const drive = driveClient({token: async () => 'token', fetch: stalled, timeout: 50});
+  const started = Date.now();
+  // AbortSignal.timeout does not keep Node alive by itself; the running app's server does.
+  const keepAlive = setTimeout(() => {}, 5000);
+  await assert.rejects(drive.open(), error => error.retry === true && /did not respond in time/.test(error.message));
+  assert.ok(Date.now() - started < 5000);
+  clearTimeout(keepAlive);
+});
