@@ -11,7 +11,7 @@
 3. Open **Plain Notes** from the Start menu. It opens in an Edge or Chrome app window. Choose **Quit Plain Notes** at the bottom of the sidebar to stop it; otherwise it stops by itself about 15 minutes after its last window closes (unless other devices are allowed).
 4. Remove it from **Settings → Apps → Installed apps → Plain Notes**. The uninstaller asks whether to delete your notes too (default No); Yes also signs this computer out of Google Drive. See [Where notes live and how to delete them](docs/DATA-AND-DELETION.md).
 
-A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**) is also published for people who prefer not to install: unblock it in the file's Properties, extract it and run **Start Plain Notes.cmd**. Both include the Node.js runtime. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher (**More info → Run anyway**) and **Smart App Control blocks it outright**; use the portable ZIP on those PCs (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)). The app opens at a `127.0.0.1` address, which only exists on your computer. To check a download, compare its SHA-256 with the `.sha256` file or run `gh attestation verify <file> --repo heebots/plainnotes`. For important notes, keep a separate backup and test an import with a small sample first.
+A portable ZIP (**Plain-Notes-<version>-Windows-x64.zip**) is also published for people who prefer not to install: unblock it in the file's Properties, extract it and run **Start Plain Notes.cmd**. Both include the Node.js runtime. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher (**More info → Run anyway**) and **Smart App Control blocks it outright**; use the portable ZIP on those PCs (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)). The app opens at a `127.0.0.1` address, which only exists on your computer. To check a download, compare its SHA-256 with the `.sha256` file or run `gh attestation verify <file> --repo heebots/plain-notes`. For important notes, keep a separate backup and test an import with a small sample first.
 
 ## Using the app
 
@@ -45,7 +45,6 @@ Sync is automatic, with no button to press: a few seconds after an edit, every m
 - Editing the same note on two devices never loses either version: one is kept and the other is saved as a read-only conflict copy that both devices see. Copy what you need, then delete the copy.
 - Deleting a note forever deletes it everywhere: on this device, permanently in Drive, and on your other devices, together with its history and unused attachments.
 - **Disconnect** (under **Manage sync**) stops sync on this device and withdraws its Google sign-in. Tick **Also permanently delete the copy in Google Drive** to remove the Drive folder for all devices; the notes on each device stay.
-- While the Google Cloud project is in testing, Google sign-ins expire after seven days and the app asks you to reconnect; publishing the app removes this limit.
 - Revision history stays on the computer that made it; the phone shows the latest version.
 
 Builds need a Google Cloud OAuth client; see [docs/GOOGLE-DRIVE-SETUP.md](docs/GOOGLE-DRIVE-SETUP.md).

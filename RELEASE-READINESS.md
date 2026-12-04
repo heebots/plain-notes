@@ -16,14 +16,14 @@ Status: ✅ done · 🟡 in progress · ⬜ open (as of December 4, 2026)
 | Provenance | Every release file has a SHA-256 checksum and a GitHub build provenance attestation | ✅ |
 | Secrets | No keys, certificates or client secrets in the repository | ✅ |
 | Repository settings | Private vulnerability reporting, secret scanning with push protection, Dependabot alerts, a ruleset requiring pull requests and passing CI on `main` | ⬜ owner |
-| Google app | Published, or developers added as test users (testing mode caps users at 100 and expires sign-ins after seven days) | ⬜ owner, see [docs/GOOGLE-DRIVE-SETUP.md](docs/GOOGLE-DRIVE-SETUP.md) |
+| Google app | Published (In production) so any Google account can sync | ✅ |
 | Labeling | Release marked as pre-release, "alpha, keep a backup" in the README | ✅ |
 
 ## Stage 2 · General users (beta)
 
 | Item | Bar | Status |
 | --- | --- | --- |
-| Website and privacy policy | GitHub Pages published, linked from the Google consent screen | 🟡 pages ready |
+| Website and privacy policy | GitHub Pages published, linked from the Google consent screen | ✅ heebots.github.io/plain-notes |
 | Windows signing | Installer and uninstaller signed so Smart App Control allows them | 🟡 pipeline ready, SignPath application open ([docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
 | Android signing | Release key, kept offline with a backup | ✅ |
 | Windows on real devices | Clean Windows 10 and 11: install, upgrade, uninstall, portable ZIP | 🟡 portable ZIP and first Drive sync confirmed |

@@ -188,7 +188,7 @@ jobs:
           path: release
           merge-multiple: true
       # Anyone can check that a download was built here from this commit:
-      #   gh attestation verify <file> --repo heebots/plainnotes
+      #   gh attestation verify <file> --repo heebots/plain-notes
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v3
         with:
