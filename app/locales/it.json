@@ -192,5 +192,13 @@
  "releaseDone": "Rimossi {n} allegati scaricati ({size}) da questo dispositivo. Restano in Google Drive e vengono riscaricati quando li apri.",
  "usageDriveOnly": "{n} solo in Drive",
  "driveDeleteAttachments": "Gli allegati mai aperti da un dispositivo esistono solo in Drive; eliminando, spariscono per quel dispositivo. Questo dispositivo scarica prima quelli che gli mancano.",
- "disconnectStubs": "Gli allegati presenti solo in Google Drive non si possono aprire su questo dispositivo finché non ti ricolleghi."
+ "disconnectStubs": "Gli allegati presenti solo in Google Drive non si possono aprire su questo dispositivo finché non ti ricolleghi.",
+ "exportNotes": "Esporta…",
+ "exportHeading": "Esporta note",
+ "exportWhat": "Cosa esportare",
+ "exportScopeSelected": "Note selezionate ({n})",
+ "exportScopeFolder": "Una cartella",
+ "exportScopeAll": "Tutte le note",
+ "exportDriveOn": "Il tuo backup completo è già in Google Drive: la cartella “Plain Notes” contiene ogni nota e allegato come file e resta aggiornata da sola. Esporta quando vuoi una copia altrove o un unico file.",
+ "exportDriveOff": "Suggerimento: attiva la sincronizzazione con Google Drive nelle Impostazioni e avrai automaticamente un backup completo nel tuo Drive, come file apribili ovunque."
 }

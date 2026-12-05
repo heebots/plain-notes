@@ -85,6 +85,10 @@ try {
   await page.locator('#body').pressSequentially('**bold** words');
   await wait('#body strong', 'bold');
   await saved();
+  // Autosave updates only this note's line in the list, in place.
+  const line = await page.locator('#list .note').first().elementHandle();
+  await wait('#list', 'bold words');
+  assert.equal(await line?.evaluate(node => node.isConnected), true, 'the list item was updated, not rebuilt');
   await page.reload();
   await wait('#list', 'Browser note');
   // With notes, the empty editor gives the usual hint instead of the first-run text.
@@ -148,19 +152,30 @@ try {
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
 
-  // Export: a full ZIP backup and a Markdown export.
+  // Export: one window to choose what (selected notes, one folder, everything) and the format.
   await page.locator('#transferToggle').click();
   await page.locator('#export').click();
+  await page.locator('#exportDialog').waitFor({state: 'visible'});
+  await wait('#exportDialog legend', 'What to export');
+  assert.equal(await page.locator('#exportScopeAll').isChecked(), true);
+  await wait('#exportSelectedLabel', 'Selected notes (1)');
+  await wait('#exportDrive', 'Tip: turn on Sync with Google Drive');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
   assert.equal(download.suggestedFilename(), 'Plain-Notes.zip');
   const exported = await unzip(new Uint8Array(readFileSync(await download.path())));
   assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 3);
   assert.ok([...exported.keys()].some(name => name.startsWith('files/')));
+  // One folder, as Markdown.
   if (!await page.locator('#export').isVisible()) await page.locator('#transferToggle').click();
   await page.locator('#export').click();
+  await page.locator('#exportScopeFolder').check();
+  assert.equal(await page.locator('#exportFolder').inputValue(), 'Trip');
   await page.locator('#exportFormat').selectOption('md');
-  const [markdown] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
-  assert.equal(markdown.suggestedFilename(), 'Plain-Notes-md.zip');
+  const [folderExport] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
+  assert.equal(folderExport.suggestedFilename(), 'Plain-Notes-Selected-md.zip');
+  const folderFiles = [...(await unzip(new Uint8Array(readFileSync(await folderExport.path())))).keys()];
+  assert.equal(folderFiles.filter(name => name.endsWith('.md')).length, 1, folderFiles.join());
+  assert.ok(folderFiles.some(name => name.includes('Packing')));
 
   // Settings: where notes are, "Use it as an app", sync status.
   await page.locator('#settings').click();
@@ -203,6 +218,11 @@ try {
   await wait('#message', 'Removed 1 downloaded attachments');
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#syncBadgeText', 'Synced');
+  // With sync on, the export window says the full backup is already in Drive.
+  if (!await page.locator('#export').isVisible()) await page.locator('#transferToggle').click();
+  await page.locator('#export').click();
+  await wait('#exportDrive', 'Your full backup is already in Google Drive');
+  await page.locator('#exportDialog [data-close]').click();
   await page.locator('#settings').click();
   await wait('#storageUsage', 'Attachments: 1 (1 only in Drive)');
   await page.keyboard.press('Escape');

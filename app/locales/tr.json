@@ -192,5 +192,13 @@
  "releaseDone": "İndirilen {n} ek ({size}) bu cihazdan kaldırıldı. Google Drive'da kalırlar ve açınca yeniden indirilirler.",
  "usageDriveOnly": "{n} yalnızca Drive'da",
  "driveDeleteAttachments": "Bir cihazın hiç açmadığı ekler yalnızca Drive'da bulunur; silince o cihaz için kaybolur. Bu cihaz önce eksik olanları indirir.",
- "disconnectStubs": "Yalnızca Google Drive'da olan ekler, yeniden bağlanana kadar bu cihazda açılamaz."
+ "disconnectStubs": "Yalnızca Google Drive'da olan ekler, yeniden bağlanana kadar bu cihazda açılamaz.",
+ "exportNotes": "Dışa aktar…",
+ "exportHeading": "Notları dışa aktar",
+ "exportWhat": "Neyi dışa aktaralım",
+ "exportScopeSelected": "Seçili notlar ({n})",
+ "exportScopeFolder": "Bir klasör",
+ "exportScopeAll": "Tüm notlar",
+ "exportDriveOn": "Tam yedeğiniz zaten Google Drive'da: “Plain Notes” klasörü her notu ve eki dosya olarak tutar ve kendiliğinden güncel kalır. Başka bir yerde kopya ya da tek bir dosya istediğinizde dışa aktarın.",
+ "exportDriveOff": "İpucu: Ayarlar'dan Google Drive eşitlemesini açın; tam yedek, her yerde açabileceğiniz dosyalar olarak kendi Drive'ınızda otomatik saklanır."
 }

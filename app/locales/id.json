@@ -192,5 +192,13 @@
  "releaseDone": "{n} lampiran yang diunduh ({size}) dihapus dari perangkat ini. Lampiran tetap ada di Google Drive dan diunduh lagi saat dibuka.",
  "usageDriveOnly": "{n} hanya di Drive",
  "driveDeleteAttachments": "Lampiran yang belum pernah dibuka sebuah perangkat hanya ada di Drive; menghapus berarti lampiran itu hilang bagi perangkat tersebut. Perangkat ini mengunduh dulu lampiran yang belum dimilikinya.",
- "disconnectStubs": "Lampiran yang hanya ada di Google Drive tidak bisa dibuka di perangkat ini sampai Anda menghubungkan lagi."
+ "disconnectStubs": "Lampiran yang hanya ada di Google Drive tidak bisa dibuka di perangkat ini sampai Anda menghubungkan lagi.",
+ "exportNotes": "Ekspor…",
+ "exportHeading": "Ekspor catatan",
+ "exportWhat": "Apa yang diekspor",
+ "exportScopeSelected": "Catatan terpilih ({n})",
+ "exportScopeFolder": "Satu folder",
+ "exportScopeAll": "Semua catatan",
+ "exportDriveOn": "Cadangan lengkap Anda sudah ada di Google Drive: folder “Plain Notes” menyimpan setiap catatan dan lampiran sebagai file dan selalu diperbarui otomatis. Ekspor bila Anda ingin salinan di tempat lain atau satu file.",
+ "exportDriveOff": "Tips: aktifkan sinkronisasi Google Drive di Setelan, maka cadangan lengkap tersimpan otomatis di Drive Anda sendiri sebagai file yang bisa dibuka di mana saja."
 }

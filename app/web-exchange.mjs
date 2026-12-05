@@ -3,7 +3,7 @@
 import { decode, encode, folderName, problem, sha256Hex } from './note-format.mjs';
 import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks } from './exchange-shared.mjs';
 import { types, zipType, namePart, renderNote } from './export-render.mjs';
-import { unzip, zip, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
+import { unzip, zipBuilder, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
 import { md5Hex } from './md5.mjs';
 
 const folderMarker = /^folders\/([a-f0-9]{64})\.json$/;
@@ -141,36 +141,38 @@ export async function exportFromVault(vault, ids, format = 'zip') {
   const name = ids ? 'Plain-Notes-Selected' : 'Plain-Notes';
   const notes = ids ? ids.map(id => vault.notes.get(id)).filter(Boolean) : vault.list();
   if (format === 'zip') {
-    /** @type {[string, Uint8Array][]} */
-    const entries = [];
+    const archive = zipBuilder();
     const seen = new Set();
     for (const note of notes) {
-      entries.push(['notes/' + note.id + '.md', textEncoder.encode(encode(note))]);
+      archive.add('notes/' + note.id + '.md', textEncoder.encode(encode(note)));
       for (const file of note.attachments) {
         if (seen.has(file.hash)) continue;
         seen.add(file.hash);
         // An attachment only in Drive is downloaded for the export but not kept on the device.
-        try { entries.push(['files/' + file.hash, await vault.readFile(file.hash, {keep: false})]); } catch { /* Missing attachments stay referenced. */ }
+        let bytes;
+        try { bytes = await vault.readFile(file.hash, {keep: false}); } catch { continue; } // Missing attachments stay referenced.
+        archive.add('files/' + file.hash, bytes);
       }
     }
-    return {blob: zip(entries), name: name + '.zip'};
+    return {blob: archive.finish(), name: name + '.zip'};
   }
   if (!types.has(format)) throw problem(400, 'Unsupported export format');
   if (!notes.length) throw problem(400, 'There are no notes to export in this format');
   if (notes.length === 1 && !notes[0].attachments.length) {
     return {blob: new Blob([renderNote(notes[0], format, new Map())], {type: types.get(format)}), name: name + '.' + format};
   }
-  /** @type {[string, Uint8Array][]} */
-  const entries = [];
+  const archive = zipBuilder();
   const paths = new Map();
   for (const note of notes) {
     for (const file of note.attachments) {
       if (paths.has(file.hash)) continue;
       const basename = file.hash + '-' + namePart(file.name);
-      try { entries.push(['files/' + basename, await vault.readFile(file.hash, {keep: false})]); } catch { continue; }
+      let bytes;
+      try { bytes = await vault.readFile(file.hash, {keep: false}); } catch { continue; }
+      archive.add('files/' + basename, bytes);
       paths.set(file.hash, '../files/' + encodeURIComponent(basename));
     }
-    entries.push(['notes/' + namePart(note.title || 'Untitled note') + '-' + note.id + '.' + format, textEncoder.encode(renderNote(note, format, paths))]);
+    archive.add('notes/' + namePart(note.title || 'Untitled note') + '-' + note.id + '.' + format, textEncoder.encode(renderNote(note, format, paths)));
   }
-  return {blob: new Blob([zip(entries)], {type: zipType}), name: name + '-' + format + '.zip'};
+  return {blob: new Blob([archive.finish()], {type: zipType}), name: name + '-' + format + '.zip'};
 }

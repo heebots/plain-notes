@@ -192,5 +192,13 @@
  "releaseDone": "{n} gedownloade bijlagen ({size}) van dit apparaat verwijderd. Ze blijven in Google Drive en worden bij openen opnieuw gedownload.",
  "usageDriveOnly": "{n} alleen in Drive",
  "driveDeleteAttachments": "Bijlagen die een apparaat nooit heeft geopend, bestaan alleen in Drive; na verwijderen zijn ze voor dat apparaat weg. Dit apparaat downloadt eerst de bijlagen die het mist.",
- "disconnectStubs": "Bijlagen die alleen in Google Drive staan, kun je op dit apparaat pas openen als je opnieuw koppelt."
+ "disconnectStubs": "Bijlagen die alleen in Google Drive staan, kun je op dit apparaat pas openen als je opnieuw koppelt.",
+ "exportNotes": "Exporteren…",
+ "exportHeading": "Notities exporteren",
+ "exportWhat": "Wat exporteren",
+ "exportScopeSelected": "Geselecteerde notities ({n})",
+ "exportScopeFolder": "Eén map",
+ "exportScopeAll": "Alle notities",
+ "exportDriveOn": "Je volledige back-up staat al in Google Drive: de map ‘Plain Notes’ bevat elke notitie en bijlage als bestand en blijft vanzelf bijgewerkt. Exporteer als je een kopie ergens anders of één bestand wilt.",
+ "exportDriveOff": "Tip: zet in Instellingen synchronisatie met Google Drive aan, dan staat er automatisch een volledige back-up in je eigen Drive, als bestanden die je overal kunt openen."
 }

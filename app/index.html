@@ -35,8 +35,7 @@
         <div id="transferActions" class="transfer-actions" hidden>
           <button id="import" type="button" data-text="import"></button>
           <button id="folderImport" type="button" data-text="folderImport"></button>
-          <button id="exportSelected" type="button" data-text="exportSelected"></button>
-          <button id="export" type="button" data-text="exportAll"></button>
+          <button id="export" type="button" data-text="exportNotes"></button>
         </div>
       </div>
       <nav id="navigation" aria-label="Notes"></nav>
@@ -194,7 +193,14 @@
 
   <dialog id="exportDialog" aria-labelledby="exportHeading">
     <form id="exportForm">
-      <h2 id="exportHeading"></h2>
+      <h2 id="exportHeading" data-text="exportHeading"></h2>
+      <fieldset class="export-scope">
+        <legend data-text="exportWhat"></legend>
+        <label class="check"><input type="radio" name="exportScope" value="selected" id="exportScopeSelected"> <span id="exportSelectedLabel"></span></label>
+        <label class="check"><input type="radio" name="exportScope" value="folder" id="exportScopeFolder"> <span data-text="exportScopeFolder"></span></label>
+        <select id="exportFolder" aria-labelledby="exportScopeFolder"></select>
+        <label class="check"><input type="radio" name="exportScope" value="all" id="exportScopeAll"> <span data-text="exportScopeAll"></span></label>
+      </fieldset>
       <label><span data-text="exportFormat"></span><select id="exportFormat">
         <option value="zip" data-text="formatZip"></option>
         <option value="md">Markdown (.md)</option>
@@ -202,6 +208,7 @@
         <option value="html">HTML (.html)</option>
       </select></label>
       <p class="hint" id="exportHint"></p>
+      <p class="export-drive" id="exportDrive"></p>
       <p class="dialog-error attention" role="status"></p>
       <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button id="confirmExport" class="primary" data-text="downloadExport"></button></div>
     </form>

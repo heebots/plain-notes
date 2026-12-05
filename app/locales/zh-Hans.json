@@ -192,5 +192,13 @@
  "releaseDone": "已从此设备移除 {n} 个已下载的附件（{size}）。它们仍在 Google 云端硬盘中，打开时会重新下载。",
  "usageDriveOnly": "{n} 个仅在云端硬盘中",
  "driveDeleteAttachments": "某台设备从未打开过的附件只存在于云端硬盘中，删除后该设备将失去它们。此设备会先下载自己缺少的附件。",
- "disconnectStubs": "仅在 Google 云端硬盘中的附件，在重新连接之前无法在此设备上打开。"
+ "disconnectStubs": "仅在 Google 云端硬盘中的附件，在重新连接之前无法在此设备上打开。",
+ "exportNotes": "导出…",
+ "exportHeading": "导出笔记",
+ "exportWhat": "导出范围",
+ "exportScopeSelected": "所选笔记（{n} 条）",
+ "exportScopeFolder": "一个文件夹",
+ "exportScopeAll": "全部笔记",
+ "exportDriveOn": "你的完整备份已经在 Google 云端硬盘中：“Plain Notes”文件夹以文件形式保存每条笔记和附件，并会自动保持最新。需要在别处放一份副本或打包成单个文件时再导出。",
+ "exportDriveOff": "提示：在设置中开启 Google 云端硬盘同步，完整备份就会以随处可打开的文件形式自动保存在你自己的云端硬盘中。"
 }

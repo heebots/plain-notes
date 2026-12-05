@@ -192,5 +192,13 @@
  "releaseDone": "Đã xóa {n} tệp đính kèm đã tải ({size}) khỏi thiết bị này. Chúng vẫn ở Google Drive và sẽ được tải lại khi mở.",
  "usageDriveOnly": "{n} chỉ có trên Drive",
  "driveDeleteAttachments": "Tệp đính kèm mà một thiết bị chưa từng mở chỉ có trên Drive; khi xóa, thiết bị đó sẽ mất chúng. Thiết bị này sẽ tải trước những tệp còn thiếu.",
- "disconnectStubs": "Không thể mở trên thiết bị này các tệp đính kèm chỉ có trên Google Drive cho đến khi bạn kết nối lại."
+ "disconnectStubs": "Không thể mở trên thiết bị này các tệp đính kèm chỉ có trên Google Drive cho đến khi bạn kết nối lại.",
+ "exportNotes": "Xuất…",
+ "exportHeading": "Xuất ghi chú",
+ "exportWhat": "Xuất những gì",
+ "exportScopeSelected": "Ghi chú đã chọn ({n})",
+ "exportScopeFolder": "Một thư mục",
+ "exportScopeAll": "Tất cả ghi chú",
+ "exportDriveOn": "Bản sao lưu đầy đủ của bạn đã có trên Google Drive: thư mục “Plain Notes” chứa mọi ghi chú và tệp đính kèm dưới dạng tệp và tự cập nhật. Hãy xuất khi bạn muốn có bản sao ở nơi khác hoặc một tệp duy nhất.",
+ "exportDriveOff": "Mẹo: bật đồng bộ Google Drive trong Cài đặt, bản sao lưu đầy đủ sẽ tự động được giữ trong Drive của bạn, dưới dạng tệp mở được ở bất cứ đâu."
 }

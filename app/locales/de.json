@@ -192,5 +192,13 @@
  "releaseDone": "{n} geladene Anhänge ({size}) von diesem Gerät entfernt. Sie bleiben in Google Drive und werden beim Öffnen erneut geladen.",
  "usageDriveOnly": "{n} nur in Drive",
  "driveDeleteAttachments": "Anhänge, die ein Gerät nie geöffnet hat, gibt es nur in Drive; nach dem Löschen fehlen sie auf diesem Gerät. Dieses Gerät lädt fehlende Anhänge vorher herunter.",
- "disconnectStubs": "Anhänge, die nur in Google Drive liegen, lassen sich auf diesem Gerät erst nach erneutem Verbinden öffnen."
+ "disconnectStubs": "Anhänge, die nur in Google Drive liegen, lassen sich auf diesem Gerät erst nach erneutem Verbinden öffnen.",
+ "exportNotes": "Exportieren…",
+ "exportHeading": "Notizen exportieren",
+ "exportWhat": "Was exportieren",
+ "exportScopeSelected": "Ausgewählte Notizen ({n})",
+ "exportScopeFolder": "Ein Ordner",
+ "exportScopeAll": "Alle Notizen",
+ "exportDriveOn": "Deine vollständige Sicherung liegt bereits in Google Drive: Der Ordner „Plain Notes“ enthält jede Notiz und jeden Anhang als Datei und bleibt von selbst aktuell. Exportiere, wenn du eine Kopie an einem anderen Ort oder eine einzelne Datei möchtest.",
+ "exportDriveOff": "Tipp: Schalte in den Einstellungen die Synchronisierung mit Google Drive ein, dann liegt automatisch eine vollständige Sicherung in deinem eigenen Drive – als Dateien, die du überall öffnen kannst."
 }

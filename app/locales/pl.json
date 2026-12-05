@@ -192,5 +192,13 @@
  "releaseDone": "Usunięto z tego urządzenia pobrane załączniki: {n} ({size}). Zostają na Dysku Google i zostaną pobrane ponownie przy otwarciu.",
  "usageDriveOnly": "tylko na Dysku: {n}",
  "driveDeleteAttachments": "Załączniki, których urządzenie nigdy nie otworzyło, istnieją tylko na Dysku; po usunięciu znikną z tego urządzenia. To urządzenie najpierw pobierze brakujące.",
- "disconnectStubs": "Załączników dostępnych tylko na Dysku Google nie da się otworzyć na tym urządzeniu, dopóki nie połączysz się ponownie."
+ "disconnectStubs": "Załączników dostępnych tylko na Dysku Google nie da się otworzyć na tym urządzeniu, dopóki nie połączysz się ponownie.",
+ "exportNotes": "Eksportuj…",
+ "exportHeading": "Eksportuj notatki",
+ "exportWhat": "Co wyeksportować",
+ "exportScopeSelected": "Zaznaczone notatki ({n})",
+ "exportScopeFolder": "Jeden folder",
+ "exportScopeAll": "Wszystkie notatki",
+ "exportDriveOn": "Pełna kopia zapasowa jest już na Dysku Google: folder „Plain Notes” zawiera każdą notatkę i załącznik jako pliki i sam się aktualizuje. Eksportuj, gdy chcesz mieć kopię gdzie indziej albo jeden plik.",
+ "exportDriveOff": "Wskazówka: włącz w Ustawieniach synchronizację z Dyskiem Google, a pełna kopia zapasowa będzie automatycznie przechowywana na Twoim Dysku jako pliki, które otworzysz wszędzie."
 }

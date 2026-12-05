@@ -13,7 +13,7 @@ import { webLink } from './rich-format.mjs';
  * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
- * exportSelected: HTMLButtonElement,
+ * confirmExport: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
  * recover: HTMLButtonElement, setVault: HTMLButtonElement, source: HTMLAnchorElement,
  * settingsDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, emptyTrash: HTMLButtonElement,
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
@@ -58,7 +58,6 @@ const palette = [
   ['#262f3e','colorInk'], ['#53647a','colorGray'], ['#355982','colorBlue'], ['#337c96','colorTeal'], ['#28735d','colorGreen'], ['#745c35','colorBrown'],
   ['#a04038','colorRed'], ['#ad5a31','colorOrange'], ['#8b6b21','colorGold'], ['#a44574','colorPink'], ['#79539e','colorPurple'], ['#514da4','colorIndigo'],
 ];
-let exportSelection;
 let selectionAnchor = '';
 const checkedNotes = new Set();
 const noteDragType = 'application/x-plain-notes-note';
@@ -423,6 +422,34 @@ function applyBlockShortcut(event) {
   else document.execCommand('formatBlock', false, marker === '>' ? 'blockquote' : 'h' + marker.length);
   bodyChanges();
 }
+/** The one-line preview of a note in the list. */
+function snippetText(summary) {
+  return String(summary || '').replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<\/?(?:u|span)(?: [^>]*)?>/gi, '')
+    .replace(/^\s*\|\s*Done\s*\|\s*Task\s*\|\s*Type\s*\|\s*Details\s*\|\s*$/gm, '')
+    .replace(/^[ \t]*\|[-:| \t]+\|[ \t]*$/gm, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s*)?/gm, '')
+    .replace(/\[[ xX]\]\s*\|/g, '')
+    .replace(/\|/g, ' ')
+    .replace(/[#*>~]/g, '').replace(/\s+/g, ' ').trim();
+}
+const metaText = note => [new Intl.DateTimeFormat(language, {dateStyle: 'medium'}).format(new Date(note.updated)), note.fileConflict ? t('copyOnDisk') : note.folder].filter(Boolean).join(' · ');
+// After an autosave only that note's line in the list changes: update it in place instead of
+// rebuilding the whole list, unless the note moved to another folder, tag or search result.
+function showSavedInList(before, saved) {
+  const button = [...$('list').children].find(item => /** @type {HTMLElement} */ (item).dataset.id === saved.id);
+  const sameGroup = before.folder === saved.folder && before.favorite === saved.favorite && before.tags.join('\u0000') === saved.tags.join('\u0000');
+  if (!button || !sameGroup || $('search').value.trim() || view.kind === 'trash') { void refresh().catch(failed); return; }
+  const entry = collection.find(item => item.id === saved.id);
+  if (entry) Object.assign(entry, {title: saved.title, summary: saved.summary, updated: saved.updated, revision: saved.revision});
+  const title = button.querySelector('.note-title-line strong');
+  if (title) title.textContent = saved.title || t('untitled');
+  const snippet = button.querySelector('.snippet');
+  if (snippet) snippet.textContent = snippetText(saved.summary);
+  const meta = button.querySelector('small');
+  if (meta) meta.textContent = metaText(saved);
+  if ($('list').firstElementChild !== button) $('list').prepend(button);
+}
 async function flush() {
   clearTimeout(timer);
   if (currentSave) {
@@ -441,7 +468,7 @@ async function flush() {
       if (dirty) storeDraft();
       else clearDraft();
       status(dirty ? 'unsaved' : 'saved');
-      void refresh().catch(failed);
+      showSavedInList(note, active);
       return true;
     } catch (error) {
       dirty = true;
@@ -603,16 +630,9 @@ function renderList(notes, issues, savedFolders) {
     }
     const snippet = document.createElement('span');
     snippet.className = 'snippet';
-    snippet.textContent = note.summary.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-      .replace(/<\/?(?:u|span)(?: [^>]*)?>/gi, '')
-      .replace(/^\s*\|\s*Done\s*\|\s*Task\s*\|\s*Type\s*\|\s*Details\s*\|\s*$/gm, '')
-      .replace(/^[ \t]*\|[-:| \t]+\|[ \t]*$/gm, '')
-      .replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s*)?/gm, '')
-      .replace(/\[[ xX]\]\s*\|/g, '')
-      .replace(/\|/g, ' ')
-      .replace(/[#*>~]/g, '').replace(/\s+/g, ' ').trim();
+    snippet.textContent = snippetText(note.summary);
     const meta = document.createElement('small');
-    meta.textContent = [new Intl.DateTimeFormat(language, {dateStyle: 'medium'}).format(new Date(note.updated)), note.fileConflict ? t('copyOnDisk') : note.folder].filter(Boolean).join(' · ');
+    meta.textContent = metaText(note);
     button.append(titleLine, snippet, meta);
     return button;
   }));
@@ -626,7 +646,6 @@ function highlight() {
   }
   $('clearSelection').hidden = !checkedNotes.size;
   $('count').textContent = checkedNotes.size ? t('selectedCount', checkedNotes.size) : t('count', visibleNotes.length);
-  $('exportSelected').disabled = !checkedNotes.size;
 }
 // The empty editor explains where notes are saved until there is a note, then gives the usual hint.
 function updateEmptyText() {
@@ -1406,22 +1425,44 @@ for (const id of /** @type {const} */ (['importInput', 'folderInput'])) $(id).on
   input.value = '';
   void importSelection(files, id === 'folderInput');
 };
+// Export: the selected notes, one folder, or everything, in the chosen format. With Google
+// Drive sync on, the full backup is already in Drive; the window says so.
+const exportScope = () => /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="exportScope"]:checked'))?.value || 'all';
+function exportIds() {
+  const scope = exportScope();
+  if (scope === 'selected') return [...checkedNotes];
+  if (scope === 'folder') return collection.filter(note => note.folder === $('exportFolder').value && !note.fileConflict).map(note => note.id);
+  return null;
+}
 function updateExportDialog() {
-  $('exportHeading').textContent = t(exportSelection ? 'exportSelected' : 'exportAll');
+  $('exportSelectedLabel').textContent = t('exportScopeSelected', checkedNotes.size);
+  $('exportScopeSelected').disabled = !checkedNotes.size;
+  $('exportFolder').disabled = exportScope() !== 'folder';
+  $('exportScopeFolder').disabled = !$('exportFolder').options.length;
+  const ids = exportIds();
+  $('confirmExport').disabled = Array.isArray(ids) && !ids.length;
   $('exportHint').textContent = t($('exportFormat').value === 'zip' ? 'exportBackupHelp' : 'exportPortableHelp');
+  $('exportDrive').textContent = t(driveState?.connected ? 'exportDriveOn' : 'exportDriveOff');
 }
 function openExport(ids) {
-  exportSelection = ids;
   showTransfer(false);
   $('transferToggle').focus();
+  const folders = [...new Set(collection.filter(note => note.folder && !note.fileConflict).map(note => note.folder))].sort((a, b) => a.localeCompare(b, language));
+  $('exportFolder').replaceChildren(...folders.map(name => new Option(name, name)));
+  if (view.kind === 'folder' && folders.includes(view.value)) $('exportFolder').value = view.value;
+  // Start from what the person is looking at: their selection, the open folder, or everything.
+  const start = ids?.length || checkedNotes.size > 1 ? 'selected' : view.kind === 'folder' && folders.includes(view.value) ? 'folder' : 'all';
+  $(start === 'selected' ? 'exportScopeSelected' : start === 'folder' ? 'exportScopeFolder' : 'exportScopeAll').checked = true;
   $('exportFormat').value = 'zip';
   updateExportDialog();
   $('exportDialog').showModal();
 }
+for (const radio of document.querySelectorAll('input[name="exportScope"]')) radio.addEventListener('change', updateExportDialog);
+$('exportFolder').onchange = updateExportDialog;
 $('exportFormat').onchange = updateExportDialog;
 $('exportForm').onsubmit = event => {
   event.preventDefault();
-  const ids = exportSelection;
+  const ids = exportIds() ?? undefined;
   const format = $('exportFormat').value;
   void run(async () => {
     explain('preparingExport');
@@ -1435,9 +1476,6 @@ $('exportForm').onsubmit = event => {
   });
 };
 $('export').onclick = () => openExport();
-$('exportSelected').onclick = () => {
-  if (checkedNotes.size) openExport([...checkedNotes]);
-};
 $('settings').onclick = () => void run(async () => {
   $('displayName').value = displayName;
   showDrive(await api('sync'));
@@ -1816,9 +1854,15 @@ export async function start() {
   takeSharedText();
   window.addEventListener('plain-notes-update', showUpdate);
   if (/** @type {any} */ (globalThis).__plainNotesUpdateReady) showUpdate();
-  setInterval(() => void checkCloudUpdates(), 5000);
+  // Sync status: follow a running sync closely, otherwise update when a sync starts or ends.
   await pollDrive();
-  setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);
+  let polled = Date.now();
+  window.addEventListener('plain-notes-sync-start', () => void pollDrive());
+  setInterval(() => {
+    if (document.hidden || !(driveState?.syncing || Date.now() - polled > 60_000)) return;
+    polled = Date.now();
+    void pollDrive();
+  }, 5000);
   // In the browser app, notes without sync live only in this browser: remind about backups.
   const lastBackup = Date.parse(preference('lastBackup') || '') || 0;
   if (!driveState?.connected && collection.length && Date.now() - lastBackup > 14 * 86_400_000) {

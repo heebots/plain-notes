@@ -192,5 +192,13 @@
  "releaseDone": "Se quitaron {n} adjuntos descargados ({size}) de este dispositivo. Siguen en Google Drive y se descargan de nuevo al abrirlos.",
  "usageDriveOnly": "{n} solo en Drive",
  "driveDeleteAttachments": "Los adjuntos que un dispositivo nunca abrió solo existen en Drive; al eliminar, desaparecen para ese dispositivo. Este dispositivo descarga antes los que le faltan.",
- "disconnectStubs": "Los adjuntos que solo están en Google Drive no se pueden abrir en este dispositivo hasta que vuelvas a conectar."
+ "disconnectStubs": "Los adjuntos que solo están en Google Drive no se pueden abrir en este dispositivo hasta que vuelvas a conectar.",
+ "exportNotes": "Exportar…",
+ "exportHeading": "Exportar notas",
+ "exportWhat": "Qué exportar",
+ "exportScopeSelected": "Notas seleccionadas ({n})",
+ "exportScopeFolder": "Una carpeta",
+ "exportScopeAll": "Todas las notas",
+ "exportDriveOn": "Tu copia completa ya está en Google Drive: la carpeta «Plain Notes» guarda cada nota y adjunto como archivos y se mantiene al día sola. Exporta cuando quieras una copia en otro sitio o un solo archivo.",
+ "exportDriveOff": "Consejo: activa la sincronización con Google Drive en Ajustes y tendrás automáticamente una copia completa en tu propio Drive, como archivos que puedes abrir en cualquier lugar."
 }
