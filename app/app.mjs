@@ -61,10 +61,19 @@ const savedEditorSize = preference('editorSize');
 let editorSize = ['small', 'medium', 'large'].includes(savedEditorSize) ? savedEditorSize : 'small';
 let displayName = (preference('displayName') || '').trim().slice(0, 40);
 let welcomed = preference('welcomeCompleted') === '1';
-// Tell the local app this window is still open; it stops itself after a while without one.
-setInterval(() => {
-  void fetch('/api/heartbeat', {method: 'POST', headers: {'X-Plain-Notes': token}}).then(response => response.body?.cancel()).catch(() => {});
-}, 60_000);
+// Tell the local app this window is open, and that it closed: the app on the computer stops
+// on its own a few seconds after its last window closes (a reload keeps it running).
+const windowId = crypto.randomUUID();
+const heartbeat = () => void fetch('/api/heartbeat', {method: 'POST', headers: {'X-Plain-Notes': token, 'Content-Type': 'application/json'},
+  body: JSON.stringify({window: windowId})}).then(response => response.body?.cancel()).catch(() => {});
+if (appMode === 'local') {
+  heartbeat();
+  window.addEventListener('pagehide', () => {
+    navigator.sendBeacon('/api/closing', new Blob([JSON.stringify({token, window: windowId})], {type: 'text/plain'}));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) heartbeat(); });
+}
+setInterval(heartbeat, 30_000);
 let view = {kind: 'all', value: ''};
 let active = null;
 let collection = [];
@@ -1500,6 +1509,16 @@ $('exportForm').onsubmit = event => {
   const format = $('exportFormat').value;
   void run(async () => {
     explain('preparingExport');
+    if (appMode === 'device') {
+      // The browser and Android apps build the export themselves and save it as a file.
+      const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format})});
+      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || response.statusText);
+      download(await response.blob(), decodeURIComponent(response.headers.get('X-Filename') || 'Plain-Notes.zip'));
+      preference('lastBackup', new Date().toISOString());
+      $('exportDialog').close();
+      explain('downloaded');
+      return;
+    }
     // A one-time link lets the browser save the export straight to disk, however large.
     const {url} = await api('export-ticket', {method: 'POST', data: {ids, format}});
     const anchor = document.createElement('a');
@@ -1526,6 +1545,7 @@ $('settings').onclick = () => void run(async () => {
   if (appMode !== 'local') $('vaultPath').disabled = true;
   else await showRemote(await api('remote'));
   if (appMode !== 'remote') showDrive(await api('sync'));
+  showInstall();
   $('settingsDialog').showModal();
 });
 // Other devices: remote access through the user's own HTTPS reverse proxy.
@@ -1735,6 +1755,27 @@ $('driveDisconnect').onclick = () => {
   });
 };
 $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
+
+// Installing the browser app: Chrome and Edge offer an install prompt; Safari on iPhone and
+// iPad installs through Share → Add to Home Screen.
+let installPrompt = null;
+const installed = () => matchMedia('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone === true;
+function showInstall() {
+  if (document.documentElement.dataset.platform !== 'web') return;
+  $('installSettings').hidden = false;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('installApp').hidden = !installPrompt || installed();
+  $('installHint').textContent = installed() ? t('installDone') : installPrompt ? t('installHelp') : ios ? t('installHelpIos') : t('installHelpManual');
+}
+window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; showInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); });
+$('installApp').onclick = () => void run(async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => null);
+  installPrompt = null;
+  showInstall();
+});
 function returnToWelcomeName() {
   $('welcomeStorage').close();
   $('welcomeDialog').showModal();
@@ -1896,8 +1937,9 @@ export async function start() {
   await refresh();
   const config = await api('settings');
   cloudProvider = config.provider;
-  $('welcomeCloud').toggleAttribute('hidden', config.fixed);
-  $('welcomeStorage').querySelector('.hint')?.toggleAttribute('hidden', config.fixed);
+  // Google Drive sync is offered on every device that keeps its own notes.
+  $('welcomeCloud').toggleAttribute('hidden', appMode === 'remote');
+  $('welcomeStorage').querySelector('.hint')?.toggleAttribute('hidden', appMode === 'remote');
   await restoreDraft();
   $('startup').hidden = true;
   document.querySelector('.shell').toggleAttribute('hidden', false);
@@ -1911,6 +1953,11 @@ export async function start() {
   if (appMode !== 'remote') {
     await pollDrive();
     setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);
+  }
+  // In the browser app, notes without sync live only in this browser: remind about backups.
+  const lastBackup = Date.parse(preference('lastBackup') || '') || 0;
+  if (document.documentElement.dataset.platform === 'web' && !driveState?.connected && collection.length && Date.now() - lastBackup > 14 * 86_400_000) {
+    explain('backupReminder');
   }
 }
 

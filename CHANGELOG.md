@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0-alpha.1
+
+- **The Plain Notes app runs in your browser.** Open heebots.github.io/plain-notes/app and choose Install app: its own window and icon on Windows, Mac, Linux, Android and iPhone, offline, self-updating, nothing to download and nothing for Smart App Control to block. Notes are stored in the browser on that device; Google Drive sync (Google Identity Services, `drive.file` only) connects it with your other devices. A reminder suggests a backup when notes live only in the browser.
+- **Import and export in the browser and Android apps.** Evernote ENEX, Notion and Obsidian ZIPs, Markdown, text and HTML import; ZIP backup, Markdown, text and HTML export. The parsing is shared with the Windows app.
+- **The Windows app stops when you close its window** (a few seconds later; a reload keeps it running). It becomes the advanced option for notes as Markdown files on disk, AI capture and MCP.
+- Google Drive sync is offered on first run on every device.
+- The website leads to the app; the Pages workflow runs the tests before publishing.
+
 ## 0.3.0-alpha.3
 
 - **Fixed:** on Windows the app window could open hidden, so starting Plain Notes appeared to do nothing while the app ran in the background. The launcher no longer passes the hidden-window flag to Edge or Chrome.

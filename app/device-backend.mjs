@@ -7,6 +7,7 @@ import { uuid, hashPattern, problem, safeName, normalize, encode, decode, folder
 import { richPlainText, richPrefix } from './rich-format.mjs';
 import { driveClient } from './drive-client.mjs';
 import { syncOnce } from './sync-core.mjs';
+import { readBatch, importIntoVault, exportFromVault } from './web-exchange.mjs';
 
 const TRASH_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 const SYNC_INTERVAL = 60_000;
@@ -234,9 +235,9 @@ function androidTokens(bridge) {
 
 /**
  * Start the on-device backend and route the web app's /api requests to it.
- * @param {{storage?: any, tokens?: {request(interactive: boolean): Promise<string>, signOut(): void}, driveBase?: string}} [options]
+ * @param {{storage?: any, tokens?: {request(interactive: boolean): Promise<string>, signOut(): void} | null, driveBase?: string, device?: string}} [options]
  */
-export async function startDeviceBackend({storage, tokens, driveBase} = {}) {
+export async function startDeviceBackend({storage, tokens, driveBase, device = 'android'} = {}) {
   storage = storage || await deviceStorage();
   const vault = await deviceVault(storage);
   const bridge = /** @type {any} */ (window).PlainNotesAndroid;
@@ -273,7 +274,7 @@ export async function startDeviceBackend({storage, tokens, driveBase} = {}) {
     if (running) { again = true; return running; }
     running = (async () => {
       try {
-        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device: 'android'})};
+        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device})};
         /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
       } catch (error) {
         status = {...status, lastError: error.message};
@@ -350,7 +351,11 @@ export async function startDeviceBackend({storage, tokens, driveBase} = {}) {
       void sync();
       return json({url: ''});
     }
-    if (p === '/api/sync/run' && method === 'POST') return json(await sync());
+    if (p === '/api/sync/run' && method === 'POST') {
+      // "Sync now" is a click, so a sign-in prompt the browser would block otherwise can open here.
+      if (tokens && !accessToken && await connected()) accessToken = await tokens.request(true).catch(() => '');
+      return json(await sync());
+    }
     if (p === '/api/sync/disconnect' && method === 'POST') {
       const {deleteCloud} = await body();
       let removed = 0;
@@ -362,7 +367,18 @@ export async function startDeviceBackend({storage, tokens, driveBase} = {}) {
       status = {lastSync: '', lastError: '', summary: null};
       return json({removed, configured: Boolean(tokens), connected: false, syncing: false, ...status});
     }
-    if (p === '/api/export-ticket') throw problem(501, 'Export is available on the computer. Notes sync to it through Google Drive.');
+    if (p === '/api/import-batch' && method === 'POST') {
+      const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());
+      const result = await importIntoVault(vault, readBatch(bytes), url.searchParams.get('notebooks') === '1');
+      touch();
+      return json(result, 201);
+    }
+    if (p === '/api/export' && method === 'POST') {
+      const {ids, format} = await body();
+      if (ids !== undefined && (!Array.isArray(ids) || ids.length > 10000 || ids.some(id => typeof id !== 'string'))) throw problem(400, 'Select between 1 and 10,000 valid notes');
+      const {blob, name} = await exportFromVault(vault, ids, format ?? 'zip');
+      return new Response(blob, {headers: {'Content-Type': blob.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(name)}});
+    }
     throw problem(404, 'Not available on this device');
   }
   const realFetch = window.fetch.bind(window);

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,6 +128,18 @@ const filename = req => {
 export function startServer(config = settings(), port = 0, {idleShutdown = 0, remotePort = port ? port + 2 : 0, sync: syncOptions} = {}) {
   const access = remoteAccess(config.data);
   let lastActivity = Date.now();
+  // Open app windows (by window id) and when each last checked in. When the last one closes,
+  // an app started for a window stops a few seconds later, unless a window reloads or reopens.
+  const windows = new Map();
+  let closing;
+  const WINDOW_ALIVE = 150_000;
+  const scheduleClose = () => {
+    clearTimeout(closing);
+    if (!idleShutdown || access.enabled) return;
+    const now = Date.now();
+    for (const [id, seen] of windows) if (now - seen > WINDOW_ALIVE) windows.delete(id);
+    if (!windows.size) closing = setTimeout(() => server.close(), 5000);
+  };
   let vault = new Vault(config.current());
   const cleanTrash = () => {
     try { vault.purgeExpiredTrash(); }
@@ -208,6 +220,18 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
         return;
       }
       if (remote && !device) throw problem(401, 'Pair this device again');
+      // A closing window reports itself with sendBeacon, which cannot set headers, so the
+      // session token comes in the (text/plain) body instead.
+      if (!remote && pathname === '/api/closing' && method === 'POST') {
+        let report;
+        try { report = JSON.parse((await buffer(req, 1024)).toString('utf8')); } catch { throw problem(400, 'Invalid report'); }
+        const sent = Buffer.from(String(report?.token || '')), expected = Buffer.from(token);
+        if (sent.length !== expected.length || !timingSafeEqual(sent, expected)) throw problem(403, 'Invalid local session');
+        windows.delete(String(report.window || ''));
+        scheduleClose();
+        res.writeHead(204).end();
+        return;
+      }
       const ticket = method === 'GET' && pathname.match(/^\/api\/download\/([a-f0-9]{64})$/)?.[1];
       if (ticket) {
         const request = tickets.get(ticket);
@@ -218,6 +242,7 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
       }
       if (req.headers['x-plain-notes'] !== (remote ? access.sessionToken(device) : token)) throw problem(403, 'Invalid local session');
       lastActivity = Date.now();
+      clearTimeout(closing);
       // Edits trigger a Drive sync shortly after they settle.
       const housekeeping = pathname.startsWith('/api/sync') || pathname === '/api/heartbeat' || pathname === '/api/preferences';
       if (method !== 'GET' && !housekeeping) res.once('finish', () => { if (res.statusCode < 400) sync.touch(); });
@@ -362,7 +387,11 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
         return json(res, capture(target, input), 201);
       }
       if (pathname === '/api/preferences' && method === 'POST') return json(res, config.setPreferences(await body(req)));
-      if (pathname === '/api/heartbeat' && method === 'POST') return json(res, {ok: true});
+      if (pathname === '/api/heartbeat' && method === 'POST') {
+        const {window: id} = await body(req).catch(() => ({}));
+        if (typeof id === 'string' && /^[a-z0-9-]{8,64}$/.test(id) && !remote) windows.set(id, Date.now());
+        return json(res, {ok: true});
+      }
       // Paired devices never learn where the vault lives on the computer.
       const vaultSettings = () => remote ? {path: '', fixed: true, provider: ''} : {path: vault.root, fixed: config.fixed, provider: config.provider()};
       if (pathname === '/api/settings' && method === 'GET') return json(res, vaultSettings());
@@ -440,6 +469,7 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
         if (remoteServer.listening) remoteServer.close();
         clearInterval(trashTimer);
         clearInterval(idleTimer);
+        clearTimeout(closing);
         vault.db.close();
       });
       const address = server.address();

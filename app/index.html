@@ -23,7 +23,7 @@
       <button class="mobile-only mobile-back" id="mobileMenuBack" type="button" data-text="backToNotes"></button>
       <button id="home" class="brand" type="button"><span class="mark" aria-hidden="true"><span class="disk"></span></span><strong id="brandName" dir="auto">Plain Notes</strong></button>
       <button id="new" class="primary"><span aria-hidden="true">+</span><span data-text="newNote"></span></button>
-      <div id="transfer" class="desktop-only">
+      <div id="transfer">
         <button id="transferToggle" type="button" aria-controls="transferActions" aria-expanded="false"><span data-text="transfer"></span><span class="transfer-chevron" aria-hidden="true"></span></button>
         <div id="transferActions" class="transfer-actions" hidden>
           <button id="import" type="button" data-text="import"></button>
@@ -211,6 +211,11 @@
         <label><span data-text="appearance"></span><select id="theme"><option value="system" data-text="system"></option><option value="light" data-text="light"></option><option value="dark" data-text="dark"></option></select></label>
       </div>
       <label><span data-text="editorSize"></span><select id="editorSize"><option value="small" data-text="sizeSmall"></option><option value="medium" data-text="sizeMedium"></option><option value="large" data-text="sizeLarge"></option></select></label>
+      <fieldset id="installSettings" class="drive-settings web-only" hidden>
+        <legend data-text="installApp"></legend>
+        <p class="hint" id="installHint" data-text="installHelp"></p>
+        <div><button id="installApp" type="button" class="primary" data-text="installApp" hidden></button></div>
+      </fieldset>
       <fieldset id="driveSettings" class="drive-settings remote-hidden">
         <legend data-text="connectCloud"></legend>
         <p id="driveSettingsStatus" class="drive-status" role="status"></p>

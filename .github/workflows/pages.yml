@@ -16,10 +16,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      # Publishing the browser app is a release: test it first.
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:web
+      # The website plus the installable browser app under /app/. The Google client ID in
+      # scripts/web-app.config.json is public by design: it only works from heebots.github.io.
+      - run: node scripts/build-web-app.mjs
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}  # optional override of scripts/web-app.config.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
 
