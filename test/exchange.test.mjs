@@ -122,7 +122,7 @@ test('Markdown, text and HTML exports: standalone files, bundled attachments, sa
   assert.match(html, /<strong>Bold<\/strong>/);
   assert.match(html, /&lt;script&gt;bad\(\)&lt;\/script&gt;/);
   assert.match(html, /href="https:\/\/example\.test\/"/);
-  assert.doesNotMatch(html, /<script>|href="javascript:/);
+  assert.doesNotMatch(html, /<script\b|href="javascript:/i);
   const attachment = await vault.addFile('문서 #1.pdf', bytes('fixture'));
   const attached = await vault.create({title: 'Attached', attachments: [attachment], body: '[Download](attachment:' + attachment.hash + ')'});
   for (const format of ['md', 'txt', 'html']) {

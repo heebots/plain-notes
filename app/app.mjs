@@ -10,7 +10,7 @@ import { webLink } from './rich-format.mjs';
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * exportSelected: HTMLButtonElement,
@@ -1015,7 +1015,9 @@ function applyPanes() {
   const rail = preference('sidebarPane') === 'rail', listRail = preference('listPane') === 'rail';
   if (rail) shell.dataset.sidebar = 'rail'; else delete shell.dataset.sidebar;
   if (listRail) shell.dataset.list = 'rail'; else delete shell.dataset.list;
-  for (const [id, collapsed, collapse, expand] of [['toggleSidebar', rail, 'collapseSidebar', 'expandSidebar'], ['toggleList', listRail, 'collapseList', 'expandList']]) {
+  /** @type {[string, boolean, string, string][]} */
+  const toggles = [['toggleSidebar', rail, 'collapseSidebar', 'expandSidebar'], ['toggleList', listRail, 'collapseList', 'expandList']];
+  for (const [id, collapsed, collapse, expand] of toggles) {
     $(id).setAttribute('aria-pressed', String(collapsed));
     $(id).dataset.label = collapsed ? expand : collapse;
     $(id).title = t($(id).dataset.label);
