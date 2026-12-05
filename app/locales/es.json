@@ -233,5 +233,6 @@
  "driveDeletedKept": "Se eliminaron las notas sincronizadas que Plain Notes guardó en Google Drive. La carpeta «Plain Notes» sigue en tu Drive porque también contiene archivos que no creó Plain Notes; bórralos en Google Drive si no los necesitas. Las notas de este dispositivo no cambian.",
  "driveDeleting": "Eliminando las notas sincronizadas de Google Drive… Puede tardar unos minutos; deja esta ventana abierta.",
  "driveDeletingDownload": "Primero se descargan los adjuntos que solo están en Google Drive… {n}. Deja esta ventana abierta.",
- "driveDeletingFiles": "Eliminando de Google Drive… {n} archivos. Deja esta ventana abierta."
+ "driveDeletingFiles": "Eliminando de Google Drive… {n} archivos. Deja esta ventana abierta.",
+ "driveVaultGone": "Desactivado: la carpeta «Plain Notes» de tu Google Drive se eliminó (desde otro dispositivo o en Drive), así que la sincronización se detuvo aquí. Las notas de este dispositivo no cambian; elige Conectar Google Drive para volver a ponerlas en Drive."
 }

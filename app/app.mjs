@@ -1670,7 +1670,7 @@ function syncAgo(iso) {
 }
 function driveText(state) {
   if (!state.configured) return t('driveNotConfigured');
-  if (!state.connected) return /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
+  if (!state.connected) return state.vaultGone ? t('driveVaultGone') : /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
   if (state.syncing) {
     const progress = state.progress && state.progress.total > 20 ? tx('driveProgress', state.progress.done.toLocaleString(language) + ' / ' + state.progress.total.toLocaleString(language)) : '';
     if (!state.lastSync) return t('driveFirstSync') + (progress ? ' ' + progress : '');

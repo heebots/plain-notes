@@ -233,5 +233,6 @@
  "driveDeletedKept": "Usunięto zsynchronizowane notatki zapisane przez Plain Notes na Dysku Google. Folder „Plain Notes” nadal jest na Dysku, bo zawiera też pliki, których Plain Notes nie utworzył; usuń je na Dysku Google, jeśli ich nie potrzebujesz. Notatki na tym urządzeniu się nie zmieniły.",
  "driveDeleting": "Usuwanie zsynchronizowanych notatek z Dysku Google… Może to potrwać kilka minut; nie zamykaj tego okna.",
  "driveDeletingDownload": "Najpierw pobieranie załączników, które są tylko na Dysku Google… {n}. Nie zamykaj tego okna.",
- "driveDeletingFiles": "Usuwanie z Dysku Google… {n} plików. Nie zamykaj tego okna."
+ "driveDeletingFiles": "Usuwanie z Dysku Google… {n} plików. Nie zamykaj tego okna.",
+ "driveVaultGone": "Wyłączona — folder „Plain Notes” na Dysku Google został usunięty (na innym urządzeniu lub na Dysku), więc synchronizacja tutaj się zatrzymała. Notatki na tym urządzeniu się nie zmieniły; wybierz Połącz z Dyskiem Google, aby z powrotem umieścić je na Dysku."
 }

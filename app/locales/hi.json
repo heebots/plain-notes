@@ -233,5 +233,6 @@
  "driveDeletedKept": "Plain Notes ने Google Drive में जो सिंक किए गए नोट्स रखे थे, वे हटा दिए गए। “Plain Notes” फ़ोल्डर अभी भी Drive में है, क्योंकि उसमें ऐसी फ़ाइलें भी हैं जो Plain Notes ने नहीं बनाईं; ज़रूरत न हो तो उन्हें Google Drive में हटा दें। इस डिवाइस के नोट्स नहीं बदले।",
  "driveDeleting": "Google Drive से सिंक किए गए नोट्स हटाए जा रहे हैं… इसमें कुछ मिनट लग सकते हैं; यह विंडो खुली रखें।",
  "driveDeletingDownload": "पहले वे अटैचमेंट डाउनलोड हो रहे हैं जो सिर्फ़ Google Drive में हैं… {n}। यह विंडो खुली रखें।",
- "driveDeletingFiles": "Google Drive से हटाया जा रहा है… {n} फ़ाइलें। यह विंडो खुली रखें।"
+ "driveDeletingFiles": "Google Drive से हटाया जा रहा है… {n} फ़ाइलें। यह विंडो खुली रखें।",
+ "driveVaultGone": "बंद — आपके Google Drive का “Plain Notes” फ़ोल्डर हटा दिया गया (दूसरे डिवाइस से या Drive में), इसलिए यहाँ सिंक रुक गया। इस डिवाइस के नोट्स नहीं बदले; उन्हें फिर से Drive में रखने के लिए Google Drive कनेक्ट करें चुनें।"
 }

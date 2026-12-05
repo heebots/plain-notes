@@ -233,5 +233,6 @@
  "driveDeletedKept": "Catatan tersinkron yang disimpan Plain Notes di Google Drive telah dihapus. Folder “Plain Notes” masih ada di Drive karena juga berisi file yang tidak dibuat oleh Plain Notes; hapus di Google Drive jika tidak diperlukan. Catatan di perangkat ini tidak berubah.",
  "driveDeleting": "Menghapus catatan tersinkron dari Google Drive… Ini bisa memakan beberapa menit; biarkan jendela ini terbuka.",
  "driveDeletingDownload": "Mengunduh dulu lampiran yang hanya ada di Google Drive… {n}. Biarkan jendela ini terbuka.",
- "driveDeletingFiles": "Menghapus dari Google Drive… {n} file. Biarkan jendela ini terbuka."
+ "driveDeletingFiles": "Menghapus dari Google Drive… {n} file. Biarkan jendela ini terbuka.",
+ "driveVaultGone": "Mati — folder “Plain Notes” di Google Drive Anda telah dihapus (dari perangkat lain atau di Drive), jadi sinkronisasi di sini berhenti. Catatan di perangkat ini tidak berubah; pilih Hubungkan Google Drive untuk mengembalikannya ke Drive."
 }

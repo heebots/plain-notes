@@ -105,10 +105,12 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
   return {
     /**
      * Find (or create) the Plain Notes folder and its system folders.
-     * @returns {Promise<Layout>}
+     * @param {{create?: boolean}} [options] create: false returns null when there is no folder
+     * @returns {Promise<Layout | null>}
      */
-    async open() {
+    async open({create = true} = {}) {
       const roots = await findRoots();
+      if (!roots.length && !create) return null;
       const root = roots[0]?.id || await createFolder('Plain Notes', '', {[ROOT_KEY]: '1'});
       const children = await list(quote(root) + " in parents and mimeType='" + FOLDER + "' and trashed=false");
       const places = /** @type {Layout['places']} */ ({});

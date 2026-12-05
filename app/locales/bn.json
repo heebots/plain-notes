@@ -233,5 +233,6 @@
  "driveDeletedKept": "Plain Notes Google Drive-এ যে সিঙ্ক করা নোট রেখেছিল সেগুলো মুছে ফেলা হয়েছে। “Plain Notes” ফোল্ডারটি Drive-এ রয়ে গেছে, কারণ এতে Plain Notes-এর তৈরি নয় এমন ফাইলও আছে; দরকার না হলে Google Drive থেকে সেগুলো মুছুন। এই ডিভাইসের নোট অপরিবর্তিত আছে।",
  "driveDeleting": "Google Drive থেকে সিঙ্ক করা নোট মুছে ফেলা হচ্ছে… কয়েক মিনিট লাগতে পারে; এই উইন্ডোটি খোলা রাখুন।",
  "driveDeletingDownload": "প্রথমে শুধু Google Drive-এ থাকা সংযুক্তিগুলো ডাউনলোড হচ্ছে… {n}। এই উইন্ডোটি খোলা রাখুন।",
- "driveDeletingFiles": "Google Drive থেকে মুছে ফেলা হচ্ছে… {n}টি ফাইল। এই উইন্ডোটি খোলা রাখুন।"
+ "driveDeletingFiles": "Google Drive থেকে মুছে ফেলা হচ্ছে… {n}টি ফাইল। এই উইন্ডোটি খোলা রাখুন।",
+ "driveVaultGone": "বন্ধ — আপনার Google Drive-এর “Plain Notes” ফোল্ডার মুছে ফেলা হয়েছে (অন্য ডিভাইস থেকে বা Drive-এ), তাই এখানে সিঙ্ক বন্ধ হয়েছে। এই ডিভাইসের নোট অপরিবর্তিত আছে; সেগুলো আবার Drive-এ রাখতে Google Drive সংযুক্ত করুন বেছে নিন।"
 }
