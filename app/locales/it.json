@@ -221,5 +221,8 @@
  "browserStorageWarning": "Le note sono salvate nello spazio di archiviazione di questo browser su questo dispositivo. Possono essere cancellate se elimini cronologia e dati dei siti di questo browser, se il dispositivo resta quasi senza spazio o, in Safari, se Plain Notes non è nella schermata Home e non viene usata per alcune settimane. Attiva la sincronizzazione con Google Drive per avere una copia sicura.",
  "usageFolder": "{size} nella cartella",
  "welcomeNoSignIn": "Non serve accedere a Plain Notes e le tue note non vengono inviate da nessuna parte.",
- "welcomeFolderTitle": "Salvare le note in una cartella di questo computer?"
+ "welcomeFolderTitle": "Salvare le note in una cartella di questo computer?",
+ "importUnchanged": "{n} erano già presenti e sono rimaste invariate.",
+ "importMissing": "Nel file mancavano {n} allegati, quindi quelle note sono state importate senza.",
+ "exportMissing": "Scaricato, ma non è stato possibile includere {n} allegati. Se si trovano solo in Google Drive, connettiti a Internet ed esporta di nuovo."
 }

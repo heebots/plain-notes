@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-alpha.10
+
+- **Restoring a backup twice no longer duplicates notes.** Notes that are already here, unchanged, are left alone, and the message says how many.
+- **A backup with a missing attachment still restores.** Before, one attachment that could not be downloaded at export time (kept only in Google Drive while offline) made the whole backup fail to restore. Now the notes come back and the message says how many files were missing. Export says so too, right away.
+- **Only a full backup quiets the backup reminder.** Exporting one note or one folder no longer counts as a backup.
+- **Attachments stay attachments.** A text or Markdown file attached to a note comes back as an attachment when you import an export, not as a separate note.
+- **Clearer export names.** Files carry the date (`Plain-Notes-2026-12-05.zip`), so a new backup does not overwrite the last one. One note is named after the note, and one folder after the folder.
+- Import code is split by source (`import-apps.mjs`, `import-docx.mjs`) to keep each importer short.
+
 ## 0.5.0-alpha.9
 
 - **Google Keep import.** Import the Google Takeout export (.zip, or the .json files). Plain Notes reads Keep's own data instead of its web pages: checklists stay checklists, labels become tags, pinned notes become favorites, pictures are attached, links are kept, and both dates carry over. Archived notes get an *Archived* tag; notes in Keep's trash are left out.

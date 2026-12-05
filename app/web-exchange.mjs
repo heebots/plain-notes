@@ -1,7 +1,10 @@
-// Import and export for the on-device backend (parsing in app/exchange-shared.mjs,
-// rendering in app/export-render.mjs).
+// Import and export for the on-device backend. Parsing lives in app/exchange-shared.mjs
+// (Markdown, HTML, ENEX), app/import-apps.mjs (Keep, Simplenote, Day One, TextBundle) and
+// app/import-docx.mjs (Word); rendering for export in app/export-render.mjs.
 import { decode, encode, folderName, problem, sha256Hex } from './note-format.mjs';
-import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks, isKeepNote, keepNote, docxNote, isSimplenote, simplenoteNotes, isDayOne, dayOneNotes, bundleText, bundleNote } from './exchange-shared.mjs';
+import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks } from './exchange-shared.mjs';
+import { isKeepNote, keepNote, isSimplenote, simplenoteNotes, isDayOne, dayOneNotes, bundleText, bundleNote } from './import-apps.mjs';
+import { docxNote } from './import-docx.mjs';
 import { types, zipType, namePart, renderNote } from './export-render.mjs';
 import { unzip, zipBuilder, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
 import { md5Hex } from './md5.mjs';
@@ -47,131 +50,139 @@ function folderRecord(bytes, key) {
   } catch { throw problem(400, 'Invalid Plain Notes folder record'); }
 }
 
-/**
- * Import files into the on-device vault.
- * @param {any} vault deviceVault
- * @param {Map<string, Uint8Array>} uploads
- */
-export async function importIntoVault(vault, uploads, enexNotebooks = false) {
+const ARCHIVES = ['.zip', '.textpack', '.bearbk', '.bear2bk'];
+const NOTE_FILES = ['.md', '.markdown', '.txt', '.html', '.htm'];
+const NOTE_LIMIT = 6_500_000;
+
+/** Unpack the upload (and archives inside it, two levels deep) into one map of paths to bytes. */
+async function gather(uploads) {
   const entries = new Map();
-  const notes = [];
-  const folders = new Set();
-  const assets = new Map();
-  const add = (name, bytes) => {
-    const hash = sha256Hex(bytes);
-    assets.set(hash, {name, bytes});
-    return {name, hash};
-  };
   let total = 0;
   const append = async (files, prefix = '', depth = 0) => {
     for (const [name, bytes] of files) {
       total += bytes.length;
       if (total > MAX_IMPORT + MAX_ARCHIVE || entries.size >= 10000) throw problem(413, 'Import exceeds archive limits');
-      if (['.zip', '.textpack', '.bearbk', '.bear2bk'].includes(extension(name))) {
+      if (ARCHIVES.includes(extension(name))) {
         if (depth >= 2) throw problem(400, 'Archive nesting is unsupported');
         const inner = await unzip(bytes);
         // A .textpack may hold the bundle's files at its top: put them back in a bundle folder.
         const loose = extension(name) === '.textpack' && [...inner.keys()].some(key => /^text\.(md|markdown|txt)$/i.test(key));
         await append(inner, prefix + (loose ? titleOf(name) + '.textbundle/' : depth ? titleOf(name) + '/' : ''), depth + 1);
-      } else {
-        let key = prefix + name;
-        if (entries.has(key)) {
-          let copy = 2;
-          while (entries.has(key)) key = prefix + name.slice(0, name.length - extension(name).length) + ' (' + copy++ + ')' + extension(name);
-        }
-        entries.set(key, bytes);
+        continue;
       }
+      let key = prefix + name;
+      for (let copy = 2; entries.has(key); copy++) key = prefix + name.slice(0, name.length - extension(name).length) + ' (' + copy + ')' + extension(name);
+      entries.set(key, bytes);
     }
   };
   await append(uploads);
-  // Google Keep (Takeout): each note's .json says more than the .html beside it, so read the
-  // JSON and skip that .html.
-  // Simplenote and Day One keep everything in one JSON file; Simplenote's .txt copies are skipped.
-  const keep = new Map(), journals = new Map(), simplenoteRoots = [];
+  return entries;
+}
+
+/**
+ * Import files into the on-device vault.
+ * @param {any} vault deviceVault
+ * @param {Map<string, Uint8Array>} uploads
+ * @returns {Promise<{imported: number, folders?: number, unchanged?: number, missing?: number}>}
+ */
+export async function importIntoVault(vault, uploads, enexNotebooks = false) {
+  const entries = await gather(uploads);
+  /** @type {{note: any, path?: string}[]} */ const found = [];
+  const folders = new Set();
+  const assets = new Map();
+  const claimed = new Set(); // Files another note links to: attachments, not notes of their own.
+  let unchanged = 0, missing = 0;
+  const add = (name, bytes, path) => {
+    const hash = sha256Hex(bytes);
+    assets.set(hash, {name, bytes});
+    if (path) claimed.add(path);
+    return {name, hash};
+  };
+  const read = path => text(/** @type {Uint8Array} */ (entries.get(path)));
+
+  // Apps that keep their notes in JSON. Google Keep writes one .json per note with an .html copy
+  // beside it; Simplenote one notes.json with .txt copies; Day One one file per journal.
+  const keep = new Map(), simplenoteRoots = [];
   for (const [name, bytes] of entries) {
-    if (extension(name) !== '.json' || bytes.length > MAX_ARCHIVE) continue;
+    if (extension(name) !== '.json' || bytes.length > MAX_ARCHIVE || name.includes('.textbundle/')) continue;
     let json;
     try { json = JSON.parse(text(bytes)); } catch { continue; }
-    if (bytes.length <= 6_500_000 && isKeepNote(json)) keep.set(name, json);
+    if (bytes.length <= NOTE_LIMIT && isKeepNote(json)) keep.set(name, json);
     else if (isSimplenote(json)) {
-      notes.push(...simplenoteNotes(json));
+      found.push(...simplenoteNotes(json).map(note => ({note})));
       const root = basename(dirname(name)) === 'source' ? dirname(dirname(name)) : dirname(name);
       simplenoteRoots.push(root === '.' ? '' : root + '/');
-    } else if (isDayOne(json)) journals.set(name, json);
+    } else if (isDayOne(json)) found.push(...dayOneNotes(json, name, entries, add).map(note => ({note})));
   }
-  for (const [name, json] of journals) notes.push(...dayOneNotes(json, name, entries, add));
+  for (const [name, json] of keep) {
+    const note = keepNote(json, name, entries, add);
+    if (note) found.push({note});
+  }
+  const keepCopies = new Set([...keep.keys()].map(name => name.slice(0, -'.json'.length)));
+  const simplenoteCopy = name => simplenoteRoots.some(root => name.startsWith(root) && /^(trash\/)?[^/]+$/.test(name.slice(root.length)));
   // TextBundles: one folder per note. Their parent folder becomes the note folder only when
   // the bundles sit in more than one folder (a Bear backup puts them all in one).
   const bundleParents = new Set([...entries.keys()].map(bundleText).filter(Boolean).map(match => match?.[1] || ''));
-  const keepStems = new Set([...keep.keys()].map(name => name.slice(0, -'.json'.length)));
+
   for (const [name, bytes] of entries) {
     const marker = name.match(folderMarker);
     if (marker) { folders.add(folderRecord(bytes, marker[1])); continue; }
+    if (name.startsWith('__MACOSX/') || basename(name).startsWith('._')) continue;
     const ext = extension(name);
     if (ext === '.enex') {
       if (bytes.length > 120 * 1024 * 1024) throw problem(413, 'ENEX exceeds 120 MiB. Export smaller batches from Evernote.');
-      const imported = enex(text(bytes), add, md5Hex);
-      if (enexNotebooks) for (const note of imported) Object.assign(note, {folder: titleOf(name)});
-      notes.push(...imported);
-      continue;
-    }
-    const bundle = bundleText(name);
-    if (bundle) {
-      if (bytes.length > 6_500_000) throw problem(413, 'Imported note exceeds size limit');
-      const dir = dirname(name);
-      let info;
-      try { info = entries.has(dir + '/info.json') ? JSON.parse(text(/** @type {Uint8Array} */ (entries.get(dir + '/info.json')))) : undefined; } catch { info = undefined; }
-      const parsed = markdown(text(bytes), bundle[2], decode);
-      if (bundleParents.size > 1 && bundle[1]) parsed.folder = bundle[1];
-      localLinks(parsed, name, entries, add);
-      const note = bundleNote(parsed, info);
-      if (note) notes.push(note);
-      continue;
-    }
-    if (name.includes('.textbundle/')) continue;
-    // Simplenote's .txt copies sit beside source/ and in trash/: the JSON already has them.
-    if (ext === '.txt' && simplenoteRoots.some(root => name.startsWith(root) && /^(trash\/)?[^/]+$/.test(name.slice(root.length)))) continue;
-    if (ext === '.json') {
-      const json = keep.get(name);
-      const note = json && keepNote(json, name, entries, add);
-      if (note) notes.push(note);
+      for (const note of enex(text(bytes), add, md5Hex)) found.push({note: enexNotebooks ? {...note, folder: titleOf(name)} : note});
       continue;
     }
     if (ext === '.docx') {
       if (bytes.length > MAX_ARCHIVE) throw problem(413, 'Word file exceeds the import limit');
       const note = docxNote(await unzip(bytes), titleOf(name), add);
       if (dirname(name) !== '.') note.folder = dirname(name);
-      notes.push(note);
+      found.push({note});
       continue;
     }
-    if ((ext === '.html' || ext === '.htm') && keepStems.has(name.slice(0, -ext.length))) continue;
-    if (!['.md', '.markdown', '.txt', '.html', '.htm'].includes(ext)) continue;
-    if (name.startsWith('__MACOSX/') || basename(name).startsWith('._')) continue;
-    if (bytes.length > 6_500_000) throw problem(413, 'Imported note exceeds size limit');
+    const bundle = bundleText(name);
+    if (bundle) {
+      if (bytes.length > NOTE_LIMIT) throw problem(413, 'Imported note exceeds size limit');
+      let info;
+      try { info = JSON.parse(read(dirname(name) + '/info.json')); } catch { info = undefined; }
+      const parsed = markdown(text(bytes), bundle[2], decode);
+      if (bundleParents.size > 1 && bundle[1]) parsed.folder = bundle[1];
+      localLinks(parsed, name, entries, add);
+      const note = bundleNote(parsed, info);
+      if (note) found.push({note});
+      continue;
+    }
+    if (!NOTE_FILES.includes(ext) || name.includes('.textbundle/')) continue;
+    if (ext === '.txt' && simplenoteCopy(name)) continue;
+    if ((ext === '.html' || ext === '.htm') && keepCopies.has(name.slice(0, -ext.length))) continue;
+    if (bytes.length > NOTE_LIMIT) throw problem(413, 'Imported note exceeds size limit');
     const raw = text(bytes);
-    let note;
-    if (ext === '.md' || ext === '.markdown') note = markdown(raw, titleOf(name), decode);
-    else if (ext === '.txt') note = {title: titleOf(name), body: raw};
-    else note = {
-      title: entities(raw.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || raw.match(/<h1[^>]*>([^<]*)<\/h1>/i)?.[1] || titleOf(name)),
-      body: htmlToMarkdown(raw),
-    };
     if (raw.startsWith('<!-- plain-notes ')) {
+      // A note from a Plain Notes backup. Restoring the same backup again changes nothing.
+      const note = markdown(raw, titleOf(name), decode);
+      const existing = vault.notes.get(titleOf(name));
+      if (existing && !existing.deleted && existing.title === note.title && existing.body === note.body) { unchanged++; continue; }
       for (const file of note.attachments) {
         const blob = entries.get('files/' + file.hash) || entries.get(join(dirname(name), '../files', file.hash));
         if (blob && sha256Hex(blob) === file.hash) add(file.name, blob);
-        else {
-          // Already in this vault (on the device, or in Drive only): nothing to download.
-          if (!(await vault.hasFile(file.hash))) throw problem(400, 'Plain Notes attachment is missing or corrupt: ' + file.name);
-        }
+        // Already in this vault (on the device, or in Drive only) is fine. Otherwise the note
+        // comes back without that file rather than stopping the whole restore.
+        else if (!(await vault.hasFile(file.hash))) missing++;
       }
-    } else {
-      if (dirname(name) !== '.') note.folder = dirname(name);
-      localLinks(note, name, entries, add);
+      found.push({note});
+      continue;
     }
-    notes.push(note);
+    const note = ext === '.md' || ext === '.markdown' ? markdown(raw, titleOf(name), decode)
+      : ext === '.txt' ? {title: titleOf(name), body: raw}
+      : {title: entities(raw.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || raw.match(/<h1[^>]*>([^<]*)<\/h1>/i)?.[1] || titleOf(name)), body: htmlToMarkdown(raw)};
+    if (dirname(name) !== '.') note.folder = dirname(name);
+    localLinks(note, name, entries, add);
+    found.push({note, path: name});
   }
-  if (!notes.length && !folders.size) throw problem(400, 'No supported notes found');
+
+  const notes = found.filter(item => !item.path || !claimed.has(item.path)).map(item => item.note);
+  if (!notes.length && !folders.size && !unchanged) throw problem(400, 'No supported notes found');
   if (notes.some(note => note.body.length > 2_000_000)) throw problem(413, 'Imported note exceeds text limit');
   if (notes.length > 10000) throw problem(413, 'Too many notes');
   for (const asset of assets.values()) await vault.addFile(asset.name, asset.bytes);
@@ -183,16 +194,34 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
     if (!count) throw error;
     throw problem(500, count + ' notes saved before import stopped. Review storage before retrying.');
   }
-  return {imported: count, ...(folders.size ? {folders: folders.size} : {})};
+  return {imported: count, ...(folders.size ? {folders: folders.size} : {}), ...(unchanged ? {unchanged} : {}), ...(missing ? {missing} : {})};
 }
+
+/** Today's date for file names, as YYYY-MM-DD on this device. */
+const today = () => {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+};
 
 /**
  * Export notes from the on-device vault.
- * @returns {Promise<{blob: Blob, name: string}>}
+ * @param {any} vault @param {string[] | undefined} ids all notes when undefined
+ * @param {string} [format] zip (Plain Notes backup), md, txt or html
+ * @param {string} [scope] 'folder' when the notes are one folder, for the file name
+ * @returns {Promise<{blob: Blob, name: string, missing: number}>} missing: attachments that
+ * could not be read (for example, kept only in Google Drive while offline)
  */
-export async function exportFromVault(vault, ids, format = 'zip') {
-  const name = ids ? 'Plain-Notes-Selected' : 'Plain-Notes';
+export async function exportFromVault(vault, ids, format = 'zip', scope = '') {
   const notes = ids ? ids.map(id => vault.notes.get(id)).filter(Boolean) : vault.list();
+  // The file is named after what it holds: all notes, one note, one folder, or a selection.
+  const sameFolder = notes.length && notes.every(note => note.folder && note.folder === notes[0].folder) ? notes[0].folder : '';
+  const label = !ids ? 'Plain-Notes' : scope === 'folder' && sameFolder ? namePart(sameFolder.replaceAll('/', ' - '))
+    : notes.length === 1 ? namePart(notes[0].title || 'Untitled note') : sameFolder ? namePart(sameFolder.replaceAll('/', ' - ')) : 'Plain-Notes-Selected';
+  let missing = 0;
+  const readAttachment = async hash => {
+    // An attachment only in Drive is downloaded for the export but not kept on the device.
+    try { return await vault.readFile(hash, {keep: false}); } catch { missing++; return null; }
+  };
   if (format === 'zip') {
     const archive = zipBuilder();
     const seen = new Set();
@@ -201,29 +230,27 @@ export async function exportFromVault(vault, ids, format = 'zip') {
       for (const file of note.attachments) {
         if (seen.has(file.hash)) continue;
         seen.add(file.hash);
-        // An attachment only in Drive is downloaded for the export but not kept on the device.
-        let bytes;
-        try { bytes = await vault.readFile(file.hash, {keep: false}); } catch { continue; } // Missing attachments stay referenced.
-        archive.add('files/' + file.hash, bytes);
+        const bytes = await readAttachment(file.hash);
+        if (bytes) archive.add('files/' + file.hash, bytes);
       }
     }
     // Folders, so a restore brings back empty ones too.
     const folders = new Set(ids ? notes.map(note => note.folder).filter(Boolean) : vault.folders());
     for (const folder of folders) archive.add('folders/' + sha256Hex(folder) + '.json', textEncoder.encode(JSON.stringify({name: folder})));
-    return {blob: archive.finish(), name: name + '.zip'};
+    return {blob: archive.finish(), name: label + '-' + today() + '.zip', missing};
   }
   if (!types.has(format)) throw problem(400, 'Unsupported export format');
   if (!notes.length) throw problem(400, 'There are no notes to export in this format');
   if (notes.length === 1 && !notes[0].attachments.length) {
-    return {blob: new Blob([renderNote(notes[0], format, new Map())], {type: types.get(format)}), name: name + '.' + format};
+    return {blob: new Blob([renderNote(notes[0], format, new Map())], {type: types.get(format)}), name: label + '.' + format, missing};
   }
   // Readable files: each note under its folder, named by its title; attachments in attachments/.
   const archive = zipBuilder();
   const taken = new Set();
   const unique = path => {
     const dot = path.lastIndexOf('.') > path.lastIndexOf('/') ? path.lastIndexOf('.') : path.length;
-    let candidate = path, copy = 2;
-    while (taken.has(candidate.toLowerCase())) candidate = path.slice(0, dot) + ' (' + copy++ + ')' + path.slice(dot);
+    let candidate = path;
+    for (let copy = 2; taken.has(candidate.toLowerCase()); copy++) candidate = path.slice(0, dot) + ' (' + copy + ')' + path.slice(dot);
     taken.add(candidate.toLowerCase());
     return candidate;
   };
@@ -232,20 +259,19 @@ export async function exportFromVault(vault, ids, format = 'zip') {
   const ordered = [...notes].sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id).localeCompare(String(b.id)));
   for (const note of ordered) {
     const folder = (note.folder || '').split('/').map(part => namePart(part.trim())).filter(part => part && part !== 'file').join('/');
-    const depth = folder ? folder.split('/').length : 0;
+    const up = '../'.repeat(folder ? folder.split('/').length : 0);
     const paths = new Map();
     for (const file of note.attachments) {
       if (!files.has(file.hash)) {
-        let bytes;
-        try { bytes = await vault.readFile(file.hash, {keep: false}); } catch { continue; } // Missing attachments stay referenced.
+        const bytes = await readAttachment(file.hash);
+        if (!bytes) continue; // The note keeps its reference to the missing file.
         const path = unique('attachments/' + namePart(file.name));
         archive.add(path, bytes);
         files.set(file.hash, path);
       }
-      paths.set(file.hash, '../'.repeat(depth) + files.get(file.hash).split('/').map(encodeURIComponent).join('/'));
+      paths.set(file.hash, up + files.get(file.hash).split('/').map(encodeURIComponent).join('/'));
     }
-    const path = unique((folder ? folder + '/' : '') + namePart(note.title || 'Untitled note') + '.' + format);
-    archive.add(path, textEncoder.encode(renderNote(note, format, paths)));
+    archive.add(unique((folder ? folder + '/' : '') + namePart(note.title || 'Untitled note') + '.' + format), textEncoder.encode(renderNote(note, format, paths)));
   }
-  return {blob: new Blob([archive.finish()], {type: zipType}), name: name + '-' + format + '.zip'};
+  return {blob: new Blob([archive.finish()], {type: zipType}), name: label + '-' + format + '-' + today() + '.zip', missing};
 }

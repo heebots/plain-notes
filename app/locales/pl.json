@@ -221,5 +221,8 @@
  "browserStorageWarning": "Notatki są zapisywane w pamięci tej przeglądarki na tym urządzeniu. Mogą zniknąć, jeśli wyczyścisz historię i dane witryn tej przeglądarki, jeśli na urządzeniu zabraknie miejsca albo, w Safari, jeśli Plain Notes nie jest na ekranie początkowym i nie jest używane przez kilka tygodni. Włącz synchronizację z Dyskiem Google, aby mieć bezpieczną kopię.",
  "usageFolder": "w folderze: {size}",
  "welcomeNoSignIn": "Logowanie do Plain Notes nie jest potrzebne, a notatki nigdzie nie są wysyłane.",
- "welcomeFolderTitle": "Zapisywać notatki w folderze na tym komputerze?"
+ "welcomeFolderTitle": "Zapisywać notatki w folderze na tym komputerze?",
+ "importUnchanged": "{n} już tu było i pozostawiono bez zmian.",
+ "importMissing": "W pliku brakowało {n} załączników, więc te notatki zostały zaimportowane bez nich.",
+ "exportMissing": "Pobrano, ale nie udało się dołączyć {n} załączników. Jeśli są tylko na Dysku Google, połącz się z internetem i wyeksportuj ponownie."
 }

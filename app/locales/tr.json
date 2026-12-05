@@ -221,5 +221,8 @@
  "browserStorageWarning": "Notlar bu cihazda bu tarayıcının depolama alanında saklanır. Tarayıcının geçmişini ve site verilerini silerseniz, cihazda yer çok azalırsa veya Safari'de Plain Notes ana ekrana eklenmeden birkaç hafta kullanılmazsa silinebilirler. Güvenli bir kopya için Google Drive eşitlemesini açın.",
  "usageFolder": "klasörde {size}",
  "welcomeNoSignIn": "Plain Notes'ta oturum açmak gerekmez ve notlarınız hiçbir yere gönderilmez.",
- "welcomeFolderTitle": "Notlarınız bu bilgisayardaki bir klasöre kaydedilsin mi?"
+ "welcomeFolderTitle": "Notlarınız bu bilgisayardaki bir klasöre kaydedilsin mi?",
+ "importUnchanged": "{n} tanesi zaten buradaydı ve olduğu gibi bırakıldı.",
+ "importMissing": "Dosyada {n} ek eksikti, bu yüzden o notlar eksiz içe aktarıldı.",
+ "exportMissing": "İndirildi, ancak {n} ek dahil edilemedi. Yalnızca Google Drive'daysa internete bağlanıp yeniden dışa aktarın."
 }

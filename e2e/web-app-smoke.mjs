@@ -184,7 +184,7 @@ try {
   await wait('#exportSelectedLabel', 'Selected notes (1)');
   await wait('#exportDrive', 'Tip: turn on Sync with Google Drive');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
-  assert.equal(download.suggestedFilename(), 'Plain-Notes.zip');
+  assert.match(download.suggestedFilename(), /^Plain-Notes-\d{4}-\d{2}-\d{2}\.zip$/);
   const exported = await unzip(new Uint8Array(readFileSync(await download.path())));
   assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 5);
   assert.ok([...exported.keys()].some(name => name.startsWith('files/')));
@@ -195,7 +195,7 @@ try {
   assert.equal(await page.locator('#exportFolder').inputValue(), 'Trip');
   await page.locator('#exportFormat').selectOption('md');
   const [folderExport] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
-  assert.equal(folderExport.suggestedFilename(), 'Plain-Notes-Selected-md.zip');
+  assert.match(folderExport.suggestedFilename(), /^Trip-md-\d{4}-\d{2}-\d{2}\.zip$/, 'a folder export is named after the folder');
   const folderFiles = [...(await unzip(new Uint8Array(readFileSync(await folderExport.path())))).keys()];
   assert.equal(folderFiles.filter(name => name.endsWith('.md')).length, 1, folderFiles.join());
   assert.ok(folderFiles.some(name => name.includes('Packing')));
