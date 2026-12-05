@@ -9,8 +9,13 @@
 //   deleted on one side, unchanged on the other -> delete on the other side
 //   deleted on one side, changed on the other   -> keep the changed version
 // Attachments are content-addressed (files/<sha256>) and therefore never conflict.
+//
+// In Drive, files are laid out for people to read (see drive-client.mjs): notes are named
+// after their title inside a folder named after their Plain Notes folder, attachments keep
+// their names. After the contents are in sync, a last pass renames and moves files in
+// Drive to match, and moves files from the old layout into the readable one.
 
-import { sha256Hex } from './note-format.mjs';
+import { decode, sha256Hex } from './note-format.mjs';
 
 // Names come from Drive, so they are checked strictly: no separators, no Windows-reserved
 // characters, no leading dot, bounded length. Anything else is ignored, never written.
@@ -43,33 +48,36 @@ export function conflictPath(path, label = 'conflict', when = new Date()) {
  */
 export async function syncOnce(store, drive, {device = 'device', log = () => {}, progress = () => {}, parallel = 4} = {}) {
   const state = (await store.loadState()) || {};
+  const layout = await drive.open();
+  // A new Plain Notes folder (the old one was deleted in Drive): start again from the local copy.
+  if (state.root && state.root !== layout.root) state.base = {};
+  state.root = layout.root;
+  delete state.folders;
   /** @type {Record<string, {local: string, md5: string, id: string}>} */
   const base = state.base || {};
-  if (!state.folders) Object.assign(state, await drive.open());
   const local = await store.list();
-  let remote;
-  try {
-    remote = await drive.files(state.folders);
-  } catch (error) {
-    // The vault folder may have been deleted in Drive: start again from the local copy.
-    if (error.status !== 404) throw error;
-    Object.assign(state, await drive.open(), {base: {}});
-    remote = await drive.files(state.folders);
-  }
-  const summary = {uploaded: 0, downloaded: 0, deletedHere: 0, deletedThere: 0, conflicts: 0};
+  const remote = await drive.files(layout, syncable);
+  const summary = {uploaded: 0, downloaded: 0, deletedHere: 0, deletedThere: 0, conflicts: 0, arranged: 0};
+  let {places} = await plan(store, local, layout, drive);
   const paths = [...new Set([...local.keys(), ...remote.keys(), ...Object.keys(base)])].filter(syncable)
     .sort((a, b) => order(a) - order(b) || a.localeCompare(b));
   // Deletions run last and notes before attachments, so a note never points at a missing file.
   const deletions = [];
-  const folderOf = path => state.folders[path.slice(0, path.indexOf('/'))];
-  const nameOf = path => path.slice(path.indexOf('/') + 1);
 
   async function upload(path, id) {
     const bytes = await store.read(path);
     if (!bytes) return;
-    let result = await drive.upload({parent: folderOf(path), name: nameOf(path), bytes, id});
-    // The remote copy vanished between listing and upload: create it again.
-    if (!result && id) result = await drive.upload({parent: folderOf(path), name: nameOf(path), bytes});
+    let result = id ? await drive.upload({bytes, id}) : null;
+    // A new file, or the remote copy vanished between listing and upload: create it at its place.
+    if (!result) {
+      const place = places.get(path) || (await plan(store, new Map([[path, sha256Hex(bytes)]]), layout, drive)).places.get(path);
+      if (!place) return;
+      result = await drive.upload({bytes, root: layout.root, path, ...place});
+      if (result) remote.set(path, {id: result.id, md5: result.md5, size: bytes.length, ...place, legacy: false});
+    } else {
+      const known = remote.get(path);
+      if (known) Object.assign(known, {md5: result.md5, size: bytes.length});
+    }
     if (!result) return;
     base[path] = {local: sha256Hex(bytes), md5: result.md5, id: result.id};
     summary.uploaded++;
@@ -167,11 +175,134 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {},
       if (side === 'local') { await store.remove(path); summary.deletedHere++; }
       else { await drive.remove(id); summary.deletedThere++; }
       delete base[path];
+      remote.delete(path);
     } catch (error) {
       if (error.retry) throw error;
       log('Could not delete ' + path + ': ' + error.message);
     }
   }
-  await store.saveState({...state, base, device, lastSync: new Date().toISOString()});
+
+  // Names and places in Drive follow the notes: title, folder, Trash, attachment names.
+  const now = await store.list();
+  const arrangement = await plan(store, now, layout, drive);
+  places = arrangement.places;
+  const moves = [...now.keys()].filter(path => {
+    const there = remote.get(path), want = places.get(path);
+    return there && want && base[path] && (there.legacy || there.name !== want.name || there.parent !== want.parent);
+  });
+  let arranged = 0;
+  progress(0, moves.length);
+  await pool(moves, parallel, async path => {
+    const there = /** @type {any} */ (remote.get(path)), want = /** @type {any} */ (places.get(path));
+    try {
+      if (await drive.place(there.id, {...want, from: there.parent, root: layout.root, path})) {
+        Object.assign(there, want, {legacy: false});
+        summary.arranged++;
+      }
+    } catch (error) {
+      if (error.retry) throw error;
+      log('Could not rename ' + path + ' in Drive: ' + error.message);
+    }
+    progress(++arranged, moves.length);
+  });
+  // Folders nothing lives in any more go to Drive's trash, where they stay recoverable.
+  for (const [name, id] of layout.folders) {
+    if (arrangement.wanted.has(id)) continue;
+    await drive.retire(id).catch(error => { if (error.retry) throw error; });
+    layout.folders.delete(name);
+  }
+  if (![...remote.values()].some(file => file.legacy)) {
+    for (const id of Object.values(layout.legacy)) await drive.retire(id).catch(error => { if (error.retry) throw error; });
+  }
+  // What the Plain Notes folder in Drive holds, for the sync window.
+  const driveUsage = {files: remote.size, bytes: [...remote.values()].reduce((sum, file) => sum + (file.size || 0), 0)};
+  await store.saveState({...state, base, device, driveUsage, lastSync: new Date().toISOString()});
   return summary;
+}
+
+async function pool(items, size, work) {
+  let next = 0;
+  const worker = async () => { while (next < items.length) await work(items[next++]); };
+  await Promise.all(Array.from({length: Math.max(1, Math.min(size, items.length))}, worker));
+}
+
+// What a note says about where it belongs, cached by content hash so later syncs only
+// read notes that changed.
+const described = new Map();
+async function describe(store, path, hash) {
+  const cached = described.get(hash);
+  if (cached) return cached;
+  const bytes = await store.read(path);
+  let info = null;
+  try {
+    const text = new TextDecoder().decode(bytes || new Uint8Array());
+    if (path.startsWith('folders/')) info = {folder: String(JSON.parse(text).name || '').slice(0, 240)};
+    else {
+      const note = decode(text, '', '');
+      info = {title: note.title, folder: note.folder, deleted: note.deleted, attachments: note.attachments};
+    }
+  } catch { info = null; }
+  if (described.size > 50_000) described.clear();
+  described.set(hash, info);
+  return info;
+}
+
+/** A file name that works in Drive, on Windows, macOS and phones. */
+export function readableName(text, fallback = 'Untitled') {
+  const clean = String(text || '').replace(/[\\/:*?"<>|\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/[. ]+$/, '');
+  return clean || fallback;
+}
+
+/**
+ * Where each vault path belongs in Drive: {name, parent}. Names are unique within a folder.
+ * @param {SyncStore} store @param {Map<string, string>} local
+ * @param {import('./drive-client.mjs').Layout} layout
+ * @param {ReturnType<typeof import('./drive-client.mjs').driveClient>} drive
+ */
+async function plan(store, local, layout, drive) {
+  /** @type {Map<string, {name: string, parent: string}>} */
+  const places = new Map();
+  /** @type {Set<string>} Drive folders in use */
+  const wanted = new Set();
+  const info = new Map();
+  for (const [path, hash] of local) {
+    if (syncable(path) && !path.startsWith('files/')) info.set(path, await describe(store, path, hash));
+  }
+  const attachmentNames = new Map();
+  for (const path of [...info.keys()].sort()) {
+    for (const file of info.get(path)?.attachments || []) if (!attachmentNames.has(file.hash)) attachmentNames.set(file.hash, file.name);
+  }
+  for (const path of local.keys()) {
+    if (!syncable(path)) continue;
+    const base = path.slice(path.indexOf('/') + 1);
+    if (path.startsWith('files/')) {
+      places.set(path, {name: readableName(attachmentNames.get(base), base.slice(0, 12)), parent: layout.places.attachments});
+    } else if (path.startsWith('folders/')) {
+      // An empty Plain Notes folder still shows as a folder in Drive.
+      const folder = info.get(path)?.folder;
+      if (folder) wanted.add(await drive.folder(layout, folder));
+      places.set(path, {name: base, parent: layout.places.data});
+    } else {
+      const note = info.get(path);
+      const copy = base.match(/ \((conflict[^)]*)\)\.md$/)?.[1];
+      const name = readableName(note?.title) + (copy ? ' (' + readableName(copy, 'conflict') + ')' : '') + '.md';
+      const parent = note?.deleted ? layout.places.trash : note?.folder ? await drive.folder(layout, note.folder) : layout.root;
+      places.set(path, {name, parent});
+    }
+  }
+  // Two notes with the same title in one folder: "Title.md", "Title (2).md", …
+  const taken = new Map();
+  for (const path of [...places.keys()].sort()) {
+    const place = /** @type {{name: string, parent: string}} */ (places.get(path));
+    const names = taken.get(place.parent) || new Set();
+    taken.set(place.parent, names);
+    const dot = place.name.lastIndexOf('.');
+    const [stem, ext] = dot > 0 ? [place.name.slice(0, dot), place.name.slice(dot)] : [place.name, ''];
+    let name = place.name;
+    for (let n = 2; names.has(name.toLowerCase()); n++) name = stem + ' (' + n + ')' + ext;
+    names.add(name.toLowerCase());
+    place.name = name;
+    wanted.add(place.parent);
+  }
+  return {places, wanted};
 }

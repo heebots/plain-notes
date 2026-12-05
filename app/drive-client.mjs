@@ -1,11 +1,33 @@
 // Minimal Google Drive v3 client for Plain Notes sync. Uses only fetch (browser or Node,
-// for tests). Works with the drive.file scope:
-// the app only sees the folder and files it created.
+// for tests). Works with the drive.file scope: the app only sees the folder and files it
+// created.
+//
+// Layout in the user's Drive, readable in drive.google.com or Google Drive for desktop:
+//   Plain Notes/
+//     <Title>.md                 notes without a folder
+//     <Folder>/<Title>.md        notes in a folder
+//     Trash/<Title>.md           notes in Plain Notes' Trash
+//     Attachments/<name>         attachments under their own names
+//     .plain-notes/              folder markers (keep empty folders)
+// Each file carries its vault path (notes/<id>.md, files/<sha256>, folders/<sha256>.json)
+// in appProperties, so names can change freely. Versions before 0.5.0-alpha.2 kept
+// notes/, files/ and folders/ subfolders named by vault path; those files are still read
+// and are moved into the readable layout by the sync engine.
 
 const FOLDER = 'application/vnd.google-apps.folder';
 const ROOT_KEY = 'plainNotesVault';
+const IN_KEY = 'plainNotesIn';
+const PATH_KEY = 'plainNotesPath';
+const ROLE_KEY = 'plainNotesRole';
+const NAME_KEY = 'plainNotesFolder';
 const SIMPLE_LIMIT = 5 * 1024 * 1024;
-export const SUBFOLDERS = ['notes', 'files', 'folders'];
+export const LEGACY = ['notes', 'files', 'folders'];
+const PLACES = /** @type {const} */ ([['attachments', 'Attachments'], ['trash', 'Trash'], ['data', '.plain-notes']]);
+
+/**
+ * @typedef {{id: string, md5: string, size: number, name: string, parent: string, legacy: boolean}} RemoteFile
+ * @typedef {{root: string, places: Record<'attachments' | 'trash' | 'data', string>, folders: Map<string, string>, legacy: Record<string, string>}} Layout
+ */
 
 /**
  * @param {{token: (force?: boolean) => Promise<string>, base?: string, fetch?: typeof fetch, timeout?: number}} options
@@ -47,12 +69,13 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
     return response;
   }
   const quote = value => "'" + String(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'") + "'";
+  const has = (key, value) => 'appProperties has { key=' + quote(key) + ' and value=' + quote(value) + ' }';
   async function list(q) {
     const files = [];
     let pageToken = '';
     do {
       const params = new URLSearchParams({q, pageSize: '1000', spaces: 'drive',
-        fields: 'nextPageToken,files(id,name,md5Checksum,size,mimeType,appProperties)'});
+        fields: 'nextPageToken,files(id,name,md5Checksum,size,mimeType,parents,appProperties)'});
       if (pageToken) params.set('pageToken', pageToken);
       const page = await (await call('/drive/v3/files?' + params)).json();
       files.push(...(page.files || []));
@@ -76,29 +99,54 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
     body.set(head); body.set(bytes, head.length); body.set(tail, head.length + bytes.length);
     return {body, type: 'multipart/related; boundary=' + boundary};
   }
+  const findRoots = () => list(has(ROOT_KEY, '1') + " and mimeType='" + FOLDER + "' and trashed=false");
 
   return {
-    /** Find (or create) the app's vault folder and its subfolders. */
+    /**
+     * Find (or create) the Plain Notes folder and its system folders.
+     * @returns {Promise<Layout>}
+     */
     async open() {
-      const roots = await list("appProperties has { key='" + ROOT_KEY + "' and value='1' } and mimeType='" + FOLDER + "' and trashed=false");
+      const roots = await findRoots();
       const root = roots[0]?.id || await createFolder('Plain Notes', '', {[ROOT_KEY]: '1'});
       const children = await list(quote(root) + " in parents and mimeType='" + FOLDER + "' and trashed=false");
+      const places = /** @type {Layout['places']} */ ({});
+      for (const [role, name] of PLACES) {
+        places[role] = children.find(file => file.appProperties?.[ROLE_KEY] === role)?.id || await createFolder(name, root, {[ROLE_KEY]: role});
+      }
+      /** @type {Map<string, string>} */
+      const folders = new Map();
       /** @type {Record<string, string>} */
-      const folders = {};
-      for (const name of SUBFOLDERS) folders[name] = children.find(file => file.name === name)?.id || await createFolder(name, root);
-      return {root, folders};
+      const legacy = {};
+      for (const file of children) {
+        const props = file.appProperties || {};
+        if (props[ROLE_KEY] === 'folder' && typeof props[NAME_KEY] === 'string' && !folders.has(props[NAME_KEY])) folders.set(props[NAME_KEY], file.id);
+        else if (!props[ROLE_KEY] && LEGACY.includes(file.name) && !legacy[file.name]) legacy[file.name] = file.id;
+      }
+      return {root, places, folders, legacy};
     },
-    /** All synced files, keyed by vault path such as notes/<id>.md. */
-    async files(folders) {
-      /** @type {Map<string, {id: string, md5: string, size: number}>} */
+    /**
+     * All synced files, keyed by vault path such as notes/<id>.md.
+     * @param {Layout} layout
+     * @param {(path: string) => boolean} accept which paths may be used at all
+     */
+    async files(layout, accept) {
+      /** @type {Map<string, RemoteFile>} */
       const result = new Map();
-      for (const name of SUBFOLDERS) {
-        for (const file of await list(quote(folders[name]) + ' in parents and trashed=false')) {
-          if (file.mimeType === FOLDER) continue;
+      const entry = (file, legacy) => ({id: file.id, md5: file.md5Checksum || '', size: Number(file.size || 0), name: file.name || '', parent: file.parents?.[0] || '', legacy});
+      for (const file of await list(has(IN_KEY, layout.root) + ' and trashed=false')) {
+        const path = file.appProperties?.[PATH_KEY];
+        if (file.mimeType === FOLDER || typeof path !== 'string' || !accept(path)) continue;
+        // Two uploads of the same path from different devices: keep one, remove the duplicate.
+        if (result.has(path)) { await this.remove(file.id); continue; }
+        result.set(path, entry(file, false));
+      }
+      for (const [name, id] of Object.entries(layout.legacy)) {
+        for (const file of await list(quote(id) + ' in parents and trashed=false')) {
           const path = name + '/' + file.name;
-          // Two uploads of the same path from different devices: keep one, remove the duplicate.
-          if (result.has(path)) { await this.remove(file.id); continue; }
-          result.set(path, {id: file.id, md5: file.md5Checksum || '', size: Number(file.size || 0)});
+          // A path already in the readable layout wins; an old copy is left untouched.
+          if (file.mimeType === FOLDER || result.has(path) || !accept(path)) continue;
+          result.set(path, entry(file, true));
         }
       }
       return result;
@@ -109,11 +157,12 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       return new Uint8Array(await response.arrayBuffer());
     },
     /**
-     * Create or replace a file. Returns its id and MD5 as Drive reports them.
-     * @param {{parent: string, name: string, bytes: Uint8Array, id?: string}} file
+     * Create a file at its place, or replace the contents of an existing one. Returns its id
+     * and MD5 as Drive reports them, or null if the file to replace is gone.
+     * @param {{bytes: Uint8Array, id?: string, root?: string, path?: string, name?: string, parent?: string}} file
      */
-    async upload({parent, name, bytes, id}) {
-      const metadata = id ? {} : {name, parents: [parent]};
+    async upload({bytes, id, root, path, name, parent}) {
+      const metadata = id ? {} : {name, parents: [parent], appProperties: {[IN_KEY]: root, [PATH_KEY]: path}};
       const target = id ? '/upload/drive/v3/files/' + encodeURIComponent(id) : '/upload/drive/v3/files';
       const method = id ? 'PATCH' : 'POST';
       let response;
@@ -134,13 +183,39 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       const file = await response.json();
       return {id: file.id, md5: file.md5Checksum || ''};
     },
+    /**
+     * Rename or move a file without touching its contents; also labels a file from the old
+     * layout with its vault path.
+     * @param {string} id @param {{name: string, parent: string, from?: string, root: string, path: string}} place
+     */
+    async place(id, {name, parent, from, root, path}) {
+      const params = new URLSearchParams({fields: 'id'});
+      if (from !== parent) { params.set('addParents', parent); if (from) params.set('removeParents', from); }
+      const response = await call('/drive/v3/files/' + encodeURIComponent(id) + '?' + params, {
+        method: 'PATCH', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, appProperties: {[IN_KEY]: root, [PATH_KEY]: path}}),
+      });
+      return response.status !== 404;
+    },
+    /** The Drive folder for a Plain Notes folder, created when first needed. @param {Layout} layout @param {string} name */
+    async folder(layout, name) {
+      const known = layout.folders.get(name);
+      if (known) return known;
+      const id = await createFolder(name, layout.root, {[ROLE_KEY]: 'folder', [NAME_KEY]: name});
+      layout.folders.set(name, id);
+      return id;
+    },
+    /** Move a folder that is no longer used to Drive's trash (recoverable there). */
+    async retire(id) {
+      await call('/drive/v3/files/' + encodeURIComponent(id) + '?fields=id', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
+    },
     /** Permanently delete (not move to Drive's trash). */
     async remove(id) {
       await call('/drive/v3/files/' + encodeURIComponent(id), {method: 'DELETE'});
     },
-    /** Permanently delete the whole vault folder from Drive. */
+    /** Permanently delete the whole Plain Notes folder from Drive. */
     async removeVault() {
-      const roots = await list("appProperties has { key='" + ROOT_KEY + "' and value='1' } and mimeType='" + FOLDER + "' and trashed=false");
+      const roots = await findRoots();
       for (const root of roots) await this.remove(root.id);
       return roots.length;
     },

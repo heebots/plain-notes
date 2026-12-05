@@ -10,7 +10,7 @@ import { webLink } from './rich-format.mjs';
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * exportSelected: HTMLButtonElement,
@@ -73,6 +73,20 @@ let locked = false;
 let draftBody = '';
 const editorImageUrls = new Set();
 let editorRender = 0;
+// English and Korean are built in; other languages load their full text when chosen
+// (app/locales/<code>.json, cached for offline use like the rest of the app).
+async function loadLanguage(code) {
+  if (code === 'en' || code === 'ko' || !strings[code] || strings[code].__loaded) return;
+  try {
+    const response = await fetch(new URL('./locales/' + code + '.json', import.meta.url));
+    if (response.ok) Object.assign(strings[code], await response.json(), {__loaded: true});
+  } catch { /* Offline before the first load: the built-in labels and English fill in. */ }
+}
+/** A size in the reader's language: 812 kB, 86.4 MB, 1.2 GB. */
+function size(bytes) {
+  const [unit, value] = bytes >= 1e9 ? ['gigabyte', bytes / 1e9] : bytes >= 1e6 ? ['megabyte', bytes / 1e6] : ['kilobyte', Math.max(bytes, 1000) / 1e3];
+  return new Intl.NumberFormat(language, {style: 'unit', unit, maximumFractionDigits: value < 10 ? 1 : 0}).format(value);
+}
 const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : new Intl.NumberFormat(language).format(n));
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
@@ -1428,6 +1442,7 @@ $('settings').onclick = () => void run(async () => {
   $('displayName').value = displayName;
   showDrive(await api('sync'));
   showInstall();
+  void showUsage();
   $('settingsDialog').showModal();
 });
 $('settingsForm').onsubmit = event => {
@@ -1500,6 +1515,9 @@ function showSyncBadge(state) {
 }
 function showDrive(state) {
   driveState = state;
+  const usage = state.connected && state.driveUsage;
+  $('driveUsage').hidden = !usage;
+  if (usage) $('driveUsage').textContent = t('driveUsage', usage.files).replace('{size}', size(usage.bytes));
   const connected = state.connected;
   const text = driveText(state);
   const problem = (Boolean(state.lastError) && !state.syncing) || !state.configured;
@@ -1523,6 +1541,20 @@ function showDrive(state) {
   if (connected && state.syncing && $('cloudAccountDialog').open) {
     driveFollow = window.setTimeout(() => void pollDrive(), 1500);
   }
+}
+// Settings: how much this device holds, and how much room the browser gives this site.
+async function showUsage() {
+  const line = $('storageUsage');
+  try {
+    const usage = await api('usage');
+    const parts = [t('usageNotes', usage.notes), t('usageFiles', usage.attachments), t('usageSize').replace('{size}', size(usage.bytes))];
+    const estimate = await navigator.storage?.estimate?.().catch(() => null);
+    const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
+    if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
+    const low = free !== null && (free < 200e6 || (estimate?.usage || 0) / (estimate?.quota || 1) > 0.9);
+    line.textContent = parts.join(' · ') + (low ? ' ' + t('usageLow') : '');
+    line.classList.toggle('low', low);
+  } catch { line.textContent = ''; }
 }
 async function pollDrive() {
   const before = driveState;
@@ -1612,14 +1644,16 @@ $('welcomeStorage').addEventListener('cancel', event => {
   returnToWelcomeName();
 });
 $('welcomeDialog').addEventListener('cancel', event => event.preventDefault());
-$('language').onchange = () => {
+$('language').onchange = async () => {
   language = $('language').value;
   preference('language', language);
+  await loadLanguage(language);
   applyPreferences();
   if (active) { renderEditor(); updateEditorActions(); }
   // Texts filled in from state follow the new language too.
   if (driveState) showDrive(driveState);
   if (!$('installSettings').hidden) showInstall();
+  if ($('settingsDialog').open) void showUsage();
   void refresh().catch(failed);
 };
 $('theme').onchange = () => {
@@ -1733,7 +1767,16 @@ document.addEventListener('keydown', event => {
     highlight();
   }
 });
+// A new version is installed: offer a reload, saving the open note first.
+function showUpdate() { $('updateNotice').hidden = false; }
+$('updateLater').onclick = () => { $('updateNotice').hidden = true; };
+$('updateReload').onclick = async () => {
+  $('updateReload').disabled = true;
+  if (await flush()) location.reload();
+  else $('updateReload').disabled = false;
+};
 export async function start() {
+  await loadLanguage(language);
   $('language').replaceChildren(...languages.map(([value, label]) => {
     const option = new Option(label, value);
     option.lang = value;
@@ -1756,6 +1799,8 @@ export async function start() {
   if (!welcomed) $('welcomeDialog').showModal();
   document.documentElement.dataset.captureReady = 'true';
   takeSharedText();
+  window.addEventListener('plain-notes-update', showUpdate);
+  if (/** @type {any} */ (globalThis).__plainNotesUpdateReady) showUpdate();
   setInterval(() => void checkCloudUpdates(), 5000);
   await pollDrive();
   setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);

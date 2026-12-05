@@ -369,3 +369,9 @@ fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; pad
 #driveStatus, #driveSettingsStatus { font-weight: 400; color: var(--status-text); }
 .drive-actions { flex-wrap: wrap; justify-content: flex-start; }
 .drive-actions [data-close] { margin-inline-start: auto; }
+.update-notice { position: fixed; inset-inline: 0; bottom: 3.2rem; margin-inline: auto; width: max-content; max-width: calc(100% - 2rem); z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .55rem .7rem .55rem 1rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper); color: var(--text); box-shadow: 0 8px 28px #0f1d3326; font-size: .9rem; }
+.update-notice[hidden] { display: none; }
+.storage-usage { margin: -.2rem 0 .2rem; }
+.storage-usage.low { color: var(--warning); }

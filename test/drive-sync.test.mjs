@@ -16,11 +16,16 @@ test('a note written on one device appears on the other', async () => {
     await pc.vault.create({title: 'Meeting', body: 'agenda', folder: 'Work', attachments: [image]});
     const first = await pc.sync();
     assert.equal(first.uploaded, 3);
+    const {driveUsage} = await pc.storage.meta('syncState');
+    assert.equal(driveUsage.files, 3, 'what the Drive folder holds, for the sync window');
+    assert.ok(driveUsage.bytes > 6);
     await phone.sync();
     assert.equal(phone.list()[0].title, 'Meeting');
     assert.deepEqual(files(phone), [image.hash]);
     assert.deepEqual(phone.vault.folders(), ['Work']);
-    assert.equal(drive.byName('notes').length, 1, 'one vault folder layout in Drive');
+    // Drive is laid out for people: folder, title, attachment name.
+    const marker = [...pc.storage.files.keys()].find(path => path.startsWith('folders/')).slice(8);
+    assert.deepEqual(drive.tree(), ['Plain Notes/.plain-notes/' + marker, 'Plain Notes/Attachments/photo.png', 'Plain Notes/Work/Meeting.md']);
   } finally { await drive.close(); }
 });
 
@@ -36,7 +41,7 @@ test('edits flow both ways and unchanged notes are not transferred again', async
     assert.equal(back.downloaded, 1);
     assert.equal(pc.vault.get(note.id).body, 'one two');
     const quiet = await pc.sync();
-    assert.deepEqual(quiet, {uploaded: 0, downloaded: 0, deletedHere: 0, deletedThere: 0, conflicts: 0});
+    assert.deepEqual(quiet, {uploaded: 0, downloaded: 0, deletedHere: 0, deletedThere: 0, conflicts: 0, arranged: 0});
   } finally { await drive.close(); }
 });
 
@@ -170,9 +175,10 @@ test('unsafe or oversized files in Drive are never written to disk', async () =>
   try {
     const pc = await device(drive, 'pc');
     await pc.sync();
-    const notesFolder = drive.byName('notes')[0].id;
-    drive.files.set('evil', {id: 'evil', name: '..\\..\\escape.md', parents: [notesFolder], mimeType: 'text/plain', appProperties: {}, data: bytes('x')});
-    drive.files.set('huge', {id: 'huge', name: 'huge.md', parents: [notesFolder], mimeType: 'text/plain', appProperties: {}, data: Buffer.alloc(7_000_000, 65)});
+    const root = drive.byName('Plain Notes')[0].id;
+    const label = path => ({plainNotesIn: root, plainNotesPath: path});
+    drive.files.set('evil', {id: 'evil', name: 'evil.md', parents: [root], mimeType: 'text/plain', appProperties: label('notes/..\\..\\escape.md'), data: bytes('x')});
+    drive.files.set('huge', {id: 'huge', name: 'huge.md', parents: [root], mimeType: 'text/plain', appProperties: label('notes/huge.md'), data: Buffer.alloc(7_000_000, 65)});
     await pc.sync();
     assert.equal([...pc.storage.files.keys()].some(name => name.includes('escape') || name.includes('huge')), false);
   } finally { await drive.close(); }
@@ -222,10 +228,78 @@ test('a large first sync works on several files at once and reports progress', a
     const steps = [];
     const first = await syncOnce(pc.store, pc.drive, {device: 'pc', progress: (done, total) => steps.push([done, total])});
     assert.equal(first.uploaded, 80);
-    assert.deepEqual(steps.at(-1), [80, 80]);
+    assert.ok(steps.some(([done, total]) => done === 80 && total === 80));
     assert.equal(steps[0][0], 0);
     const second = await phone.sync();
     assert.equal(second.downloaded, 80);
     assert.equal(phone.vault.list('').length, 40);
+  } finally { await drive.close(); }
+});
+
+test('Drive names and places follow titles, folders and Trash', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc'), phone = await device(drive, 'phone');
+    const plan = await pc.vault.create({title: 'Plan: Q1/Q2?', body: 'a'});
+    await pc.vault.create({title: 'Plan: Q1/Q2?', body: 'b'});
+    await pc.vault.create({title: '', body: 'no title'});
+    await pc.vault.createFolder('Empty');
+    await pc.sync();
+    const notes = drive.tree().filter(path => path.endsWith('.md'));
+    assert.deepEqual(notes, ['Plain Notes/Plan Q1 Q2 (2).md', 'Plain Notes/Plan Q1 Q2.md', 'Plain Notes/Untitled.md']);
+    assert.equal(drive.byName('Empty').length, 1, 'an empty folder shows in Drive');
+
+    await phone.sync();
+    const current = phone.vault.get(plan.id);
+    await phone.vault.update(plan.id, {title: 'Roadmap', folder: 'Work'}, current.revision);
+    await phone.sync();
+    assert.ok(drive.tree().includes('Plain Notes/Work/Roadmap.md'));
+    assert.deepEqual(drive.tree().filter(path => path.includes('Plan Q1 Q2')), ['Plain Notes/Plan Q1 Q2.md'], 'the other note drops its (2)');
+
+    await phone.vault.update(plan.id, {deleted: true}, phone.vault.get(plan.id).revision);
+    await phone.sync();
+    assert.ok(drive.tree().includes('Plain Notes/Trash/Roadmap.md'));
+    assert.equal(drive.byName('Work').length, 0, 'a folder nothing lives in goes to Drive\'s trash');
+
+    // Renaming in Drive never confuses sync: the vault path travels in the file's properties.
+    await pc.sync();
+    assert.equal(pc.vault.get(plan.id).title, 'Roadmap');
+    assert.equal(pc.vault.get(plan.id).deleted, true);
+    const quiet = await pc.sync();
+    assert.equal(quiet.uploaded + quiet.downloaded + quiet.arranged, 0);
+  } finally { await drive.close(); }
+});
+
+test('files in the old Drive layout are kept and moved into the readable one', async () => {
+  const drive = await fakeDrive();
+  try {
+    // What versions before 0.5.0-alpha.2 wrote: notes/, files/ and folders/ named by vault path.
+    const old = await device(drive, 'old');
+    const image = await old.vault.addFile('scan.pdf', bytes('%PDF'));
+    const note = await old.vault.create({title: 'Receipt', body: 'paid', folder: 'Home', attachments: [image]});
+    const root = 'legacy-root';
+    drive.files.set(root, {id: root, name: 'Plain Notes', mimeType: 'application/vnd.google-apps.folder', parents: [], appProperties: {plainNotesVault: '1'}});
+    for (const name of ['notes', 'files', 'folders']) drive.files.set('legacy-' + name, {id: 'legacy-' + name, name, mimeType: 'application/vnd.google-apps.folder', parents: [root], appProperties: {}});
+    for (const [path, data] of old.storage.files) {
+      if (!/^(notes|files|folders)\//.test(path)) continue;
+      const folder = path.slice(0, path.indexOf('/'));
+      const id = 'old-' + path.replace(/[/.]/g, '-');
+      drive.files.set(id, {id, name: path.slice(folder.length + 1), parents: ['legacy-' + folder], mimeType: 'application/octet-stream', appProperties: {}, data: Buffer.from(data.bytes)});
+    }
+
+    const phone = await device(drive, 'phone');
+    const first = await phone.sync();
+    assert.equal(phone.vault.get(note.id).body, 'paid');
+    assert.equal(first.arranged, 2, 'the note and the attachment are moved; nothing is uploaded again');
+    assert.equal(first.uploaded, 0);
+    assert.deepEqual(drive.tree(), ['Plain Notes/Attachments/scan.pdf', 'Plain Notes/Home/Receipt.md']);
+    assert.equal(drive.byName('notes').length, 0, 'the empty old folders go to Drive\'s trash');
+    assert.equal(drive.files.get('old-notes-' + note.id + '-md').name, 'Receipt.md', 'the same Drive file, renamed');
+
+    await phone.vault.update(note.id, {body: 'paid in full'}, phone.vault.get(note.id).revision);
+    await phone.sync();
+    const pc = await device(drive, 'pc');
+    await pc.sync();
+    assert.equal(pc.vault.get(note.id).body, 'paid in full');
   } finally { await drive.close(); }
 });

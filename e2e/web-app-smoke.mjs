@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -166,23 +166,37 @@ try {
   await page.locator('#settings').click();
   await wait('#deviceStorage', 'On this device, inside this browser\'s storage. You own the data.');
   await wait('#installSettings legend', 'Use it as an app');
+  // How much this device holds, and the room the browser gives this site.
+  await wait('#storageUsage', 'Notes: 3 · Attachments: 1 · ');
+  await wait('#storageUsage', 'free in this browser');
   assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
   await wait('#installApp', 'Create shortcut');
   await page.locator('#installApp').click();
   await wait('#installHint', 'Install page as app');
   await wait('#driveSettingsStatus', 'Off');
+  // Every menu language is complete: Japanese loads its full text, offline included.
+  await page.locator('#language').selectOption('ja');
+  await wait('#deviceStorage', 'ノートの保存場所');
+  await wait('#installSettings legend', 'アプリとして使う');
+  await page.locator('#language').selectOption('en');
+  await wait('#deviceStorage', 'Where your notes are');
 
   // Google Drive sync.
   await page.locator('#settingsAccountCloud').click();
   await page.locator('#cloudAccountDialog').waitFor({state: 'visible'});
   await page.locator('#driveConnect').click();
   await wait('#driveStatus', 'On · last synced');
+  await wait('#driveUsage', 'In Google Drive: ');
   assert.equal(await page.locator('#driveStatus').evaluate(el => getComputedStyle(el).fontWeight), '400');
   assert.match(await page.locator('#driveStatus').evaluate(el => el.parentElement.className), /\bon\b/);
   const order = await page.locator('#cloudAccountDialog .drive-actions button:visible').allTextContents();
   assert.deepEqual(order, ['Sync now', 'Disconnect', 'Delete synced notes', 'Close']);
   assert.equal(drive.byName('Plain Notes').length, 1);
-  assert.ok([...drive.files.values()].filter(file => file.data && file.name.endsWith('.md')).length >= 3);
+  // Drive is readable: notes by title in their folders, attachments by name.
+  const tree = drive.tree();
+  assert.ok(tree.includes('Plain Notes/Browser note.md'), tree.join(', '));
+  assert.ok(tree.includes('Plain Notes/Trip/Packing.md'), tree.join(', '));
+  assert.ok(tree.includes('Plain Notes/Attachments/pixel.png'), tree.join(', '));
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#syncBadgeText', 'Synced');
   await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
@@ -215,6 +229,17 @@ try {
   await wait('#list', 'Browser note');
   await context.setOffline(false);
 
+  // A new version on the website: the open app offers a reload.
+  const worker = join(site, 'app', 'sw.js');
+  writeFileSync(worker, readFileSync(worker, 'utf8').replace(/plain-notes-[0-9a-f]+/, 'plain-notes-next-version'));
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
+  await page.locator('#updateNotice').waitFor({state: 'visible'});
+  await wait('#updateNotice', 'A new version of Plain Notes is ready.');
+  await page.locator('#updateReload').click();
+  await wait('#list', 'Browser note');
+  assert.equal(await page.locator('#updateNotice').isVisible(), false);
+  assert.equal(await page.evaluate(() => caches.keys()).then(keys => keys.join()), 'plain-notes-next-version');
+
   // Phone-sized screen: one pane at a time, pane toggles hidden.
   await page.setViewportSize({width: 390, height: 844});
   await page.reload();
@@ -224,7 +249,7 @@ try {
 
   assert.deepEqual(errors, []);
   await context.unrouteAll({behavior: 'ignoreErrors'});
-  console.log('Web app smoke test passed: first run, editor, search, folders, panes, Trash, import, export, settings, Drive sync and deletion, sharing, offline, phone layout.');
+  console.log('Web app smoke test passed: first run, editor, search, folders, panes, Trash, import, export, settings, Drive sync and deletion, sharing, offline, update notice, phone layout.');
 } catch (error) {
   if (process.env.PLAIN_TEST_SHOTS) for (const [i, p] of browser.contexts().flatMap(c => c.pages()).entries()) await p.screenshot({path: process.env.PLAIN_TEST_SHOTS + '/failure-' + i + '.png'}).catch(() => {});
   throw error;

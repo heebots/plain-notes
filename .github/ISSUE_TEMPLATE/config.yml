@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/heebots/plain-notes/security/advisories/new
+    about: Report vulnerabilities privately, not as a public issue.
+  - name: User guide
+    url: https://heebots.github.io/plain-notes/install.html
+    about: How to install, sync, save from Chrome and AI apps, and back up.
