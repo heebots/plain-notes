@@ -40,7 +40,7 @@ Independent security review (sync, import parsers, remote access), signed automa
 
 ## Known limitations
 
-- Browser app: notes live in that browser; clearing site data deletes them (the Drive copy stays). Google asks to confirm sign-in again after about an hour when sync needs it.
+- Browser app: notes are saved on the device inside the browser's storage; clearing site data deletes them (the Drive copy stays). Google asks to confirm sign-in again after about an hour when sync needs it.
 - Windows app: until signing is in place, Smart App Control blocks the installer; use the portable ZIP. Work-managed Android phones may block APK installs (use the browser app).
 - The Drive copy is plain Markdown (no end-to-end encryption); turn on 2-Step Verification for the Google account.
 - The desktop Google sign-in token is stored in the user's profile folder, readable by that Windows account.

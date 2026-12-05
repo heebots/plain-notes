@@ -1545,6 +1545,7 @@ $('settings').onclick = () => void run(async () => {
   if (appMode !== 'local') $('vaultPath').disabled = true;
   else await showRemote(await api('remote'));
   if (appMode !== 'remote') showDrive(await api('sync'));
+  if (appMode === 'device') $('deviceStorageText').textContent = t(document.documentElement.dataset.platform === 'web' ? 'storageBrowser' : 'storagePhone');
   showInstall();
   $('settingsDialog').showModal();
 });
@@ -1657,7 +1658,11 @@ function syncAgo(iso) {
 function driveText(state) {
   if (!state.configured) return t('driveNotConfigured');
   if (!state.connected) return /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
-  if (state.syncing) return state.lastSync ? t('driveSyncing') : t('driveFirstSync');
+  if (state.syncing) {
+    const progress = state.progress && state.progress.total > 20 ? tx('driveProgress', state.progress.done.toLocaleString(language) + ' / ' + state.progress.total.toLocaleString(language)) : '';
+    if (!state.lastSync) return t('driveFirstSync') + (progress ? ' ' + progress : '');
+    return progress || t('driveSyncing');
+  }
   if (state.lastError) return tx('driveProblem', state.lastError.replace(/\.?$/, '.'));
   return state.lastSync ? tx('driveAuto', syncAgo(state.lastSync)) : t('driveNever');
 }
@@ -1669,7 +1674,8 @@ function showSyncBadge(state) {
   const problem = expired || (Boolean(state.lastError) && !state.syncing);
   badge.classList.toggle('busy', Boolean(state.syncing));
   badge.classList.toggle('problem', problem);
-  $('syncBadgeText').textContent = state.syncing ? t('syncBadgeBusy') : problem ? t('syncBadgeProblem')
+  const percent = state.syncing && state.progress?.total > 20 ? ' ' + Math.floor(100 * state.progress.done / state.progress.total) + '%' : '';
+  $('syncBadgeText').textContent = state.syncing ? t('syncBadgeBusy') + percent : problem ? t('syncBadgeProblem')
     : state.lastSync ? tx('syncBadgeOn', syncAgo(state.lastSync)) : t('syncBadgeBusy');
   badge.title = driveText(state);
 }
@@ -1685,7 +1691,6 @@ function showDrive(state) {
   $('settingsAccountCloud').textContent = t(connected ? 'driveManage' : 'driveConnect');
   $('driveConnect').hidden = connected;
   $('driveConnect').disabled = !state.configured;
-  $('driveSignInHint').hidden = connected;
   $('driveSyncNow').hidden = !connected;
   $('driveSyncNow').disabled = Boolean(state.syncing);
   $('driveDisconnect').hidden = !connected;
@@ -1764,13 +1769,16 @@ function showInstall() {
   if (document.documentElement.dataset.platform !== 'web') return;
   $('installSettings').hidden = false;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  $('installApp').hidden = !installPrompt || installed();
-  $('installHint').textContent = installed() ? t('installDone') : installPrompt ? t('installHelp') : ios ? t('installHelpIos') : t('installHelpManual');
+  $('installApp').hidden = installed();
+  $('installHint').textContent = installed() ? t('installDone') : t('installHelp');
+  installHowTo = ios ? t('installHelpIos') : t('installHelpManual');
 }
+let installHowTo = '';
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; showInstall(); });
 window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); });
 $('installApp').onclick = () => void run(async () => {
-  if (!installPrompt) return;
+  // Browsers that do not offer an install prompt get the steps for their menu instead.
+  if (!installPrompt) { $('installHint').textContent = installHowTo; return; }
   installPrompt.prompt();
   await installPrompt.userChoice.catch(() => null);
   installPrompt = null;
@@ -1827,6 +1835,10 @@ $('language').onchange = () => {
   preference('language', language);
   applyPreferences();
   if (active) { renderEditor(); updateEditorActions(); }
+  // Texts filled in from state follow the new language too.
+  if (driveState) showDrive(driveState);
+  if (appMode === 'device') $('deviceStorageText').textContent = t(document.documentElement.dataset.platform === 'web' ? 'storageBrowser' : 'storagePhone');
+  if (!$('installSettings').hidden) showInstall();
   void refresh().catch(failed);
 };
 $('theme').onchange = () => {
@@ -1939,6 +1951,11 @@ export async function start() {
   cloudProvider = config.provider;
   // Google Drive sync is offered on every device that keeps its own notes.
   $('welcomeCloud').toggleAttribute('hidden', appMode === 'remote');
+  if (appMode === 'device') {
+    const welcomeHint = $('welcomeStorage').querySelector('.hint');
+    welcomeHint?.setAttribute('data-text', document.documentElement.dataset.platform === 'web' ? 'cloudWelcomeWeb' : 'cloudWelcomePhone');
+    if (welcomeHint) welcomeHint.textContent = t(welcomeHint.getAttribute('data-text'));
+  }
   $('welcomeStorage').querySelector('.hint')?.toggleAttribute('hidden', appMode === 'remote');
   await restoreDraft();
   $('startup').hidden = true;

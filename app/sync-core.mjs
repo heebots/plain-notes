@@ -39,9 +39,9 @@ export function conflictPath(path, label = 'conflict', when = new Date()) {
  * Run one sync pass.
  * @param {SyncStore} store
  * @param {ReturnType<typeof import('./drive-client.mjs').driveClient>} drive
- * @param {{device?: string, log?: (message: string) => void}} [options]
+ * @param {{device?: string, log?: (message: string) => void, progress?: (done: number, total: number) => void, parallel?: number}} [options]
  */
-export async function syncOnce(store, drive, {device = 'device', log = () => {}} = {}) {
+export async function syncOnce(store, drive, {device = 'device', log = () => {}, progress = () => {}, parallel = 4} = {}) {
   const state = (await store.loadState()) || {};
   /** @type {Record<string, {local: string, md5: string, id: string}>} */
   const base = state.base || {};
@@ -83,26 +83,53 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {}}
     return bytes;
   }
 
-  for (const path of paths) {
+  // A first sync of a large vault takes a while: work on a few files at once, report
+  // progress, and save what is done now and then so an interruption does not start over.
+  let done = 0;
+  let saved = Date.now();
+  let saving = Promise.resolve();
+  const checkpoint = () => {
+    if (Date.now() - saved < 15_000) return saving;
+    saved = Date.now();
+    saving = saving.then(() => store.saveState({...state, base: {...base}, device}));
+    return saving;
+  };
+  const total = paths.length;
+  progress(0, total);
+  async function inParallel(items, work) {
+    let next = 0;
+    const worker = async () => {
+      while (next < items.length) {
+        const item = items[next++];
+        await work(item);
+        done++;
+        progress(done, total);
+        await checkpoint();
+      }
+    };
+    await Promise.all(Array.from({length: Math.max(1, Math.min(parallel, items.length))}, worker));
+  }
+
+  async function syncPath(path) {
     const here = local.get(path);
     const there = remote.get(path);
     const known = base[path];
     try {
       if (here && there) {
-        if (path.startsWith('files/')) { base[path] = {local: here, md5: there.md5, id: there.id}; continue; }
+        if (path.startsWith('files/')) { base[path] = {local: here, md5: there.md5, id: there.id}; return; }
         const changedHere = !known || here !== known.local;
         const changedThere = !known || there.md5 !== known.md5;
-        if (!changedHere && !changedThere) continue;
-        if (changedHere && !changedThere) { await upload(path, there.id); continue; }
+        if (!changedHere && !changedThere) return;
+        if (changedHere && !changedThere) { await upload(path, there.id); return; }
         const bytes = await download(path, there);
-        if (!bytes) continue;
+        if (!bytes) return;
         const theirs = sha256Hex(bytes);
-        if (theirs === here) { base[path] = {local: here, md5: there.md5, id: there.id}; continue; }
+        if (theirs === here) { base[path] = {local: here, md5: there.md5, id: there.id}; return; }
         if (!changedHere) {
           await store.write(path, bytes);
           base[path] = {local: theirs, md5: there.md5, id: there.id};
           summary.downloaded++;
-          continue;
+          return;
         }
         // Both sides changed: keep ours, save theirs beside it, and let both devices see both.
         const copy = conflictPath(path, 'conflict from Drive');
@@ -118,7 +145,7 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {}}
         if (known && there.md5 === known.md5) deletions.push(['remote', path, there.id]);
         else {
           const bytes = await download(path, there);
-          if (!bytes) continue;
+          if (!bytes) return;
           await store.write(path, bytes);
           base[path] = {local: sha256Hex(bytes), md5: there.md5, id: there.id};
           summary.downloaded++;
@@ -131,7 +158,10 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {}}
       log('Could not sync ' + path + ': ' + error.message);
     }
   }
+  // Attachments, then folders, then notes, so a note never arrives before its files.
+  for (const group of [0, 1, 2]) await inParallel(paths.filter(path => order(path) === group), syncPath);
   deletions.sort((a, b) => order(b[1]) - order(a[1]));
+  await saving;
   for (const [side, path, id] of deletions) {
     try {
       if (side === 'local') { await store.remove(path); summary.deletedHere++; }

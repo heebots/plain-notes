@@ -16,7 +16,7 @@ function device(drive, name) {
   const store = vaultStore(() => vault, join(root, 'sync-state.json'));
   let current = '';
   const client = driveClient({token: async force => (current = force || !current ? drive.issue() : current), base: drive.base});
-  return {vault, root, sync: () => syncOnce(store, client, {device: name}), list: () => vault.list(''), trash: () => vault.list('', true)};
+  return {vault, root, store, drive: client, sync: () => syncOnce(store, client, {device: name}), list: () => vault.list(''), trash: () => vault.list('', true)};
 }
 const files = vault => readdirSync(join(vault.root, 'files'));
 const history = vault => readdirSync(join(vault.root, 'history'));
@@ -317,5 +317,25 @@ test('Trash emptied automatically after 30 days is removed on every device and i
     assert.deepEqual(files(phone.vault), []);
     assert.equal(history(phone.vault).some(name => name.startsWith(note.id)), false);
     assert.equal(drive.byName('Old.md').length + [...drive.files.values()].filter(file => file.name === note.id + '.md').length, 0);
+  } finally { await drive.close(); }
+});
+
+test('a large first sync works on several files at once and reports progress', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = device(drive, 'pc'), phone = device(drive, 'phone');
+    for (let index = 0; index < 40; index++) {
+      const file = pc.vault.addFile('f' + index + '.txt', Buffer.from('attachment ' + index));
+      pc.vault.create({title: 'Note ' + index, body: 'body ' + index, attachments: [file]});
+    }
+    const steps = [];
+    const first = await syncOnce(pc.store, pc.drive, {device: 'pc', progress: (done, total) => steps.push([done, total])});
+    assert.equal(first.uploaded, 80);
+    assert.deepEqual(steps.at(-1), [80, 80]);
+    assert.equal(steps[0][0], 0);
+    const second = await phone.sync();
+    assert.equal(second.downloaded, 80);
+    phone.vault.refresh();
+    assert.equal(phone.vault.list().length, 40);
   } finally { await drive.close(); }
 });

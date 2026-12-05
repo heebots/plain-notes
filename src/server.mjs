@@ -138,7 +138,12 @@ export function startServer(config = settings(), port = 0, {idleShutdown = 0, re
     if (!idleShutdown || access.enabled) return;
     const now = Date.now();
     for (const [id, seen] of windows) if (now - seen > WINDOW_ALIVE) windows.delete(id);
-    if (!windows.size) closing = setTimeout(() => server.close(), 5000);
+    if (!windows.size) {
+      // Let a running Drive sync finish first (a first sync of a large vault takes a while).
+      const started = Date.now();
+      const stop = () => { closing = sync.status().syncing && Date.now() - started < 15 * 60_000 ? setTimeout(stop, 5000) : (server.close(), undefined); };
+      closing = setTimeout(stop, 5000);
+    }
   };
   let vault = new Vault(config.current());
   const cleanTrash = () => {

@@ -11,7 +11,7 @@ export const SUBFOLDERS = ['notes', 'files', 'folders'];
  * @param {{token: (force?: boolean) => Promise<string>, base?: string, fetch?: typeof fetch, timeout?: number}} options
  */
 export function driveClient({token, base = 'https://www.googleapis.com', fetch: fetcher = globalThis.fetch.bind(globalThis), timeout = 60_000}) {
-  async function call(path, init = {}, retry = true) {
+  async function call(path, init = {}, retry = true, attempt = 0) {
     // A stalled connection must not hold up sync forever: give each request a deadline,
     // longer for uploads in proportion to their size.
     const bytes = init.body && typeof init.body !== 'string' ? Number(init.body.length || init.body.byteLength || 0) : 0;
@@ -28,7 +28,14 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       await token(true);
       return call(path, init, false);
     }
-    if (response.status === 429 || response.status >= 500) {
+    // Rate limits and brief server trouble: wait and try again a few times before giving up.
+    const rateLimited = response.status === 403 && /rateLimitExceeded|userRateLimitExceeded/.test(await response.clone().text().catch(() => ''));
+    if ((response.status === 429 || response.status >= 500 || rateLimited) && attempt < 4) {
+      await response.body?.cancel().catch(() => {});
+      await new Promise(resolve => setTimeout(resolve, 2 ** attempt * 1000 * (0.75 + Math.random() / 2)));
+      return call(path, init, retry, attempt + 1);
+    }
+    if (response.status === 429 || response.status >= 500 || rateLimited) {
       const error = new Error('Google Drive is busy (' + response.status + '). Sync will retry.');
       Object.assign(error, {status: response.status, retry: true});
       throw error;

@@ -112,6 +112,7 @@ export function syncService(config, getVault, {client = googleClient(), urls = e
   let again = false;
   let settleTimer = null;
   let status = {lastSync: '', lastError: '', summary: null};
+  let progress = null;
   const timer = setInterval(() => void run(), interval);
   timer.unref();
 
@@ -134,7 +135,7 @@ export function syncService(config, getVault, {client = googleClient(), urls = e
     if (running) { again = true; return running; }
     running = (async () => {
       try {
-        const summary = await syncOnce(store, drive(), {device: 'desktop', log: message => console.warn(message)});
+        const summary = await syncOnce(store, drive(), {device: 'desktop', log: message => console.warn(message), progress: (done, total) => { progress = {done, total}; }});
         status = {lastSync: new Date().toISOString(), lastError: '', summary};
         // A sync that changed files on disk is followed by another pass, so edits made
         // during it are picked up promptly.
@@ -152,7 +153,7 @@ export function syncService(config, getVault, {client = googleClient(), urls = e
   }
   return {
     status() {
-      return {configured: Boolean(client), connected: Boolean(account), connectedAt: account?.connectedAt || '', syncing: Boolean(running), ...status};
+      return {configured: Boolean(client), connected: Boolean(account), connectedAt: account?.connectedAt || '', syncing: Boolean(running), ...status, progress: running ? progress : null};
     },
     /** @param {string} redirectUri */
     begin(redirectUri) {

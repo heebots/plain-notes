@@ -13,8 +13,8 @@ android {
         applicationId 'org.plainnotes.app'
         minSdk 29
         targetSdk 35
-        versionCode 400
-        versionName '0.4.0-alpha.1'
+        versionCode 401
+        versionName '0.4.0-alpha.2'
     }
     signingConfigs {
         release {
