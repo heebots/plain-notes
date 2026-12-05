@@ -87,6 +87,8 @@ try {
   await saved();
   await page.reload();
   await wait('#list', 'Browser note');
+  // With notes, the empty editor gives the usual hint instead of the first-run text.
+  await wait('#emptyText', 'Write down your thoughts');
 
   // Search, folders and tags.
   await page.locator('#addFolder').click();

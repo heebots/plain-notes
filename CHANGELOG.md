@@ -2,6 +2,8 @@
 
 ## 0.5.0-alpha.1
 
+- Once there are notes, the empty editor shows the usual hint ("Write down your thoughts…") instead of the first-run storage text.
+
 - **Plain Notes is one web app.** The Windows app (local server, installer, launcher), the Android APK and the MCP server are removed. The app at heebots.github.io/plain-notes/app works on every device, and **Settings → Use it as an app → Create shortcut** gives it its own window and icon.
 - **Saving from Chrome and AI apps.**
   - The Chrome extension now hands selections to the web app, and it needs no access to any website.

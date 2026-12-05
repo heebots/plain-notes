@@ -614,6 +614,12 @@ function highlight() {
   $('count').textContent = checkedNotes.size ? t('selectedCount', checkedNotes.size) : t('count', visibleNotes.length);
   $('exportSelected').disabled = !checkedNotes.size;
 }
+// The empty editor explains where notes are saved until there is a note, then gives the usual hint.
+function updateEmptyText() {
+  const key = collection.length ? 'emptyHelp' : 'emptyStorageWeb';
+  $('emptyText').dataset.text = key;
+  $('emptyText').textContent = t(key);
+}
 async function refresh() {
   const seq = ++round;
   const query = $('search').value;
@@ -621,6 +627,7 @@ async function refresh() {
   const section = query || view.kind === 'trash' ? await api('notes?q=' + encodeURIComponent(query) + '&trash=' + Number(view.kind === 'trash')) : all;
   if (seq !== round || draggedNotes.length) return;
   collection = all.notes;
+  updateEmptyText();
   $('emptyTrash').hidden = view.kind !== 'trash';
   $('emptyTrash').disabled = !section.trashCount;
   renderList(section.notes, section.conflicts, all.folders || []);
