@@ -11,10 +11,10 @@ export function memoryStorage() {
   const writes = {syncEntries: 0, meta: 0};
   // Which records were read with their bytes, so tests can check nothing extra is read.
   const reads = [];
-  const entry = (path, record) => ({hash: record.hash, size: record.bytes?.length || record.size || 0, ...(record.stub ? {stub: true} : {})});
+  const entry = (path, record) => ({hash: record.hash, size: record.bytes?.length || record.size || 0, ...(record.stub ? {stub: true} : {}), ...(record.folder ? {folder: true} : {})});
   return {
     files, meta, reads, sync, writes,
-    async syncEntries() { return new Map([...sync].map(([key, value]) => [key, structuredClone(value)])); },
+    async syncEntries(prefix = '') { return new Map([...sync].filter(([key]) => key.startsWith(prefix)).map(([key, value]) => [key, structuredClone(value)])); },
     async syncEntry(key) { return sync.has(key) ? structuredClone(sync.get(key)) : null; },
     async writeSyncEntries(puts, deletes) {
       writes.syncEntries += puts.length + deletes.length;
@@ -31,7 +31,7 @@ export function memoryStorage() {
     async info(path) { return files.has(path) ? entry(path, files.get(path)) : null; },
     async get(path) { if (files.has(path)) reads.push(path); return files.get(path) || null; },
     async put(path, bytes) { files.set(path, {bytes, hash: path.startsWith('files/') ? path.slice(6) : sha256Hex(bytes)}); },
-    async putStub(path, size) { files.set(path, {bytes: null, hash: path.slice(6), size, stub: true}); },
+    async putStub(path, size, {folder = false} = {}) { files.set(path, {bytes: null, hash: path.slice(6), size, stub: true, ...(folder ? {folder: true} : {})}); },
     async delete(path) { files.delete(path); },
     async meta(key, value) {
       if (value === undefined) return meta.has(key) ? structuredClone(meta.get(key)) : null;

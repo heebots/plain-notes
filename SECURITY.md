@@ -11,7 +11,8 @@ This is an alpha. Review changes to these controls before sharing the app more w
 - **Google Drive** uses only the `drive.file` scope: Plain Notes reaches the folder and files it created and nothing else in the user's Drive.
   - Google Identity Services issues short-lived access tokens, kept in memory only. The browser stores no refresh token.
   - The web OAuth client accepts only the `https://heebots.github.io` origin, so the public client ID cannot be used from another site.
-  - Every Drive request has a deadline, and deletions in Drive are permanent rather than left in Drive's trash.
+  - Every Drive request has a deadline. Deletions move files to Drive's trash (restorable for 30 days); **Delete synced notes** deletes the folder permanently.
+- **Notes folder (computers).** Folder access is granted by the person through the browser's picker, only for that folder, and can be withdrawn in the browser's site settings. Plain Notes writes only its own files there and never overwrites a file it did not write.
 - **Browser extension.**
   - It has no host permissions; it only receives text the user selects and explicitly sends with the context menu.
   - The capture stays briefly in session storage. The address bar carries only a random ID.

@@ -35,6 +35,8 @@ try {
     device: 'browser',
   });
   document.querySelector('meta[name="plain-notes-preferences"]')?.setAttribute('content', JSON.stringify(backend.preferences));
+  // The notes folder needs the page itself (a folder handle cannot travel through /api).
+  test.plainNotesFolder = backend.folder;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname))) watchForUpdates();
   const app = await import('./app.mjs');
   await app.start();

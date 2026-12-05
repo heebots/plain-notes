@@ -31,13 +31,21 @@
     <p>Remove it later like any other app. The notes on that device go with it; the copy in your Drive stays.</p>
 
     <h2 id="safe">Where your notes are, and keeping them safe</h2>
-    <p>Your notes are saved on each device, inside the browser's storage. They are not on a website or server, and nobody else can read them. That also means:</p>
+    <h3>On a computer: a folder you choose</h3>
+    <p>When you first open Plain Notes in Chrome or Edge on Windows, Mac or Linux, choose <b>Choose a folder for my notes</b> (or later, <b>Settings → Save notes in a folder on this computer</b>). Plain Notes then saves your notes as ordinary files in that folder:</p>
     <ul>
-      <li>Clearing the browser's site data deletes the notes on that device.</li>
-      <li>A note written on your computer isn't on your phone until you turn on sync.</li>
+      <li><code>Title.md</code> and <code>Folder/Title.md</code> for notes (Markdown, readable in any text editor), <code>Trash/</code> for notes in Trash, <code>Attachments/</code> for pictures and files under their own names.</li>
+      <li>Browsers show only the folder's name, not its full path, so pick a place you will recognise, for example <b>Documents › Plain Notes</b>. You can create the folder in the picker.</li>
+      <li>After restarting the browser, Plain Notes may ask once for permission to keep saving there: choose <b>Allow</b>.</li>
+      <li>Make changes in Plain Notes, not in the files: edits, renames or moves made to the files outside Plain Notes are not read back.</li>
+      <li>If this browser's data is ever cleared, open Plain Notes, choose the same folder again, and accept <b>Bring them back</b>: your notes and attachments return.</li>
     </ul>
-    <p><b>Settings → Where your notes are</b> shows how many notes and attachments you have, how much space they use, and how much room this browser still gives Plain Notes; it warns you when space runs low, and tells you whether the browser has promised to keep this storage (creating a shortcut usually earns that promise). The sync window shows how much is in your Drive folder.</p>
-    <p>So turn on <b>Sync with Google Drive</b> (below), or use <b>Import / Export → Export all notes</b> now and then to save a backup file. The app reminds you.</p>
+    <h3>On a phone (and in Safari or Firefox): this browser's storage</h3>
+    <p>Phones can't give a web app a folder, so notes are saved in the browser's storage on the phone, not on a website or server. They can be erased if you clear the browser's history and site data, if the phone runs very low on space, or, in Safari, if Plain Notes is not added to the Home Screen and goes unused for a few weeks. Turn on <b>Sync with Google Drive</b> so a safe copy is always in your Drive, and add Plain Notes to the Home Screen.</p>
+    <h3>How much you have</h3>
+    <p><b>Settings → Where your notes are</b> shows how many notes and attachments you have, how much space they use, and how much room this browser still gives Plain Notes; it warns you when space runs low, and tells you whether the browser has promised to keep its storage. The sync window shows how much is in your Drive folder.</p>
+    <h3>Your notes as files on your computer, through Google Drive</h3>
+    <p>With sync on, you can also keep the Drive copy as real files on any computer: install <a href="https://www.google.com/drive/download/">Google Drive for desktop</a>, open the <b>Plain Notes</b> folder in your Drive, and make it <b>Available offline</b> (or choose <b>Mirror files</b> in Google Drive's settings). The same notes then sit in a folder on your computer, kept up to date by Google Drive, even if the browser's data is cleared.</p>
 
     <h2 id="sync">Sync with Google Drive</h2>
     <ol>
@@ -49,6 +57,14 @@
       <li>If you edit the same note on two devices before they sync, both versions are kept.</li>
       <li><b>Disconnect</b> stops syncing on this device. Your notes stay here and in Drive.</li>
       <li><b>Attachments download when you open them.</b> Pictures and files added on another device stay in Drive until you open them, so a large collection doesn't fill your phone. Tick <b>Keep all attachments on this device</b> to have them all for offline use, or use <b>Free up space on this device</b> to remove downloaded ones (they stay in Drive).</li>
+      <li><b>Deleted by mistake? Get it back from Drive's trash.</b> When a note is deleted forever (or expires from Plain Notes' Trash), the file in Drive goes to <b>Drive's trash</b>, where Google keeps it for 30 days:
+        <ol>
+          <li>Open <a href="https://drive.google.com/drive/trash">drive.google.com → Trash</a>.</li>
+          <li>Find the note by its title, for example <code>Meeting notes.md</code> (use the search box; its pictures are files under their own names).</li>
+          <li>Right-click it and choose <b>Restore</b>. Restore its attachments too if it had any.</li>
+          <li>Open Plain Notes: within a minute the note is back on all your devices, in its folder.</li>
+        </ol>
+      </li>
       <li><b>Delete synced notes</b> deletes the Drive folder after asking you. The notes on your devices stay; attachments a device never opened are only in Drive, so this device downloads its missing ones first.</li>
       <li>Please don't rename or move files inside the Drive folder; Plain Notes keeps them tidy itself and may move them back.</li>
     </ul>

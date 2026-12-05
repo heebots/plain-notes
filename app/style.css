@@ -380,3 +380,10 @@ fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; pad
 .export-scope { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem .65rem; display: grid; gap: .35rem; margin: 0 0 .7rem; }
 .export-scope select { margin-inline-start: 1.6rem; width: calc(100% - 1.6rem); }
 .export-drive { margin: .2rem 0 .6rem; padding: .55rem .7rem; border-radius: 8px; background: var(--list); color: var(--text); font-size: .88rem; line-height: 1.5; }
+.welcome-folder p { margin: .3rem 0; }
+.storage-warning { margin: .4rem 0 .6rem; padding: .55rem .7rem; border-radius: 8px; border-inline-start: 3px solid var(--warning); background: var(--list); font-size: .88rem; line-height: 1.5; }
+.storage-warning[hidden], .folder-settings[hidden], .folder-choose[hidden] { display: none; }
+.folder-settings { display: grid; gap: .35rem; margin: -.1rem 0 .5rem; }
+.folder-settings .hint { margin: 0; }
+.folder-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.folder-choose { justify-self: start; margin: 0 0 .5rem; }

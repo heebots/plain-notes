@@ -80,7 +80,8 @@ test('deleting forever removes the note and its attachments everywhere', async (
     await pc.vault.deleteForever(note.id, note.revision);
     const removed = await pc.sync();
     assert.equal(removed.deletedThere, 2);
-    assert.equal([...drive.files.values()].filter(file => file.data).length, 0, 'nothing left in Drive');
+    assert.deepEqual(drive.tree(), [], 'nothing left in the Plain Notes folder');
+    assert.equal([...drive.files.values()].filter(file => file.data && file.trashed).length, 2, 'both kept in Drive\'s trash for 30 days');
     const gone = await phone.sync();
     assert.equal(gone.deletedHere, 2);
     assert.equal(phone.trash().length, 0);
@@ -472,5 +473,26 @@ test('exporting does not fill the device with attachments that are only in Drive
     const result = await exportFromVault(phone.vault, null, 'zip');
     assert.ok(result);
     assert.deepEqual(await phone.store.stubs(), ['files/' + big.hash], 'still a placeholder after export');
+  } finally { await drive.close(); }
+});
+
+test('a note deleted by mistake can be restored from Drive\'s trash and comes back everywhere', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc'), phone = await device(drive, 'phone');
+    const note = await pc.vault.create({title: 'Important', body: 'keep this'});
+    await pc.sync(); await phone.sync();
+    const trashed = await pc.vault.update(note.id, {deleted: true}, pc.vault.get(note.id).revision);
+    await pc.vault.deleteForever(note.id, trashed.revision);
+    await pc.sync(); await phone.sync();
+    assert.equal(phone.list().length + phone.trash().length, 0, 'gone everywhere');
+    const inTrash = [...drive.files.values()].find(file => file.trashed && file.name === 'Important.md');
+    assert.ok(inTrash, 'kept in Drive\'s trash, not deleted');
+    // Restore in drive.google.com: Trash -> Restore.
+    inTrash.trashed = false;
+    drive.logChange(inTrash.id);
+    await phone.sync(); await pc.sync();
+    assert.equal(phone.vault.get(note.id).body, 'keep this');
+    assert.equal(pc.vault.get(note.id).body, 'keep this');
   } finally { await drive.close(); }
 });

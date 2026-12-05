@@ -32,6 +32,10 @@ Every note write carries the revision it was based on (the SHA-256 of the full t
 
 The browser can clear site storage under pressure or when the user clears site data. The app requests persistent storage, and it reminds the user to sync or export when notes live only on the device.
 
+## A notes folder on a computer
+
+On Chrome and Edge on computers, the person can choose a folder (File System Access API). `app/folder-mirror.mjs` writes every change to it in the readable layout used in Drive (`Title.md`, `Folder/Title.md`, `Trash/`, `Attachments/<name>`). It keeps an index (vault path → relative path and hash, `f:` records in the `sync` store), never overwrites a file it did not write, and removes files when notes are deleted. Attachments are kept only in the folder: once written, their browser record becomes a placeholder marked `folder`, and reads go to the folder. IndexedDB keeps the notes' text as the working copy for speed and search. The folder handle is stored in `meta`. After a browser restart the app asks for permission again when the browser requires it, and changes made meanwhile are written once it is granted. If the browser's data is cleared, choosing the same folder again offers to bring the notes back: note files carry their full metadata, and attachments are matched by their SHA-256. Edits made to the files outside Plain Notes are not read back. Phones and browsers without the API use browser storage only, and the app explains when that storage can be erased.
+
 ## Several tabs
 
 Tabs of Plain Notes share one IndexedDB. Each backend announces the paths it wrote on a `BroadcastChannel`, and the other tabs reload those notes into memory and refresh their list. A Web Lock (`plain-notes-sync`) lets only one tab sync at a time. The others skip that pass and take the result from the channel. Saving a note another tab changed in the meantime is refused by the revision check, and the editor offers to save a copy.
@@ -53,7 +57,7 @@ Every device keeps all notes and folder markers. Attachments from other devices 
 For each path, `app/sync-core.mjs` compares the local SHA-256 and the Drive MD5 with the values recorded at that device's last sync.
 
 - **Changes:** a change on one side is copied to the other. When both sides changed, the local version is kept and the remote one is saved as a conflict copy, which is uploaded so every device sees it.
-- **Deletions:** a deletion propagates only if the other side is unchanged, and deletions in Drive are permanent.
+- **Deletions:** a deletion propagates only if the other side is unchanged, and deletions in Drive move files to Drive's trash, restorable for 30 days (only **Delete synced notes** deletes permanently).
 - **Transfers:** four files go at a time, in the order files, folders, notes. Rate limits and server errors are retried with backoff, every request has a deadline, and progress is saved every 15 seconds so an interrupted first sync continues where it stopped.
 - **Readable layout:** in Drive, notes are named after their title inside a folder named after their Plain Notes folder (`Plain Notes/Work/Plan.md`), deleted notes are in `Trash/`, attachments are in `Attachments/` under their own names, and folder markers are in `.plain-notes/`. Each file carries its vault path in `appProperties` (`plainNotesPath`, `plainNotesIn`). After the contents are in sync, a last pass renames and moves Drive files to match titles and folders, keeps names unique within a folder ("Title (2).md"), and moves Drive folders nothing uses any more to Drive's trash. Files from the old layout (`notes/`, `files/` and `folders/` subfolders named by vault path) are still read and are moved into the readable layout by that pass.
 - **Access:** Drive access uses only the `drive.file` scope, so the app sees only the "Plain Notes" folder it created.

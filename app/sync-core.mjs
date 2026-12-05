@@ -6,7 +6,8 @@
 //   only this device changed  -> upload        only Drive changed  -> download
 //   both changed              -> keep this device's version and save Drive's as a
 //                                read-only conflict copy, never lose either
-//   deleted on one side, unchanged on the other -> delete on the other side
+//   deleted on one side, unchanged on the other -> delete on the other side (in Drive: to
+//                                Drive's trash, restorable there for 30 days)
 //   deleted on one side, changed on the other   -> keep the changed version
 // Attachments are content-addressed (files/<sha256>) and therefore never conflict. A device
 // can keep an attachment as a placeholder: it stays in Drive and is downloaded when opened.
@@ -98,7 +99,7 @@ export async function syncOnce(store, drive, options = {}) {
       if (synced) {
         const other = remote.get(synced.path);
         // Two uploads of the same path from different devices: keep one, remove the duplicate.
-        if (other && other.id !== synced.entry.id) { await drive.remove(synced.entry.id).catch(() => {}); continue; }
+        if (other && other.id !== synced.entry.id) { await drive.trash(synced.entry.id).catch(() => {}); continue; }
         remote.set(synced.path, synced.entry);
         pathById.set(synced.entry.id, synced.path);
       }
@@ -261,7 +262,8 @@ export async function syncOnce(store, drive, options = {}) {
   for (const [side, path, id] of deletions) {
     try {
       if (side === 'local') { await store.remove(path); summary.deletedHere++; }
-      else { await drive.remove(id); summary.deletedThere++; }
+      // Deletions go to Drive's trash, where they can be restored for 30 days.
+      else { await drive.trash(id); summary.deletedThere++; }
       delete base[path];
       remote.delete(path);
       changed = true;
