@@ -101,7 +101,7 @@
  "driveHelpFolder": "Notlarınız Google Drive'ınızdaki bir “Plain Notes” klasöründe durur.",
  "driveHelpPrivacy": "Plain Notes yalnızca bu klasörü görür, Drive'ınızdaki başka hiçbir şeyi görmez.",
  "driveHelpAuto": "Eşitleme kendiliğinden çalışır: düzenlemeden birkaç saniye sonra ve her dakika.",
- "driveHelpOffline": "Her cihaz tam bir kopya tutar ve çevrimdışı çalışır. Bir not iki yerde düzenlenirse iki sürüm de saklanır.",
+ "driveHelpOffline": "Her cihazda tüm notlar bulunur ve çevrimdışı çalışır. Bir not iki yerde düzenlenirse iki sürüm de saklanır.",
  "driveConnect": "Google Drive'ı bağla",
  "driveManage": "Eşitlemeyi yönet",
  "driveSyncNow": "Şimdi eşitle",
@@ -185,5 +185,12 @@
  "usageSize": "{size} kullanılıyor",
  "usageFree": "bu tarayıcıda yaklaşık {size} boş",
  "usageLow": "Bu tarayıcıda yer azalıyor: Google Drive eşitlemesini açın veya bir yedek dışa aktarın.",
- "driveUsage": "Google Drive'da: {n} dosya · {size}"
+ "driveUsage": "Google Drive'da: {n} dosya · {size}",
+ "attachmentsHelp": "Diğer cihazlarınızdaki ekler açtığınızda indirilir; böylece büyük dosyalar bu cihazı doldurmaz. Notlar her zaman burada durur.",
+ "keepAttachments": "Tüm ekleri bu cihazda tut (çevrimdışı kullanım için)",
+ "releaseSpace": "Bu cihazda yer aç",
+ "releaseDone": "İndirilen {n} ek ({size}) bu cihazdan kaldırıldı. Google Drive'da kalırlar ve açınca yeniden indirilirler.",
+ "usageDriveOnly": "{n} yalnızca Drive'da",
+ "driveDeleteAttachments": "Bir cihazın hiç açmadığı ekler yalnızca Drive'da bulunur; silince o cihaz için kaybolur. Bu cihaz önce eksik olanları indirir.",
+ "disconnectStubs": "Yalnızca Google Drive'da olan ekler, yeniden bağlanana kadar bu cihazda açılamaz."
 }

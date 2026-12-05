@@ -101,7 +101,7 @@
  "driveHelpFolder": "Deine Notizen liegen in einem Ordner „Plain Notes“ in deinem Google Drive.",
  "driveHelpPrivacy": "Plain Notes sieht nur diesen Ordner, sonst nichts in deinem Drive.",
  "driveHelpAuto": "Die Synchronisierung läuft von selbst: wenige Sekunden nach einer Änderung und jede Minute.",
- "driveHelpOffline": "Jedes Gerät hat eine vollständige Kopie und funktioniert offline. Wird eine Notiz an zwei Orten bearbeitet, bleiben beide Fassungen erhalten.",
+ "driveHelpOffline": "Jedes Gerät hat alle Notizen und funktioniert offline. Wird eine Notiz an zwei Orten bearbeitet, bleiben beide Fassungen erhalten.",
  "driveConnect": "Google Drive verbinden",
  "driveManage": "Synchronisierung verwalten",
  "driveSyncNow": "Jetzt synchronisieren",
@@ -185,5 +185,12 @@
  "usageSize": "{size} belegt",
  "usageFree": "etwa {size} frei in diesem Browser",
  "usageLow": "Der Speicher in diesem Browser wird knapp: Schalte die Google-Drive-Synchronisierung ein oder exportiere eine Sicherung.",
- "driveUsage": "In Google Drive: {n} Dateien · {size}"
+ "driveUsage": "In Google Drive: {n} Dateien · {size}",
+ "attachmentsHelp": "Anhänge von deinen anderen Geräten werden beim Öffnen geladen, damit große Dateien dieses Gerät nicht füllen. Notizen sind immer hier gespeichert.",
+ "keepAttachments": "Alle Anhänge auf diesem Gerät behalten (für die Offline-Nutzung)",
+ "releaseSpace": "Speicher auf diesem Gerät freigeben",
+ "releaseDone": "{n} geladene Anhänge ({size}) von diesem Gerät entfernt. Sie bleiben in Google Drive und werden beim Öffnen erneut geladen.",
+ "usageDriveOnly": "{n} nur in Drive",
+ "driveDeleteAttachments": "Anhänge, die ein Gerät nie geöffnet hat, gibt es nur in Drive; nach dem Löschen fehlen sie auf diesem Gerät. Dieses Gerät lädt fehlende Anhänge vorher herunter.",
+ "disconnectStubs": "Anhänge, die nur in Google Drive liegen, lassen sich auf diesem Gerät erst nach erneutem Verbinden öffnen."
 }

@@ -251,6 +251,11 @@
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
     <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveDot" aria-hidden="true"></span> <span id="driveStatus" role="status"></span></p>
     <p id="driveUsage" class="hint" hidden></p>
+    <div id="driveAttachments" class="drive-attachments" hidden>
+      <p class="hint" data-text="attachmentsHelp"></p>
+      <label class="check"><input type="checkbox" id="keepAttachments"> <span data-text="keepAttachments"></span></label>
+      <button id="releaseSpace" type="button" data-text="releaseSpace"></button>
+    </div>
     <ul class="drive-help hint">
       <li data-text="driveHelpFolder"></li>
       <li data-text="driveHelpPrivacy"></li>
@@ -271,6 +276,7 @@
       <li data-text="driveDeleteWhat"></li>
       <li data-text="driveDeleteHere"></li>
       <li data-text="driveDeleteOthers"></li>
+      <li data-text="driveDeleteAttachments"></li>
       <li data-text="driveDeleteFinal"></li>
     </ul>
     <div class="dialog-actions">

@@ -10,7 +10,7 @@ import { webLink } from './rich-format.mjs';
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * exportSelected: HTMLButtonElement,
@@ -1515,6 +1515,8 @@ function showSyncBadge(state) {
 }
 function showDrive(state) {
   driveState = state;
+  $('driveAttachments').hidden = !state.connected;
+  $('keepAttachments').checked = preference('keepAttachments') === 'on';
   const usage = state.connected && state.driveUsage;
   $('driveUsage').hidden = !usage;
   if (usage) $('driveUsage').textContent = t('driveUsage', usage.files).replace('{size}', size(usage.bytes));
@@ -1547,7 +1549,8 @@ async function showUsage() {
   const line = $('storageUsage');
   try {
     const usage = await api('usage');
-    const parts = [t('usageNotes', usage.notes), t('usageFiles', usage.attachments), t('usageSize').replace('{size}', size(usage.bytes))];
+    const files = t('usageFiles', usage.attachments) + (usage.driveOnly ? ' (' + t('usageDriveOnly', usage.driveOnly) + ')' : '');
+    const parts = [t('usageNotes', usage.notes), files, t('usageSize').replace('{size}', size(usage.bytes))];
     const estimate = await navigator.storage?.estimate?.().catch(() => null);
     const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
     if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
@@ -1600,10 +1603,22 @@ $('driveSyncNow').onclick = () => void run(async () => {
   await pollDrive();
   await refresh();
 });
-$('driveDisconnect').onclick = () => {
-  if (!window.confirm(t('driveConfirmDisconnect'))) return;
+$('driveDisconnect').onclick = async () => {
+  const driveOnly = (await api('usage').catch(() => ({})))?.driveOnly;
+  if (!window.confirm(t('driveConfirmDisconnect') + (driveOnly ? ' ' + t('disconnectStubs') : ''))) return;
   void run(async () => showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud: false}})));
 };
+// Attachments from other devices download when opened; a device can keep them all instead,
+// or give back the space of attachments that are safely in Drive.
+$('keepAttachments').onchange = () => {
+  preference('keepAttachments', $('keepAttachments').checked ? 'on' : 'off');
+  if ($('keepAttachments').checked) void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
+};
+$('releaseSpace').onclick = () => void run(async () => {
+  const freed = await api('attachments/release', {method: 'POST', data: {}});
+  $('message').textContent = t('releaseDone', freed.released).replace('{size}', size(freed.bytes));
+  if ($('settingsDialog').open) void showUsage();
+});
 // Deleting the Drive copy asks once more, in its own window, with what it means.
 $('driveDeleteSynced').onclick = () => $('driveDeleteDialog').showModal();
 $('driveDeleteConfirm').onclick = () => void run(async () => {

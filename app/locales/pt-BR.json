@@ -101,7 +101,7 @@
  "driveHelpFolder": "Suas notas ficam em uma pasta “Plain Notes” no seu Google Drive.",
  "driveHelpPrivacy": "O Plain Notes vê apenas essa pasta, nada mais no seu Drive.",
  "driveHelpAuto": "A sincronização acontece sozinha: alguns segundos depois de editar e a cada minuto.",
- "driveHelpOffline": "Cada dispositivo guarda uma cópia completa e funciona off-line. Se uma nota for editada em dois lugares, as duas versões são mantidas.",
+ "driveHelpOffline": "Cada dispositivo guarda todas as notas e funciona off-line. Se uma nota for editada em dois lugares, as duas versões são mantidas.",
  "driveConnect": "Conectar Google Drive",
  "driveManage": "Gerenciar sincronização",
  "driveSyncNow": "Sincronizar agora",
@@ -185,5 +185,12 @@
  "usageSize": "{size} em uso",
  "usageFree": "cerca de {size} livres neste navegador",
  "usageLow": "O espaço neste navegador está acabando: ative a sincronização com o Google Drive ou exporte um backup.",
- "driveUsage": "No Google Drive: {n} arquivos · {size}"
+ "driveUsage": "No Google Drive: {n} arquivos · {size}",
+ "attachmentsHelp": "Os anexos dos seus outros dispositivos são baixados quando você os abre, para que arquivos grandes não lotem este dispositivo. As notas ficam sempre aqui.",
+ "keepAttachments": "Manter todos os anexos neste dispositivo (para uso off-line)",
+ "releaseSpace": "Liberar espaço neste dispositivo",
+ "releaseDone": "{n} anexos baixados ({size}) foram removidos deste dispositivo. Eles continuam no Google Drive e são baixados de novo ao abrir.",
+ "usageDriveOnly": "{n} só no Drive",
+ "driveDeleteAttachments": "Anexos que um dispositivo nunca abriu existem só no Drive; excluir faz com que sumam para esse dispositivo. Este dispositivo baixa antes os que faltam.",
+ "disconnectStubs": "Anexos que estão só no Google Drive não podem ser abertos neste dispositivo até você conectar de novo."
 }

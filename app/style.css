@@ -375,3 +375,5 @@ fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; pad
 .update-notice[hidden] { display: none; }
 .storage-usage { margin: -.2rem 0 .2rem; }
 .storage-usage.low { color: var(--warning); }
+.drive-attachments { display: grid; gap: .45rem; justify-items: start; margin: .2rem 0 .6rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; }
+.drive-attachments .hint { margin: 0; }

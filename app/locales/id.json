@@ -101,7 +101,7 @@
  "driveHelpFolder": "Catatan Anda disimpan di folder “Plain Notes” di Google Drive Anda.",
  "driveHelpPrivacy": "Plain Notes hanya melihat folder itu, tidak ada yang lain di Drive Anda.",
  "driveHelpAuto": "Sinkronisasi berjalan sendiri: beberapa detik setelah Anda mengedit, dan setiap menit.",
- "driveHelpOffline": "Setiap perangkat menyimpan salinan lengkap dan bisa dipakai offline. Jika catatan diedit di dua tempat, kedua versi disimpan.",
+ "driveHelpOffline": "Setiap perangkat menyimpan semua catatan dan bisa dipakai offline. Jika catatan diedit di dua tempat, kedua versi disimpan.",
  "driveConnect": "Hubungkan Google Drive",
  "driveManage": "Kelola sinkronisasi",
  "driveSyncNow": "Sinkronkan sekarang",
@@ -185,5 +185,12 @@
  "usageSize": "{size} terpakai",
  "usageFree": "sekitar {size} tersisa di browser ini",
  "usageLow": "Ruang di browser ini hampir habis: aktifkan sinkronisasi Google Drive atau ekspor cadangan.",
- "driveUsage": "Di Google Drive: {n} file · {size}"
+ "driveUsage": "Di Google Drive: {n} file · {size}",
+ "attachmentsHelp": "Lampiran dari perangkat lain diunduh saat Anda membukanya, jadi file besar tidak memenuhi perangkat ini. Catatan selalu tersimpan di sini.",
+ "keepAttachments": "Simpan semua lampiran di perangkat ini (untuk penggunaan offline)",
+ "releaseSpace": "Kosongkan ruang di perangkat ini",
+ "releaseDone": "{n} lampiran yang diunduh ({size}) dihapus dari perangkat ini. Lampiran tetap ada di Google Drive dan diunduh lagi saat dibuka.",
+ "usageDriveOnly": "{n} hanya di Drive",
+ "driveDeleteAttachments": "Lampiran yang belum pernah dibuka sebuah perangkat hanya ada di Drive; menghapus berarti lampiran itu hilang bagi perangkat tersebut. Perangkat ini mengunduh dulu lampiran yang belum dimilikinya.",
+ "disconnectStubs": "Lampiran yang hanya ada di Google Drive tidak bisa dibuka di perangkat ini sampai Anda menghubungkan lagi."
 }

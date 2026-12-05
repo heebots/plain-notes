@@ -151,6 +151,43 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       }
       return result;
     },
+    /** Where the change log stands now; changes after it are read with changes(). */
+    async startPageToken() {
+      const response = await call('/drive/v3/changes/startPageToken?fields=startPageToken');
+      return (await response.json()).startPageToken;
+    },
+    /**
+     * What changed in Drive since a page token: only files Plain Notes can see.
+     * @param {string} pageToken
+     * @returns {Promise<{changes: {fileId: string, removed: boolean, file?: any}[], token: string}>}
+     */
+    async changes(pageToken) {
+      const changes = [];
+      let next = pageToken;
+      for (;;) {
+        const params = new URLSearchParams({pageToken: next, pageSize: '1000', spaces: 'drive', includeRemoved: 'true',
+          fields: 'nextPageToken,newStartPageToken,changes(fileId,removed,file(id,name,md5Checksum,size,mimeType,parents,trashed,appProperties))'});
+        const response = await call('/drive/v3/changes?' + params);
+        if (response.status === 404) throw Object.assign(new Error('Drive change log expired'), {status: 404, restart: true});
+        const page = await response.json();
+        changes.push(...(page.changes || []));
+        if (page.newStartPageToken) return {changes, token: page.newStartPageToken};
+        if (!page.nextPageToken) return {changes, token: next};
+        next = page.nextPageToken;
+      }
+    },
+    /** Read a Drive change into the shape files() returns, or null if it is not a synced file of this vault. */
+    synced(file, root, accept) {
+      const path = file?.appProperties?.[PATH_KEY];
+      if (!file || file.trashed || file.mimeType === FOLDER || file.appProperties?.[IN_KEY] !== root || typeof path !== 'string' || !accept(path)) return null;
+      return {path, entry: {id: file.id, md5: file.md5Checksum || '', size: Number(file.size || 0), name: file.name || '', parent: file.parents?.[0] || '', legacy: false}};
+    },
+    /** A Plain Notes folder (Work, Ideas, …) another device created, from a Drive change. */
+    folderOf(file, root) {
+      const props = file?.appProperties || {};
+      return file && !file.trashed && file.mimeType === FOLDER && file.parents?.[0] === root && props[ROLE_KEY] === 'folder' && typeof props[NAME_KEY] === 'string'
+        ? props[NAME_KEY] : null;
+    },
     async download(id) {
       const response = await call('/drive/v3/files/' + encodeURIComponent(id) + '?alt=media');
       if (response.status === 404) return null;

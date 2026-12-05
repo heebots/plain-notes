@@ -1,5 +1,5 @@
 // Test helpers: the on-device vault on an in-memory store, as the app uses on IndexedDB.
-import { deviceVault, vaultSyncStore } from '../app/device-backend.mjs';
+import { deviceVault, vaultSyncStore, driveAttachmentFetcher } from '../app/device-backend.mjs';
 import { sha256Hex } from '../app/note-format.mjs';
 import { driveClient } from '../app/drive-client.mjs';
 import { syncOnce } from '../app/sync-core.mjs';
@@ -7,11 +7,21 @@ import { syncOnce } from '../app/sync-core.mjs';
 export function memoryStorage() {
   const files = new Map();
   const meta = new Map();
+  // Which records were read with their bytes, so tests can check nothing extra is read.
+  const reads = [];
+  const entry = (path, record) => ({hash: record.hash, size: record.bytes?.length || record.size || 0, ...(record.stub ? {stub: true} : {})});
   return {
-    files, meta,
-    async all() { return [...files]; },
-    async get(path) { return files.get(path) || null; },
+    files, meta, reads,
+    async entries(prefix) {
+      const found = [...files].filter(([path]) => path.startsWith(prefix));
+      reads.push(...found.map(([path]) => path));
+      return found;
+    },
+    async index() { return new Map([...files].map(([path, record]) => [path, entry(path, record)])); },
+    async info(path) { return files.has(path) ? entry(path, files.get(path)) : null; },
+    async get(path) { if (files.has(path)) reads.push(path); return files.get(path) || null; },
     async put(path, bytes) { files.set(path, {bytes, hash: path.startsWith('files/') ? path.slice(6) : sha256Hex(bytes)}); },
+    async putStub(path, size) { files.set(path, {bytes: null, hash: path.slice(6), size, stub: true}); },
     async delete(path) { files.delete(path); },
     async meta(key, value) {
       if (value === undefined) return meta.has(key) ? structuredClone(meta.get(key)) : null;
@@ -27,10 +37,11 @@ export async function memoryVault() {
 }
 /** One device: its vault and a sync function against the stand-in Drive. */
 export async function device(drive, name) {
-  const {storage, vault} = await memoryVault();
-  const store = vaultSyncStore(storage, vault);
+  const storage = memoryStorage();
   let current = '';
   const client = driveClient({token: async force => (current = force || !current ? drive.issue() : current), base: drive.base});
+  const vault = await deviceVault(storage, {fetchMissing: driveAttachmentFetcher(storage, () => client)});
+  const store = vaultSyncStore(storage, vault);
   return {storage, vault, store, drive: client, sync: options => syncOnce(store, client, {device: name, ...options}),
     list: () => vault.list(''), trash: () => vault.list('', true)};
 }

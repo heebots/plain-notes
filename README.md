@@ -54,6 +54,8 @@ In Google Drive the same files are laid out for people:
 - `Plain Notes/Attachments/<name>`: attachments under their own names.
 - `Plain Notes/.plain-notes/`: folder markers.
 
+On the device, IndexedDB also keeps a small index (path → hash, size). The app reads only notes at start, and attachments when opened. Attachments from other devices are placeholders until opened. After the first sync, sync reads Drive's change log instead of listing the folder, and touches only files that changed.
+
 Each Drive file carries its vault path in `appProperties`, so renaming never confuses sync. Drive copies from versions before 0.5.0-alpha.2 (with `notes/`, `files/` and `folders/` subfolders) are moved into this layout on the first sync.
 
 ## Fork and publish your own

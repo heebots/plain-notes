@@ -20,6 +20,8 @@ Plain Notes is a static web app: HTML, CSS and JavaScript modules with no runtim
 
 ## Storage
 
+IndexedDB has three stores: `files` (path → bytes and hash), `index` (path → hash and size, small) and `meta` (preferences, sync state). At start the app reads only `notes/` and `folders/` records; attachments are read when opened or exported. Listing files for sync and counting space use `index`, so neither reads any file. An attachment kept only in Google Drive is a placeholder: its `index` entry is marked `stub`, its record has no bytes, and opening it downloads it from Drive (checked against its SHA-256 name) and keeps it. Databases from earlier versions are indexed once, one record at a time, when the new version first opens.
+
 The vault in IndexedDB uses the same layout as a ZIP backup:
 
 - `notes/<uuid>.md`: one note. The first line holds JSON metadata (title, tags, folder, timestamps, favourite, source link, attachment names, Trash state) in an HTML comment. The rest is the Markdown body.
@@ -40,7 +42,11 @@ Import parses everything before writing and creates new IDs, even when the same 
 
 ## Google Drive sync
 
-Every device keeps a complete vault. For each path, `app/sync-core.mjs` compares the local SHA-256 and the Drive MD5 with the values recorded at that device's last sync.
+Every device keeps all notes and folder markers. Attachments from other devices are placeholders until opened, unless the device chooses **Keep all attachments on this device**, in which case placeholders are downloaded a batch at a time. **Free up space on this device** turns downloaded attachments that are safely in Drive back into placeholders. **Delete synced notes** first downloads every placeholder and deletes nothing if that fails, because the Drive copy is then the only copy.
+
+**First sync and after.** The first sync (or one after Drive's change log expired, or after the Plain Notes folder was deleted in Drive) records Drive's change-log position, lists the whole folder, and saves a remote index (path → Drive id, MD5, size, name, folder) and the layout of system folders. Every later sync asks Drive only for changes since the saved position (`changes.list`), applies them to the remote index, and compares local hashes from the `index` store with the base. Only paths that differ are uploaded, downloaded or deleted, and only those are renamed or moved in Drive. An unchanged vault costs one request per sync and reads no file. The saved state is written only when something changed.
+
+For each path, `app/sync-core.mjs` compares the local SHA-256 and the Drive MD5 with the values recorded at that device's last sync.
 
 - **Changes:** a change on one side is copied to the other. When both sides changed, the local version is kept and the remote one is saved as a conflict copy, which is uploaded so every device sees it.
 - **Deletions:** a deletion propagates only if the other side is unchanged, and deletions in Drive are permanent.

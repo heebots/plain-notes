@@ -101,7 +101,7 @@
  "driveHelpFolder": "Twoje notatki są w folderze „Plain Notes” na Twoim Dysku Google.",
  "driveHelpPrivacy": "Plain Notes widzi tylko ten folder, nic innego na Twoim Dysku.",
  "driveHelpAuto": "Synchronizacja działa sama: kilka sekund po edycji i co minutę.",
- "driveHelpOffline": "Każde urządzenie ma pełną kopię i działa offline. Jeśli notatka zostanie zmieniona w dwóch miejscach, obie wersje zostaną zachowane.",
+ "driveHelpOffline": "Każde urządzenie ma wszystkie notatki i działa offline. Jeśli notatka zostanie zmieniona w dwóch miejscach, obie wersje zostaną zachowane.",
  "driveConnect": "Połącz Dysk Google",
  "driveManage": "Zarządzaj synchronizacją",
  "driveSyncNow": "Synchronizuj teraz",
@@ -185,5 +185,12 @@
  "usageSize": "Zajęte: {size}",
  "usageFree": "wolne w tej przeglądarce: ok. {size}",
  "usageLow": "W tej przeglądarce kończy się miejsce: włącz synchronizację z Dyskiem Google lub wyeksportuj kopię.",
- "driveUsage": "Na Dysku Google: plików {n} · {size}"
+ "driveUsage": "Na Dysku Google: plików {n} · {size}",
+ "attachmentsHelp": "Załączniki z innych urządzeń są pobierane przy otwarciu, więc duże pliki nie zapełniają tego urządzenia. Notatki zawsze są tutaj.",
+ "keepAttachments": "Przechowuj wszystkie załączniki na tym urządzeniu (do pracy offline)",
+ "releaseSpace": "Zwolnij miejsce na tym urządzeniu",
+ "releaseDone": "Usunięto z tego urządzenia pobrane załączniki: {n} ({size}). Zostają na Dysku Google i zostaną pobrane ponownie przy otwarciu.",
+ "usageDriveOnly": "tylko na Dysku: {n}",
+ "driveDeleteAttachments": "Załączniki, których urządzenie nigdy nie otworzyło, istnieją tylko na Dysku; po usunięciu znikną z tego urządzenia. To urządzenie najpierw pobierze brakujące.",
+ "disconnectStubs": "Załączników dostępnych tylko na Dysku Google nie da się otworzyć na tym urządzeniu, dopóki nie połączysz się ponownie."
 }
