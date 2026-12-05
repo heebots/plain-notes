@@ -6,26 +6,25 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header wrap"><a class="wordmark" href="index.html"><span aria-hidden="true">≡</span> Plain Notes</a><nav aria-label="Site"><a href="index.html#features">Features</a><a href="install.html" aria-current="page">Install</a><a href="privacy.html">Privacy</a></nav></header>
+  <header class="header wrap"><a class="wordmark" href="index.html"><span aria-hidden="true">≡</span> Plain Notes</a><nav aria-label="Site"><a href="index.html#features">Features</a><a href="install.html" aria-current="page">Install</a><a href="privacy.html">Privacy</a><a href="app/">Open the app</a></nav></header>
   <main class="wrap guide">
-    <p class="eyebrow">WINDOWS X64 · ANDROID 10+</p>
+    <p class="eyebrow">WINDOWS · MAC · LINUX · ANDROID · IPHONE</p>
     <h1>Install Plain Notes</h1>
-    <p class="lede">The <a href="https://github.com/heebots/plain-notes/releases">release page</a> has the Windows installer, a portable ZIP and the Android APK, each with a SHA-256 checksum and a build provenance attestation.</p>
-    <h2>Windows</h2>
+    <p class="lede">Plain Notes runs in your browser and installs as an app: its own window and icon, works offline, updates itself. Nothing to download.</p>
+    <h2>Computer (Windows, Mac, Linux)</h2>
     <ol>
-      <li><strong>Installer or portable ZIP</strong><p>Run <code>Plain-Notes-Setup-version-x64.exe</code> to install for your account only, without administrator rights. To skip installing, extract <code>Plain-Notes-version-Windows-x64.zip</code> and run <b>Start Plain Notes.cmd</b>.</p></li>
-      <li><strong>If Windows blocks it</strong><p>For a SmartScreen warning choose <b>More info → Run anyway</b>. If <b>Smart App Control</b> blocks the installer (no option to continue), use the portable ZIP: tick "Unblock" in the ZIP file's properties, then extract it.</p></li>
-      <li><strong>First note</strong><p>Open the app, create a note and watch for <b>Saved</b>. Choose a language under Settings → Language.</p></li>
+      <li><strong>Open the app</strong><p>Go to <a href="app/">heebots.github.io/plain-notes/app</a> in Chrome or Edge.</p></li>
+      <li><strong>Install</strong><p>Choose <b>Settings → Install app</b> in Plain Notes, or the install icon in the address bar. Plain Notes gets a desktop and Start menu icon and opens without an address bar. Remove it later like any app.</p></li>
     </ol>
-    <h2>Android</h2>
+    <h2>Phone and tablet</h2>
     <ol>
-      <li><strong>Install the APK</strong><p>Download <code>Plain-Notes-version-android.apk</code> to the phone and open it from your file manager. Allow installing unknown apps for that app when Android asks.</p></li>
-      <li><strong>Work phones</strong><p>"Action not allowed" means a company policy blocks the install. Use a personal phone or the Android emulator on a computer.</p></li>
+      <li><strong>Android</strong><p>Open the app in Chrome and choose <b>Install app</b> (or ⋮ → <b>Add to Home screen</b>). Works on work-managed phones too.</p></li>
+      <li><strong>iPhone and iPad</strong><p>Open the app in Safari, tap <b>Share → Add to Home Screen</b>. Adding it to the Home Screen also keeps Safari from clearing its notes.</p></li>
     </ol>
-    <h2>Google Drive sync</h2>
-    <p>On each device choose <b>Settings → Sync with Google Drive → Connect Google Drive</b> and sign in with the same Google account. A "Plain Notes" folder appears in your Drive and sync runs automatically from then on. The app can only see its own files in that folder.</p>
-    <h2>Deleting and uninstalling</h2>
-    <p>Deleted notes stay in Trash for 30 days, then are removed for good. Deleting forever reaches every device and Drive. To remove your notes along with the app, first disconnect with "Also permanently delete the copy in Google Drive", answer Yes when uninstalling on Windows, then uninstall the phone app.</p>
+    <h2>Keep your notes safe</h2>
+    <p>Notes are stored in the browser on each device. Turn on <b>Settings → Sync with Google Drive</b> on every device (same Google account) to keep them in a "Plain Notes" folder in your own Drive, or export a ZIP backup now and then. Clearing the browser's site data deletes the notes on that device; the Drive copy stays.</p>
+    <h2>Advanced: Windows app and Android APK</h2>
+    <p>The <a href="https://github.com/heebots/plain-notes/releases">release page</a> has a Windows build that keeps notes as Markdown files in a folder (for developers; Smart App Control blocks its unsigned installer, so use the portable ZIP) and an Android APK. Both sync with the browser app through Google Drive.</p>
   </main>
   <footer class="footer wrap"><strong>Plain Notes</strong><span>MIT License · <a href="privacy.html">Privacy policy</a></span></footer>
 </body>

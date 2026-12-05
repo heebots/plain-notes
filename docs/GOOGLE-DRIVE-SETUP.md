@@ -29,6 +29,10 @@ Sign-in uses PKCE and a loopback redirect to `http://127.0.0.1:<port>/oauth/call
 
 Both clients must be in the **same project**: files created with `drive.file` belong to the project, so the phone sees the folder the computer created and the other way round.
 
+## Browser app client
+
+Create a **Web application** client with **Authorized JavaScript origins** set to the site that serves the app (for this repository `https://heebots.github.io`; no redirect URIs). Put its client ID in `scripts/web-app.config.json` or the `GOOGLE_WEB_CLIENT_ID` repository variable. The ID is public by design: Google only accepts it from the listed origin, and the client secret is not used.
+
 ## 4. Publish the app (before a public release)
 
 While the app is **in testing**, only listed test users (up to 100) can sign in and **Google sign-ins expire after seven days**; the app then shows "Google sign-in expired" and needs connecting again. Before giving the app to users:
@@ -49,6 +53,6 @@ Sign-ins made during testing are not extended automatically; reconnect those dev
 ## This repository's current setup (December 4, 2026)
 
 - Project `plain-notes-516407`, Drive API enabled, only the `drive.file` scope registered.
-- Clients: `Plain Notes desktop` (desktop app) and `Plain Notes Android` (package `org.plainnotes.app`, release-key SHA-1 `15:C5:38:…:89:FB`).
+- Clients: `Plain Notes web app` (web application, JavaScript origin `https://heebots.github.io`, ID in `scripts/web-app.config.json`), `Plain Notes desktop` (desktop app) and `Plain Notes Android` (package `org.plainnotes.app`, release-key SHA-1 `15:C5:38:…:89:FB`).
 - Branding: home page `https://heebots.github.io/plain-notes/`, privacy policy `…/privacy.html`, authorized domain `heebots.github.io`. No logo (uploading one requires verification).
 - Publishing status: **In production**, so any Google account can connect and sign-ins no longer expire after seven days.

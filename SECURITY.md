@@ -23,3 +23,7 @@ The ZIP and ENEX readers are deliberately limited and need fuzzing and independe
 
 To report a security issue, use GitHub private vulnerability reporting on this repository (Security → Report a vulnerability) once the owner has enabled it, or another private channel with the project owner. Do not open a public issue. Include a synthetic reproducer and avoid sending personal notes.
 
+
+## Browser app
+
+The browser app on the website stores notes in the browser's IndexedDB for that site and device. Its Google access token comes from Google Identity Services, is limited to `drive.file`, lasts about an hour and is kept in memory only (no refresh token in the browser). The page's Content Security Policy allows scripts only from the site and Google's sign-in library, and network requests only to Google Drive and sign-in. The web OAuth client accepts only the `https://heebots.github.io` origin. The app's code is served by GitHub Pages from this repository, so the repository owner's account security (two-step verification, protected `main`) protects every user; the Pages workflow runs the unit and browser-app tests before publishing.

@@ -39,8 +39,9 @@ let html = readFileSync(join(root, 'app', 'index.html'), 'utf8')
     '  <link rel="apple-touch-icon" href="./icons/icon-192.png">'].join('\n'))
   .replace('<p id="startupMessage" role="status">Connecting to the local vault…</p>', '<p id="startupMessage" role="status">Opening your notes…</p>')
   .replace(/\s*<a id="startupLink"[^>]*>[^<]*<\/a>/, '')
+  .replace('<span data-text="local"></span>', '<span data-text="storedInBrowser"></span>')
   .replace('<noscript><p>Enable JavaScript and open Plain Notes using the Windows launcher.</p></noscript>', '<noscript><p>Plain Notes needs JavaScript.</p></noscript>');
-if (!html.includes('web-boot.mjs') || !html.includes('Content-Security-Policy') || !html.includes('manifest.webmanifest')) throw new Error('index.html changed: update scripts/build-web-app.mjs');
+if (!html.includes('storedInBrowser') || !html.includes('web-boot.mjs') || !html.includes('Content-Security-Policy') || !html.includes('manifest.webmanifest')) throw new Error('index.html changed: update scripts/build-web-app.mjs');
 writeFileSync(join(target, 'index.html'), html);
 writeFileSync(join(target, 'manifest.webmanifest'), JSON.stringify({
   name: 'Plain Notes', short_name: 'Plain Notes', description: 'Notes kept on your device, synced through your own Google Drive.',
