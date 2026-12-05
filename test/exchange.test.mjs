@@ -99,7 +99,7 @@ test('a ZIP backup keeps note data and attachments and leaves out Trash', async 
   const trash = await original.create({title: 'Trashed'});
   await original.update(trash.id, {deleted: true}, trash.revision);
   const backup = await exported(original, undefined, 'zip');
-  assert.equal(backup.name, 'Plain-Notes.zip');
+  assert.match(backup.name, /^Plain-Notes-\d{4}-\d{2}-\d{2}\.zip$/);
   assert.equal((await unzip(backup.bytes)).size, 2);
   assert.equal((await importIntoVault(target, new Map([['Backup.zip', backup.bytes]]))).imported, 1);
   const restored = target.list()[0];
@@ -114,7 +114,7 @@ test('Markdown, text and HTML exports: standalone files, bundled attachments, sa
   const {vault} = await memoryVault();
   const standalone = await vault.create({title: 'Test <script>', body: '**Bold**\n<script>bad()</script>\n[Safe](https://example.test/)\n[Unsafe](javascript:bad)'});
   const md = await exported(vault, [standalone.id], 'md');
-  assert.equal(md.name, 'Plain-Notes-Selected.md');
+  assert.equal(md.name, 'Test _script_.md', 'one note: named after it');
   assert.match(text(md.bytes), /^---\ntitle: "Test <script>"\ncreated: [^\n]+\nupdated: [^\n]+\n---\n\*\*Bold\*\*/);
   const txt = await exported(vault, [standalone.id], 'txt');
   assert.match(text(txt.bytes), /\nBold\n/);
@@ -127,7 +127,7 @@ test('Markdown, text and HTML exports: standalone files, bundled attachments, sa
   const attached = await vault.create({title: 'Attached', attachments: [attachment], body: '[Download](attachment:' + attachment.hash + ')'});
   for (const format of ['md', 'txt', 'html']) {
     const bundle = await exported(vault, [attached.id], format);
-    assert.equal(bundle.name, 'Plain-Notes-Selected-' + format + '.zip');
+    assert.match(bundle.name, new RegExp('^Attached-' + format + '-\\d{4}-\\d{2}-\\d{2}\\.zip$'));
     const entries = await unzip(bundle.bytes);
     assert.equal(text(entries.get('attachments/문서 #1.pdf')), 'fixture');
     assert.ok(text(entries.get('Attached.' + format)).includes('attachments/' + encodeURIComponent('문서 #1.pdf')));
@@ -361,4 +361,34 @@ test('Markdown export: folders, readable names, and tags and dates that come bac
   await importIntoVault(fromBackup, new Map([['backup.zip', (await exported(vault, undefined, 'zip')).bytes]]));
   assert.ok([...backup.keys()].some(key => key.startsWith('folders/')));
   assert.ok(fromBackup.folders().includes('Empty'));
+});
+
+test('restoring the same backup twice adds nothing; a backup missing a file still restores', async () => {
+  const {vault} = await memoryVault();
+  const file = await vault.addFile('notes.txt', bytes('attached text'));
+  await vault.create({title: 'With file', body: '[notes](attachment:' + file.hash + ')', attachments: [file]});
+  await vault.create({title: 'Plain', body: 'hello'});
+  const backup = (await exported(vault, undefined, 'zip')).bytes;
+  const {vault: fresh} = await memoryVault();
+  assert.deepEqual(await importIntoVault(fresh, new Map([['b.zip', backup]])), {imported: 2});
+  // The restored notes have new ids, so restore into the original vault instead to test "unchanged".
+  assert.deepEqual(await importIntoVault(vault, new Map([['b.zip', backup]])), {imported: 0, unchanged: 2});
+  assert.equal(vault.list('').length, 2);
+  // Without the attachment, the note still comes back and the missing file is counted.
+  const entries = await unzip(backup);
+  for (const key of [...entries.keys()]) if (key.startsWith('files/')) entries.delete(key);
+  const {vault: other} = await memoryVault();
+  assert.deepEqual(await importIntoVault(other, new Map([['b.zip', await zipBytes(entries)]])), {imported: 2, missing: 1});
+});
+
+test('a text attachment comes back as an attachment, not as a note of its own', async () => {
+  const {vault} = await memoryVault();
+  const file = await vault.addFile('readme.txt', bytes('attached text'));
+  await vault.create({title: 'Has text file', folder: 'Work', body: '[readme](attachment:' + file.hash + ')', attachments: [file]});
+  const markdown = (await exported(vault, undefined, 'md')).bytes;
+  const {vault: back} = await memoryVault();
+  assert.deepEqual(await importIntoVault(back, new Map([['m.zip', markdown]])), {imported: 1});
+  const [note] = back.list('');
+  assert.equal(note.folder, 'Work');
+  assert.equal(new TextDecoder().decode(await back.readFile(note.attachments[0].hash)), 'attached text');
 });

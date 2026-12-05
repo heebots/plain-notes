@@ -9,7 +9,7 @@ Plain Notes is a static web app: HTML, CSS and JavaScript modules with no runtim
 | app/device-backend.mjs | The on-device vault in IndexedDB. Answers the UI's `fetch('/api/…')` calls inside the page: notes, files, folders, search, Trash, import, export, preferences, sync |
 | app/note-format.mjs | Note file format and SHA-256 in pure JavaScript |
 | app/markdown.mjs, app/rich-format.mjs, app/table-format.mjs | Markdown rendering and the restricted rich-text schema used by the editor and HTML export |
-| app/exchange-shared.mjs, app/web-exchange.mjs, app/export-render.mjs | Import of ENEX, Notion, Obsidian, Markdown, text and HTML; ZIP backup and portable exports |
+| app/web-exchange.mjs, app/exchange-shared.mjs, app/import-apps.mjs, app/import-docx.mjs, app/export-render.mjs | Import of Evernote, Notion, Obsidian, Google Keep, Simplenote, Bear and other TextBundle apps, Day One, Word, Markdown, text and HTML; Plain Notes backup and readable exports (folders kept, Markdown front matter) |
 | app/web-zip.mjs, app/md5.mjs | Bounded ZIP reading (DecompressionStream) and writing; MD5 for Evernote resource references |
 | app/sync-core.mjs, app/drive-client.mjs | Two-way sync engine and a minimal Google Drive v3 client (fetch only) |
 | app/web-tokens.mjs | Google sign-in through Google Identity Services (token model, tokens in memory) |

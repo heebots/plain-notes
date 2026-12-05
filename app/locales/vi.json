@@ -221,5 +221,8 @@
  "browserStorageWarning": "Ghi chú được lưu trong bộ nhớ của trình duyệt này trên thiết bị này. Chúng có thể bị xóa nếu bạn xóa lịch sử và dữ liệu trang web của trình duyệt, nếu thiết bị gần hết dung lượng hoặc, trên Safari, nếu Plain Notes chưa được thêm vào Màn hình chính và không được dùng trong vài tuần. Hãy bật đồng bộ Google Drive để giữ một bản sao an toàn.",
  "usageFolder": "{size} trong thư mục",
  "welcomeNoSignIn": "Không cần đăng nhập Plain Notes và ghi chú của bạn không được gửi đi đâu cả.",
- "welcomeFolderTitle": "Lưu ghi chú vào một thư mục trên máy tính này?"
+ "welcomeFolderTitle": "Lưu ghi chú vào một thư mục trên máy tính này?",
+ "importUnchanged": "{n} mục đã có sẵn nên được giữ nguyên.",
+ "importMissing": "Tệp thiếu {n} tệp đính kèm, nên các ghi chú đó được nhập mà không có chúng.",
+ "exportMissing": "Đã tải xuống, nhưng không thể đưa vào {n} tệp đính kèm. Nếu chúng chỉ có trên Google Drive, hãy kết nối internet rồi xuất lại."
 }

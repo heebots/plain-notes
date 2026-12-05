@@ -221,5 +221,8 @@
  "browserStorageWarning": "Catatan disimpan di penyimpanan browser ini pada perangkat ini. Catatan bisa terhapus jika Anda menghapus riwayat dan data situs browser ini, jika ruang perangkat hampir habis, atau, di Safari, jika Plain Notes tidak ditambahkan ke Layar Utama dan tidak dipakai beberapa minggu. Aktifkan sinkronisasi Google Drive untuk menyimpan salinan yang aman.",
  "usageFolder": "{size} di folder",
  "welcomeNoSignIn": "Tidak perlu masuk ke Plain Notes, dan catatan Anda tidak dikirim ke mana pun.",
- "welcomeFolderTitle": "Simpan catatan di folder pada komputer ini?"
+ "welcomeFolderTitle": "Simpan catatan di folder pada komputer ini?",
+ "importUnchanged": "{n} sudah ada dan dibiarkan apa adanya.",
+ "importMissing": "{n} lampiran tidak ada di file, jadi catatan tersebut masuk tanpa lampiran itu.",
+ "exportMissing": "Sudah diunduh, tetapi {n} lampiran tidak dapat disertakan. Jika hanya tersimpan di Google Drive, sambungkan ke internet lalu ekspor lagi."
 }

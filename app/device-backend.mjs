@@ -627,10 +627,10 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return json(result, 201);
     }
     if (p === '/api/export' && method === 'POST') {
-      const {ids, format} = await body();
+      const {ids, format, scope} = await body();
       if (ids !== undefined && (!Array.isArray(ids) || ids.length > 10000 || ids.some(id => typeof id !== 'string'))) throw problem(400, 'Select between 1 and 10,000 valid notes');
-      const {blob, name} = await exportFromVault(vault, ids, format ?? 'zip');
-      return new Response(blob, {headers: {'Content-Type': blob.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(name)}});
+      const {blob, name, missing} = await exportFromVault(vault, ids, format ?? 'zip', scope === 'folder' ? 'folder' : '');
+      return new Response(blob, {headers: {'Content-Type': blob.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(name), 'X-Missing-Files': String(missing)}});
     }
     throw problem(404, 'Not available on this device');
   }

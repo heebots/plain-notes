@@ -1006,14 +1006,15 @@ async function importSelection(files, isFolder = false) {
     const remaining = files.filter(file => !/\.enex$/i.test(file.name));
     // Keep companion files together, but send each self-contained ENEX independently.
     const batches = [...notebooks.map(file => [file]), ...(remaining.length ? [remaining] : [])];
-    let imported = 0;
-    let folders = 0;
+    let imported = 0, folders = 0, unchanged = 0, missing = 0;
     const errors = [];
     for (const batch of batches) {
       try {
         const output = await api(isFolder ? 'import-batch?notebooks=1' : 'import-batch', {method: 'POST', raw: packageFiles(batch)});
         imported += output.imported;
         folders += output.folders || 0;
+        unchanged += output.unchanged || 0;
+        missing += output.missing || 0;
       } catch (error) {
         errors.push((batch.length === 1 ? batch[0].name : t('otherImportFiles')) + ' — ' + error.message);
         if (error.status === 412 || error.status === 403) break;
@@ -1023,7 +1024,8 @@ async function importSelection(files, isFolder = false) {
     $('search').value = '';
     await refresh();
     const result = !imported && folders ? t('importedFolders', folders) : t('imported', imported);
-    $('message').textContent = [result, ...errors].join(' · ');
+    const notes = [unchanged && t('importUnchanged', unchanged), missing && t('importMissing', missing)].filter(Boolean);
+    $('message').textContent = [result, ...notes, ...errors].join(' · ');
   });
 }
 
@@ -1474,12 +1476,15 @@ $('exportForm').onsubmit = event => {
   void run(async () => {
     explain('preparingExport');
     // The export is built on this device and saved as a file.
-    const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format})});
+    const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format, scope: exportScope()})});
     if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || response.statusText);
     download(await response.blob(), decodeURIComponent(response.headers.get('X-Filename') || 'Plain-Notes.zip'));
-    preference('lastBackup', new Date().toISOString());
+    // Only a full Plain Notes backup counts for the backup reminder.
+    if (format === 'zip' && ids === undefined) preference('lastBackup', new Date().toISOString());
     $('exportDialog').close();
-    explain('downloaded');
+    const missing = Number(response.headers.get('X-Missing-Files')) || 0;
+    if (missing) $('message').textContent = t('exportMissing', missing);
+    else explain('downloaded');
   });
 };
 $('export').onclick = () => openExport();

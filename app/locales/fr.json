@@ -221,5 +221,8 @@
  "browserStorageWarning": "Les notes sont enregistrées dans le stockage de ce navigateur sur cet appareil. Elles peuvent être effacées si vous effacez l’historique et les données de sites de ce navigateur, si l’appareil manque fortement d’espace ou, dans Safari, si Plain Notes n’est pas sur l’écran d’accueil et reste inutilisé quelques semaines. Activez la synchronisation Google Drive pour garder une copie sûre.",
  "usageFolder": "{size} dans le dossier",
  "welcomeNoSignIn": "Aucune connexion à Plain Notes n’est nécessaire, et vos notes ne sont envoyées nulle part.",
- "welcomeFolderTitle": "Enregistrer vos notes dans un dossier de cet ordinateur ?"
+ "welcomeFolderTitle": "Enregistrer vos notes dans un dossier de cet ordinateur ?",
+ "importUnchanged": "{n} étaient déjà là et n'ont pas été modifiées.",
+ "importMissing": "{n} pièces jointes manquaient dans le fichier : ces notes ont été importées sans elles.",
+ "exportMissing": "Téléchargé, mais {n} pièces jointes n'ont pas pu être incluses. Si elles ne sont que dans Google Drive, connectez-vous à Internet et exportez à nouveau."
 }

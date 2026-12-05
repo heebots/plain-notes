@@ -31,7 +31,11 @@ There are no runtime dependencies and no bundler. `npm run build` copies `site/`
 | --- | --- |
 | `app/` | The app. `app.mjs` is the UI. `device-backend.mjs` answers the UI's `fetch('/api/…')` calls inside the page, from IndexedDB. |
 | `app/sync-core.mjs`, `app/drive-client.mjs` | Two-way sync and a minimal Drive v3 client. Conflicts become copies; deletions propagate. |
-| `app/exchange-shared.mjs`, `app/web-exchange.mjs`, `app/export-render.mjs` | Import of ENEX, Google Keep (Takeout JSON), Simplenote, Day One, TextBundle/Bear, Word (.docx), Notion, Obsidian, Markdown, text and HTML; export to ZIP, Markdown, text and HTML. |
+| `app/web-exchange.mjs` | Import and export entry points: unpacks uploads, sends each file to its importer, builds exports. |
+| `app/exchange-shared.mjs` | Shared path helpers and the Markdown, HTML, ENEX (Evernote), Notion and Obsidian importers. |
+| `app/import-apps.mjs` | Google Keep (Takeout JSON), Simplenote, Day One and TextBundle/Bear importers. |
+| `app/import-docx.mjs` | Word (.docx) importer, without DOMParser so Node tests cover it. |
+| `app/export-render.mjs` | Markdown (with front matter), plain text and HTML rendering for exports. |
 | `app/strings.mjs`, `app/locales/*.json` | English and Korean built in; 21 more languages loaded on demand. |
 | `browser-extension/` | A Manifest V3 extension: "Save selection to Plain Notes" from any page. |
 | `site/` | The website: home, user guide, privacy policy. |
