@@ -5,9 +5,9 @@
 | Location | Contents |
 | --- | --- |
 | Each device, inside the browser's storage for `heebots.github.io` | All notes, attachments, folders and settings on that device |
-| Your Google Drive: the **Plain Notes** folder (only if you connect sync) | The copy your devices use to exchange notes |
+| Your Google Drive: the **Plain Notes** folder (only if you connect sync) | The copy your devices use to exchange notes, as ordinary files: `<Title>.md` and `<Folder>/<Title>.md` for notes, `Trash/` for notes in Trash, `Attachments/` for attachments, `.plain-notes/` for folder markers |
 
-The website and GitHub never receive your notes. If you installed the app with **Create shortcut**, it still uses the same browser storage.
+The website and GitHub never receive your notes. Each note in Drive is Markdown; its first line is a comment with the note's details (title, folder, tags, dates), which Markdown viewers hide. Images inside a note point to the attachment by its ID, so they show as links outside Plain Notes; the files themselves are in `Attachments/`. If you installed the app with **Create shortcut**, it still uses the same browser storage.
 
 ## Deleting inside the app
 

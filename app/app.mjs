@@ -73,6 +73,15 @@ let locked = false;
 let draftBody = '';
 const editorImageUrls = new Set();
 let editorRender = 0;
+// English and Korean are built in; other languages load their full text when chosen
+// (app/locales/<code>.json, cached for offline use like the rest of the app).
+async function loadLanguage(code) {
+  if (code === 'en' || code === 'ko' || !strings[code] || strings[code].__loaded) return;
+  try {
+    const response = await fetch(new URL('./locales/' + code + '.json', import.meta.url));
+    if (response.ok) Object.assign(strings[code], await response.json(), {__loaded: true});
+  } catch { /* Offline before the first load: the built-in labels and English fill in. */ }
+}
 const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : new Intl.NumberFormat(language).format(n));
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
@@ -1612,9 +1621,10 @@ $('welcomeStorage').addEventListener('cancel', event => {
   returnToWelcomeName();
 });
 $('welcomeDialog').addEventListener('cancel', event => event.preventDefault());
-$('language').onchange = () => {
+$('language').onchange = async () => {
   language = $('language').value;
   preference('language', language);
+  await loadLanguage(language);
   applyPreferences();
   if (active) { renderEditor(); updateEditorActions(); }
   // Texts filled in from state follow the new language too.
@@ -1733,7 +1743,16 @@ document.addEventListener('keydown', event => {
     highlight();
   }
 });
+// A new version is installed: offer a reload, saving the open note first.
+function showUpdate() { $('updateNotice').hidden = false; }
+$('updateLater').onclick = () => { $('updateNotice').hidden = true; };
+$('updateReload').onclick = async () => {
+  $('updateReload').disabled = true;
+  if (await flush()) location.reload();
+  else $('updateReload').disabled = false;
+};
 export async function start() {
+  await loadLanguage(language);
   $('language').replaceChildren(...languages.map(([value, label]) => {
     const option = new Option(label, value);
     option.lang = value;
@@ -1756,6 +1775,8 @@ export async function start() {
   if (!welcomed) $('welcomeDialog').showModal();
   document.documentElement.dataset.captureReady = 'true';
   takeSharedText();
+  window.addEventListener('plain-notes-update', showUpdate);
+  if (/** @type {any} */ (globalThis).__plainNotesUpdateReady) showUpdate();
   setInterval(() => void checkCloudUpdates(), 5000);
   await pollDrive();
   setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);

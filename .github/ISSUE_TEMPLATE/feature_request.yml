@@ -1,0 +1,24 @@
+name: Idea or request
+description: Suggest something that would make Plain Notes better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation and what is hard today, rather than a specific solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work? (optional)
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where do you mostly use Plain Notes? (optional)
+      multiple: true
+      options:
+        - Computer
+        - Android phone or tablet
+        - iPhone or iPad

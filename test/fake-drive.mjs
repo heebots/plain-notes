@@ -24,9 +24,10 @@ export async function fakeDrive({pageSize = 3} = {}) {
     if (parent && !file.parents.includes(parent)) return false;
     const mime = q.match(/mimeType='([^']+)'/)?.[1];
     if (mime && file.mimeType !== mime) return false;
+    if (q.includes('trashed=false') && file.trashed) return false;
     return true;
   }
-  const view = file => ({id: file.id, name: file.name, mimeType: file.mimeType, appProperties: file.appProperties,
+  const view = file => ({id: file.id, name: file.name, mimeType: file.mimeType, appProperties: file.appProperties, parents: file.parents,
     ...(file.data ? {md5Checksum: md5(file.data), size: String(file.data.length)} : {})});
   function parseMultipart(body, type) {
     const boundary = type.match(/boundary=(.+)$/)[1];
@@ -67,7 +68,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       if (!session) return send(404, {});
       sessions.delete(url.pathname.split('/').pop());
       stats.uploads++;
-      const file = session.id ? files.get(session.id) : {id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: {}};
+      const file = session.id ? files.get(session.id) : {id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: session.meta.appProperties || {}};
       file.data = body;
       files.set(file.id, file);
       return send(200, view(file));
@@ -99,7 +100,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       }
       const {meta, data} = parseMultipart(body, req.headers['content-type']);
       stats.uploads++;
-      const file = id ? files.get(id) : {id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: {}};
+      const file = id ? files.get(id) : {id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: meta.appProperties || {}};
       file.data = data;
       files.set(file.id, file);
       return send(200, view(file));
@@ -109,6 +110,20 @@ export async function fakeDrive({pageSize = 3} = {}) {
       if (!file) return send(404, {});
       res.writeHead(200, {'Content-Type': 'application/octet-stream'});
       return res.end(file.data);
+    }
+    if (id && req.method === 'PATCH' && url.pathname.startsWith('/drive/v3/files/')) {
+      const file = files.get(id);
+      if (!file) return send(404, {});
+      stats.patches = (stats.patches || 0) + 1;
+      const meta = body.length ? JSON.parse(body.toString()) : {};
+      if (typeof meta.name === 'string') file.name = meta.name;
+      if (meta.appProperties) file.appProperties = {...file.appProperties, ...meta.appProperties};
+      if (meta.trashed === true) file.trashed = true;
+      const remove = url.searchParams.get('removeParents');
+      const add = url.searchParams.get('addParents');
+      if (remove) file.parents = file.parents.filter(parent => parent !== remove);
+      if (add && !file.parents.includes(add)) file.parents.push(add);
+      return send(200, view(file));
     }
     if (id && req.method === 'DELETE') {
       if (!files.has(id)) return send(404, {});
@@ -127,7 +142,15 @@ export async function fakeDrive({pageSize = 3} = {}) {
     token: async () => [...tokens][0] || issue(),
     expireTokens: () => tokens.clear(),
     issue,
-    byName: name => [...files.values()].filter(file => file.name === name),
+    byName: name => [...files.values()].filter(file => file.name === name && !file.trashed),
+    /** Readable path of a file in the stand-in Drive, such as "Plain Notes/Work/Plan.md". */
+    pathOf(file) {
+      const parts = [file.name];
+      for (let parent = files.get(file.parents[0]); parent; parent = files.get(parent.parents[0])) parts.unshift(parent.name);
+      return parts.join('/');
+    },
+    /** Readable paths of all files with contents, sorted. */
+    tree() { return [...files.values()].filter(file => file.data && !file.trashed).map(file => this.pathOf(file)).sort(); },
     close: () => new Promise(resolve => server.close(resolve)),
   };
 }

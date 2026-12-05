@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0-alpha.2
+
+- **Your Google Drive folder is readable.**
+  - Notes in the "Plain Notes" Drive folder are now Markdown files named after their title, inside folders named after your Plain Notes folders.
+  - Deleted notes are in `Trash/` and attachments in `Attachments/`, under their own names.
+  - Open them in drive.google.com, Google Drive for desktop or any editor.
+  - Existing Drive copies are rearranged in place on the first sync; nothing is uploaded again.
+- **Every menu in 23 languages.** Languages other than English and Korean previously translated only the main labels. Each now loads its full text when chosen.
+- **Update notice.** When a new version is ready, the app says so and offers to reload, saving the open note first.
+- **Website for everyone, README for developers.**
+  - The website has a full user guide and a status section: what is done, what is left before inviting everyone, and good-to-know limitations.
+  - The README covers building, testing, the storage format and forking.
+- Issue forms for problems and ideas, which ask people not to include personal notes.
+
 ## 0.5.0-alpha.1
 
 - Once there are notes, the empty editor shows the usual hint ("Write down your thoughts…") instead of the first-run storage text.
