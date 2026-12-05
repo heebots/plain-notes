@@ -3,7 +3,15 @@
 ## 0.5.0-alpha.9
 
 - **Google Keep import.** Import the Google Takeout export (.zip, or the .json files). Plain Notes reads Keep's own data instead of its web pages: checklists stay checklists, labels become tags, pinned notes become favorites, pictures are attached, links are kept, and both dates carry over. Archived notes get an *Archived* tag; notes in Keep's trash are left out.
+- **Simplenote, Bear and Day One import.**
+  - Simplenote: notes.zip with tags, pinned notes and dates; its trash and duplicate .txt copies are left out.
+  - Bear (.bear2bk, .bearbk) and other TextBundle apps (.textbundle, .textpack: Ulysses, Craft, iA Writer): pictures come along, and from Bear also tags, pinned and archived notes and dates. Trashed and locked notes are left out.
+  - Day One JSON: each journal becomes a folder, with photos, other media, tags, starred entries and places.
 - **Word import.** .docx files come in with headings, bold, italic and struck-through text, bulleted and numbered lists, links, tables and pictures. Page layout, comments and tracked changes are left out.
+- **Better exports.**
+  - Markdown, text and HTML exports keep folders as folders, name files after their notes (no more id suffixes) and put attachments in `attachments/`.
+  - Markdown files start with a header (title, tags, dates, favorite, source) that Obsidian and other apps read, and that Plain Notes reads back on import.
+  - The Plain Notes backup now includes folders, so empty folders come back on restore.
 - **Calmer note text.** Taller lines, a clear gap between paragraphs, more room above headings, a lighter quote style, tidier code blocks and lists, and a shorter line length on wide screens.
 - **Add file** has a paperclip icon, so on a phone it no longer looks like Insert.
 
