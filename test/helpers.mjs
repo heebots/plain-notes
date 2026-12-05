@@ -7,11 +7,21 @@ import { syncOnce } from '../app/sync-core.mjs';
 export function memoryStorage() {
   const files = new Map();
   const meta = new Map();
+  const sync = new Map();
+  const writes = {syncEntries: 0, meta: 0};
   // Which records were read with their bytes, so tests can check nothing extra is read.
   const reads = [];
   const entry = (path, record) => ({hash: record.hash, size: record.bytes?.length || record.size || 0, ...(record.stub ? {stub: true} : {})});
   return {
-    files, meta, reads,
+    files, meta, reads, sync, writes,
+    async syncEntries() { return new Map([...sync].map(([key, value]) => [key, structuredClone(value)])); },
+    async syncEntry(key) { return sync.has(key) ? structuredClone(sync.get(key)) : null; },
+    async writeSyncEntries(puts, deletes) {
+      writes.syncEntries += puts.length + deletes.length;
+      for (const [key, value] of puts) sync.set(key, structuredClone(value));
+      for (const key of deletes) sync.delete(key);
+    },
+    async clearSync() { sync.clear(); },
     async entries(prefix) {
       const found = [...files].filter(([path]) => path.startsWith(prefix));
       reads.push(...found.map(([path]) => path));
@@ -25,10 +35,11 @@ export function memoryStorage() {
     async delete(path) { files.delete(path); },
     async meta(key, value) {
       if (value === undefined) return meta.has(key) ? structuredClone(meta.get(key)) : null;
+      writes.meta++;
       if (value === null) meta.delete(key); else meta.set(key, structuredClone(value));
       return value;
     },
-    async clear() { files.clear(); meta.clear(); },
+    async clear() { files.clear(); meta.clear(); sync.clear(); },
   };
 }
 export async function memoryVault() {

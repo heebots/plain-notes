@@ -331,7 +331,9 @@ test('after the first sync, only changes are read and transferred', async () => 
     // Nothing changed: one request to Drive's change log, no listing, nothing read.
     const before = {...drive.stats};
     phone.storage.reads.length = 0;
+    const writes = {...phone.storage.writes};
     const quiet = await phone.sync();
+    assert.deepEqual(phone.storage.writes, writes, 'a quiet sync writes nothing on the device');
     assert.deepEqual(quiet, {uploaded: 0, downloaded: 0, deletedHere: 0, deletedThere: 0, conflicts: 0, arranged: 0});
     assert.equal(drive.stats.requests - before.requests, 1);
     assert.equal(drive.stats.lists, before.lists);
@@ -341,8 +343,10 @@ test('after the first sync, only changes are read and transferred', async () => 
     const up = await pc.sync();
     assert.equal(up.uploaded, 1);
     phone.storage.reads.length = 0;
+    const entriesBefore = phone.storage.writes.syncEntries;
     const down = await phone.sync();
     assert.equal(down.downloaded, 1);
+    assert.ok(phone.storage.writes.syncEntries - entriesBefore <= 2, 'only that note\'s bookkeeping is written, not all 30');
     assert.equal(phone.vault.get(notes[7].id).body, 'edited');
     assert.ok(phone.storage.reads.every(path => path === 'notes/' + notes[7].id + '.md'), phone.storage.reads.join());
     assert.equal(drive.stats.lists, before.lists, 'no full listing after the first sync');
@@ -413,5 +417,60 @@ test('sync starts over cleanly when the change log expires or the Drive folder i
     assert.equal(rebuilt.uploaded, 1);
     assert.ok(drive.tree().includes('Plain Notes/Keep me.md'));
     assert.equal(pc.vault.get(note.id).title, 'Keep me');
+  } finally { await drive.close(); }
+});
+
+test('sync bookkeeping saved by the previous version is split into small records', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc');
+    await pc.vault.create({title: 'Old', body: 'x'});
+    await pc.sync();
+    // How 0.5.0-alpha.3 kept it: everything in one record.
+    const meta = await pc.storage.meta('syncState');
+    const base = {}, remote = {};
+    for (const [key, value] of pc.storage.sync) (key.startsWith('b:') ? base : remote)[key.slice(2)] = value;
+    const {generation, hasRemote, ...rest} = meta;
+    await pc.storage.meta('syncState', {...rest, base, remote});
+    pc.storage.sync.clear();
+    const fresh = await device(drive, 'pc-reopened');
+    for (const [path, record] of pc.storage.files) fresh.storage.files.set(path, record);
+    await fresh.storage.meta('syncState', await pc.storage.meta('syncState'));
+    const quiet = await fresh.sync();
+    assert.equal(quiet.uploaded + quiet.downloaded, 0);
+    assert.ok(fresh.storage.sync.size >= 2);
+    assert.equal((await fresh.storage.meta('syncState')).base, undefined);
+  } finally { await drive.close(); }
+});
+
+test('an attachment removed from its note is removed from the device and from Drive', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc');
+    const shared = await pc.vault.addFile('shared.png', bytes('shared'));
+    const own = await pc.vault.addFile('own.pdf', bytes('own'));
+    const note = await pc.vault.create({title: 'A', body: '![s](attachment:' + shared.hash + ')', attachments: [shared, own]});
+    await pc.vault.create({title: 'B', body: '', attachments: [shared]});
+    await pc.sync();
+    assert.equal(drive.tree().filter(path => path.includes('Attachments/')).length, 2);
+    await pc.vault.update(note.id, {attachments: [], body: 'no files'}, note.revision);
+    assert.equal(await pc.vault.hasFile(own.hash), false, 'unused attachment removed');
+    assert.equal(await pc.vault.hasFile(shared.hash), true, 'still used by note B');
+    await pc.sync();
+    assert.deepEqual(drive.tree().filter(path => path.includes('Attachments/')), ['Plain Notes/Attachments/shared.png']);
+  } finally { await drive.close(); }
+});
+
+test('exporting does not fill the device with attachments that are only in Drive', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc'), phone = await device(drive, 'phone');
+    const big = await pc.vault.addFile('scan.pdf', bytes('scan'));
+    await pc.vault.create({title: 'Scan', body: '', attachments: [big]});
+    await pc.sync(); await phone.sync();
+    const {exportFromVault} = await import('../app/web-exchange.mjs');
+    const result = await exportFromVault(phone.vault, null, 'zip');
+    assert.ok(result);
+    assert.deepEqual(await phone.store.stubs(), ['files/' + big.hash], 'still a placeholder after export');
   } finally { await drive.close(); }
 });

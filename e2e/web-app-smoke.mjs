@@ -245,9 +245,14 @@ try {
   // A new version on the website: the open app offers a reload.
   const worker = join(site, 'app', 'sw.js');
   writeFileSync(worker, readFileSync(worker, 'utf8').replace(/plain-notes-[0-9a-f]+/, 'plain-notes-next-version'));
+  const fetched = [];
+  const watch = request => { if (/\/plain-notes\/app\/.+\.(mjs|css|json|png)/.test(request.url())) fetched.push(request.url()); };
+  context.on('request', watch);
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
   await page.locator('#updateNotice').waitFor({state: 'visible'});
   await wait('#updateNotice', 'A new version of Plain Notes is ready.');
+  context.off('request', watch);
+  assert.deepEqual(fetched, [], 'an update downloads only files that changed (none here)');
   await page.locator('#updateReload').click();
   await wait('#list', 'Browser note');
   assert.equal(await page.locator('#updateNotice').isVisible(), false);

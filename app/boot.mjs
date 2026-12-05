@@ -17,9 +17,11 @@ function watchForUpdates() {
     window.dispatchEvent(new Event('plain-notes-update'));
   });
   void sw.register('./sw.js').then(registration => {
-    const check = () => void registration.update().catch(() => null);
+    // Look for a new version hourly, and on return to the app at most every 15 minutes.
+    let checked = Date.now();
+    const check = () => { checked = Date.now(); void registration.update().catch(() => null); };
     setInterval(check, 60 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked > 15 * 60_000) check(); });
   }).catch(() => null);
 }
 try {

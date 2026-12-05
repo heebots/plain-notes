@@ -108,7 +108,8 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
         const blob = entries.get('files/' + file.hash) || entries.get(join(dirname(name), '../files', file.hash));
         if (blob && sha256Hex(blob) === file.hash) add(file.name, blob);
         else {
-          try { await vault.readFile(file.hash); } catch { throw problem(400, 'Plain Notes attachment is missing or corrupt: ' + file.name); }
+          // Already in this vault (on the device, or in Drive only): nothing to download.
+          if (!(await vault.hasFile(file.hash))) throw problem(400, 'Plain Notes attachment is missing or corrupt: ' + file.name);
         }
       }
     } else {
@@ -148,7 +149,8 @@ export async function exportFromVault(vault, ids, format = 'zip') {
       for (const file of note.attachments) {
         if (seen.has(file.hash)) continue;
         seen.add(file.hash);
-        try { entries.push(['files/' + file.hash, await vault.readFile(file.hash)]); } catch { /* Missing attachments stay referenced. */ }
+        // An attachment only in Drive is downloaded for the export but not kept on the device.
+        try { entries.push(['files/' + file.hash, await vault.readFile(file.hash, {keep: false})]); } catch { /* Missing attachments stay referenced. */ }
       }
     }
     return {blob: zip(entries), name: name + '.zip'};
@@ -165,7 +167,7 @@ export async function exportFromVault(vault, ids, format = 'zip') {
     for (const file of note.attachments) {
       if (paths.has(file.hash)) continue;
       const basename = file.hash + '-' + namePart(file.name);
-      try { entries.push(['files/' + basename, await vault.readFile(file.hash)]); } catch { continue; }
+      try { entries.push(['files/' + basename, await vault.readFile(file.hash, {keep: false})]); } catch { continue; }
       paths.set(file.hash, '../files/' + encodeURIComponent(basename));
     }
     entries.push(['notes/' + namePart(note.title || 'Untitled note') + '-' + note.id + '.' + format, textEncoder.encode(renderNote(note, format, paths))]);
