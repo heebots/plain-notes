@@ -1814,8 +1814,11 @@ $('releaseSpace').onclick = () => void run(async () => {
 $('driveDeleteSynced').onclick = () => $('driveDeleteDialog').showModal();
 $('driveDeleteConfirm').onclick = () => void run(async () => {
   $('driveDeleteDialog').close();
-  showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}}));
-  explain('driveDeleted');
+  const result = await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}});
+  showDrive(result);
+  // Files Plain Notes did not create keep their folder in Drive: say so.
+  if (result.kept) $('message').textContent = t('driveDeletedKept');
+  else explain('driveDeleted');
 });
 $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
 

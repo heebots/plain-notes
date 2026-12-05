@@ -229,5 +229,6 @@
  "folderMoveAsk": "Pindahkan catatan ke “{name}”? Plain Notes menyalin semuanya ke sana, memeriksa tiap salinan, lalu menghapus filenya dari folder lama. File yang Anda tambahkan sendiri ke folder lama tetap ada.",
  "folderMoved": "Catatan Anda kini ada di “{name}”. Plain Notes telah menghapus salinannya dari folder lama.",
  "folderMoveLeft": "{n} file tidak dapat dipindahkan dan masih ada di folder lama.",
- "folderNested": "Pilih folder yang tidak berada di dalam folder catatan saat ini dan tidak memuatnya."
+ "folderNested": "Pilih folder yang tidak berada di dalam folder catatan saat ini dan tidak memuatnya.",
+ "driveDeletedKept": "Catatan tersinkron yang disimpan Plain Notes di Google Drive telah dihapus. Folder “Plain Notes” masih ada di Drive karena juga berisi file yang tidak dibuat oleh Plain Notes; hapus di Google Drive jika tidak diperlukan. Catatan di perangkat ini tidak berubah."
 }

@@ -229,5 +229,6 @@
  "folderMoveAsk": "將筆記移到「{name}」？Plain Notes 會把所有內容複製過去並逐一核對，然後從舊資料夾刪除它存放的檔案。你自己放進舊資料夾的檔案會保留。",
  "folderMoved": "筆記現在位於「{name}」。Plain Notes 已刪除舊資料夾中的副本。",
  "folderMoveLeft": "有 {n} 個檔案無法移動，仍在舊資料夾中。",
- "folderNested": "請選擇一個不在目前筆記資料夾內、也不包含它的資料夾。"
+ "folderNested": "請選擇一個不在目前筆記資料夾內、也不包含它的資料夾。",
+ "driveDeletedKept": "已刪除 Plain Notes 存放在 Google 雲端硬碟中的同步筆記。「Plain Notes」資料夾仍在雲端硬碟中，因為其中還有不是 Plain Notes 建立的檔案；如不需要，請在 Google 雲端硬碟中刪除。此裝置上的筆記維持不變。"
 }

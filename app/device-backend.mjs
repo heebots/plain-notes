@@ -613,7 +613,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/sync/disconnect' && method === 'POST') {
       const {deleteCloud} = await body();
-      let removed = 0;
+      let removed = 0, kept = 0;
       if (deleteCloud === true && await connected()) {
         // The Drive copy is the only copy of attachments this device never opened: bring them
         // here first, and delete nothing if that is not possible.
@@ -623,7 +623,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
           try { await vault.readFile(path.slice(6)); } catch { missing++; }
         }
         if (missing) throw problem(503, missing + ' attachments are only in Google Drive and could not be downloaded, so nothing was deleted. Try again when you are online.');
-        removed = await drive().removeVault();
+        ({removed, kept} = await drive().removeVault());
       }
       await storage.meta('driveConnected', null);
       await storage.meta('syncState', null);
@@ -631,7 +631,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       tokens?.signOut();
       accessToken = '';
       status = {lastSync: '', lastError: '', summary: null};
-      return json({removed, configured: Boolean(tokens), connected: false, syncing: false, ...status});
+      return json({removed, kept, configured: Boolean(tokens), connected: false, syncing: false, ...status});
     }
     if (p === '/api/import-batch' && method === 'POST') {
       const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());

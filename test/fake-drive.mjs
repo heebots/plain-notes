@@ -21,6 +21,8 @@ export async function fakeDrive({pageSize = 3} = {}) {
     logChange(id);
   }
   function matches(file, q) {
+    // Files another app created (or the person added) are invisible with the drive.file scope.
+    if (file.foreign) return false;
     for (const [, key, value] of q.matchAll(/appProperties has \{ key='([^']+)' and value='([^']+)' \}/g)) {
       if (file.appProperties?.[key] !== value) return false;
     }
@@ -147,6 +149,10 @@ export async function fakeDrive({pageSize = 3} = {}) {
     }
     if (id && req.method === 'DELETE') {
       if (!files.has(id)) return send(404, {});
+      // Like Drive with the drive.file scope: no deleting files this app did not create, nor a
+      // folder that holds any.
+      const foreignInside = node => node.foreign || [...files.values()].some(child => child.parents.includes(node.id) && foreignInside(child));
+      if (foreignInside(files.get(id))) return send(403, {error: {code: 403, message: 'The user may not have granted the app write access to all of the children of file ' + id + '.'}});
       stats.deletes++;
       remove(id);
       res.writeHead(204).end();

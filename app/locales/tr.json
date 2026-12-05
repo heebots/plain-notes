@@ -229,5 +229,6 @@
  "folderMoveAsk": "Notlar “{name}” klasörüne taşınsın mı? Plain Notes her şeyi oraya kopyalar, her kopyayı denetler, sonra kendi dosyalarını eski klasörden kaldırır. Eski klasöre kendiniz eklediğiniz dosyalar kalır.",
  "folderMoved": "Notlarınız artık “{name}” içinde. Plain Notes eski klasördeki kopyalarını kaldırdı.",
  "folderMoveLeft": "{n} dosya taşınamadı ve hâlâ eski klasörde.",
- "folderNested": "Mevcut not klasörünüzün içinde olmayan ve onu da içermeyen bir klasör seçin."
+ "folderNested": "Mevcut not klasörünüzün içinde olmayan ve onu da içermeyen bir klasör seçin.",
+ "driveDeletedKept": "Plain Notes’un Google Drive’a koyduğu eşitlenmiş notlar silindi. “Plain Notes” klasörü Drive’ınızda duruyor, çünkü Plain Notes’un oluşturmadığı dosyalar da içeriyor; gerekmiyorsa onları Google Drive’da silin. Bu cihazdaki notlar değişmedi."
 }

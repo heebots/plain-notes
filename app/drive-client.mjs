@@ -252,15 +252,44 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       const response = await call('/drive/v3/files/' + encodeURIComponent(id) + '?fields=id', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
       return response.status !== 404;
     },
-    /** Permanently delete (not move to Drive's trash). */
+    /** Permanently delete (not move to Drive's trash). Already gone counts as done. */
     async remove(id) {
-      await call('/drive/v3/files/' + encodeURIComponent(id), {method: 'DELETE'});
+      try { await call('/drive/v3/files/' + encodeURIComponent(id), {method: 'DELETE'}); }
+      catch (error) { if (error.status !== 404) throw error; }
     },
-    /** Permanently delete the whole Plain Notes folder from Drive. */
-    async removeVault() {
-      const roots = await findRoots();
-      for (const root of roots) await this.remove(root.id);
-      return roots.length;
+    /**
+     * Permanently delete the Plain Notes folder from Drive, file by file. Plain Notes may only
+     * touch files it created, and Drive refuses to delete a folder at once if it holds any other
+     * file (one the person put there, or one made by an older version of the app). So it deletes
+     * its own files first, then its folders from the deepest up; a folder that still holds
+     * other files stays, with those files.
+     * @param {(done: number, total: number) => void} [progress]
+     * @returns {Promise<{removed: number, kept: number}>} removed: Plain Notes folders deleted;
+     * kept: Plain Notes folders left because they hold files Plain Notes cannot see
+     */
+    async removeVault(progress = () => {}) {
+      let removed = 0, kept = 0;
+      for (const root of await findRoots()) {
+        // Everything Plain Notes can see under the folder, in Drive's trash too.
+        const folders = [{id: root.id, depth: 0}], files = [];
+        for (let at = 0; at < folders.length; at++) {
+          for (const child of await list("'" + folders[at].id + "' in parents")) {
+            if (child.mimeType === FOLDER) folders.push({id: child.id, depth: folders[at].depth + 1});
+            else files.push(child.id);
+          }
+        }
+        const total = files.length + folders.length;
+        let done = 0, refused = 0;
+        const removeOne = async id => {
+          try { await this.remove(id); } catch (error) { if (error.status === 403) refused++; else throw error; }
+          progress(++done, total);
+        };
+        let next = 0;
+        await Promise.all(Array.from({length: Math.min(6, files.length)}, async () => { while (next < files.length) await removeOne(files[next++]); }));
+        for (const folder of folders.sort((a, b) => b.depth - a.depth)) await removeOne(folder.id);
+        if (refused) kept++; else removed++;
+      }
+      return {removed, kept};
     },
   };
 }

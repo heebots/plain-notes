@@ -229,5 +229,6 @@
  "folderMoveAsk": "Déplacer vos notes vers « {name} » ? Plain Notes y copie tout, vérifie chaque copie, puis retire ses fichiers de l’ancien dossier. Les fichiers que vous y avez ajoutés vous-même restent.",
  "folderMoved": "Vos notes sont maintenant dans « {name} ». Plain Notes a retiré ses copies de l’ancien dossier.",
  "folderMoveLeft": "{n} fichiers n’ont pas pu être déplacés et sont toujours dans l’ancien dossier.",
- "folderNested": "Choisissez un dossier qui n’est pas dans votre dossier de notes actuel et qui ne le contient pas."
+ "folderNested": "Choisissez un dossier qui n’est pas dans votre dossier de notes actuel et qui ne le contient pas.",
+ "driveDeletedKept": "Les notes synchronisées que Plain Notes avait placées dans Google Drive ont été supprimées. Le dossier « Plain Notes » reste dans votre Drive, car il contient aussi des fichiers que Plain Notes n’a pas créés ; supprimez-les dans Google Drive si vous n’en avez plus besoin. Les notes de cet appareil sont inchangées."
 }
