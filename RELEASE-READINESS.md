@@ -2,7 +2,7 @@
 
 Distribution: open source on GitHub, with the Plain Notes web app on GitHub Pages (installable, offline). There are no installers and no app stores. Sync goes through each user's own Google Drive; there is no Plain Notes server.
 
-Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.5))
+Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.7))
 
 ## Stage 1 · Developer alpha on GitHub
 
@@ -14,7 +14,7 @@ Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-
 | Dependencies | No runtime dependencies; Dependabot for npm and GitHub Actions | ✅ |
 | Secrets | No keys or client secrets in the repository (the web client ID is public by design) | ✅ |
 | Google app | Published (In production) so any Google account can sync | ✅ |
-| Repository settings | Private vulnerability reporting, secret scanning with push protection, Dependabot alerts, a ruleset requiring pull requests and passing checks on `main` | ⬜ owner |
+| Repository settings | Private vulnerability reporting, secret scanning with push protection, Dependabot alerts, a ruleset requiring pull requests and passing checks on `main` | ✅ |
 | Labeling | "Alpha, keep a backup" in the README and on the website | ✅ |
 
 ## Stage 2 · General users (beta)

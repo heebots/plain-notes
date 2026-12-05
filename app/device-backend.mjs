@@ -8,6 +8,8 @@ import { richPlainText, richPrefix } from './rich-format.mjs';
 import { driveClient } from './drive-client.mjs';
 import { syncOnce } from './sync-core.mjs';
 import { readBatch, importIntoVault, exportFromVault } from './web-exchange.mjs';
+import { folderStore } from './folder-store.mjs';
+import { folderMirror } from './folder-mirror.mjs';
 
 const TRASH_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 const SYNC_INTERVAL = 60_000;
@@ -89,12 +91,13 @@ export async function deviceStorage(database) {
       index.put({hash, size: bytes.length}, path);
       await done;
     },
-    /** Remember an attachment that is in Google Drive without downloading it. */
-    async putStub(path, size) {
+    /** Remember an attachment without its bytes: in Google Drive, or kept in the notes folder. */
+    async putStub(path, size, {folder = false} = {}) {
       const hash = path.slice(6);
+      const mark = folder ? {stub: true, folder: true} : {stub: true};
       const {files, index, done} = both();
-      files.put({bytes: null, hash, stub: true}, path);
-      index.put({hash, size: Number(size) || 0, stub: true}, path);
+      files.put({bytes: null, hash, ...mark}, path);
+      index.put({hash, size: Number(size) || 0, ...mark}, path);
       await done;
     },
     async delete(path) {
@@ -110,9 +113,10 @@ export async function deviceStorage(database) {
       return value;
     },
     /** Sync bookkeeping, one small record per file (b:<path> last synced, r:<path> in Drive). */
-    async syncEntries() {
-      const keys = await request(store('sync').getAllKeys());
-      const values = await request(store('sync').getAll());
+    async syncEntries(prefix = '') {
+      const range = prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : undefined;
+      const keys = await request(store('sync').getAllKeys(range));
+      const values = await request(store('sync').getAll(range));
       return new Map(keys.map((key, at) => [String(key), values[at]]));
     },
     async syncEntry(key) { return (await request(store('sync').get(key))) ?? null; },
@@ -334,6 +338,7 @@ export function vaultSyncStore(storage, vault) {
       const base = {}, remote = {};
       written = new Map();
       for (const [key, value] of await storage.syncEntries()) {
+        if (!key.startsWith('b:') && !key.startsWith('r:')) continue;
         (key.startsWith('b:') ? base : remote)[key.slice(2)] = value;
         written.set(key, JSON.stringify(value));
       }
@@ -372,7 +377,7 @@ export function vaultSyncStore(storage, vault) {
     /** An attachment that stays in Google Drive until it is opened. */
     async placeholder(path, size) { if (!(await storage.info(path))) await storage.putStub(path, size); },
     /** Attachments that are only placeholders on this device. */
-    async stubs() { return [...(await storage.index())].filter(([, entry]) => entry.stub).map(([path]) => path); },
+    async stubs() { return [...(await storage.index())].filter(([, entry]) => entry.stub && !entry.folder).map(([path]) => path); },
     /** The name an attachment has in the notes that use it. */
     attachmentName(hash) {
       for (const note of vault.notes.values()) for (const file of note.attachments) if (file.hash === hash) return file.name;
@@ -384,13 +389,52 @@ export function vaultSyncStore(storage, vault) {
 }
 
 /**
+ * Wrap a storage so every change is announced (to other tabs) and written to the notes folder
+ * when one is chosen, and attachments kept only in the folder are read from there.
+ * @param {any} storage changed in place
+ * @param {(path: string) => void} [announce]
+ */
+export function wireStorage(storage, announce = () => {}) {
+  // The storage's own methods, for the folder mirror: writing to the folder must not loop.
+  const raw = Object.fromEntries(['get', 'info', 'index', 'put', 'putStub', 'syncEntries', 'writeSyncEntries'].map(name => [name, storage[name].bind(storage)]));
+  /** @type {ReturnType<typeof folderMirror> | null} */
+  let mirror = null;
+  for (const name of ['put', 'putStub', 'delete']) {
+    const original = storage[name].bind(storage);
+    storage[name] = async (path, ...rest) => { const result = await original(path, ...rest); announce(path); mirror.queue(path); return result; };
+  }
+  storage.get = async path => {
+    const record = await raw.get(path);
+    if (record && !record.bytes && record.folder && mirror) {
+      const bytes = await mirror.read(path);
+      if (bytes) return {...record, bytes};
+    }
+    return record;
+  };
+  return {raw, /** @param {any} vault */ attach(vault) { mirror = folderMirror(raw, vault); return mirror; }};
+}
+
+/**
  * Start the on-device backend and route the interface's /api requests to it.
  * @param {{storage?: any, tokens?: {request(interactive: boolean): Promise<string>, signOut(): void} | null, driveBase?: string, device?: string}} [options]
  */
 export async function startDeviceBackend({storage, tokens, driveBase, device = 'browser'} = {}) {
   storage = storage || await deviceStorage();
   tokens = tokens || null;
+  // Plain Notes open in two tabs (or a tab and the installed app) shares one storage: each tells
+  // the others what it changed, and only one of them syncs at a time.
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('plain-notes') : null;
+  let changedPaths = new Set();
+  const announce = path => {
+    if (!channel) return;
+    if (!changedPaths.size) queueMicrotask(() => { channel.postMessage({type: 'changed', paths: [...changedPaths]}); changedPaths = new Set(); });
+    changedPaths.add(path);
+  };
+  const wiring = wireStorage(storage, announce);
   const vault = await deviceVault(storage, {fetchMissing: driveAttachmentFetcher(storage, () => tokens ? drive() : null)});
+  const mirror = wiring.attach(vault);
+  const savedFolder = await storage.meta('folderHandle');
+  if (savedFolder) void mirror.use(folderStore(savedFolder)).then(ok => ok && mirror.reconcile()).catch(() => null);
   let accessToken = '';
   let running = null;
   let again = false;
@@ -409,18 +453,28 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return accessToken;
     },
   });
+  /** One sync pass, run by whichever tab holds the sync lock. */
+  async function syncPass() {
+    /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
+    try {
+      // With a notes folder, every attachment is kept there; otherwise it follows the setting.
+      const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on' || mirror.chosen;
+      status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
+      channel?.postMessage({type: 'synced', status});
+      /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
+    } catch (error) {
+      status = {...status, lastError: error.message};
+    }
+  }
   /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
   async function sync(afterEdit = false) {
     if (!tokens || !(await connected())) return status;
     if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
-      /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
       try {
-        const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on';
-        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
-        /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
-      } catch (error) {
-        status = {...status, lastError: error.message};
+        // One tab syncs at a time; another tab that is already syncing covers this one too.
+        if (navigator.locks?.request) await navigator.locks.request('plain-notes-sync', {ifAvailable: true}, async lock => { if (lock) await syncPass(); });
+        else await syncPass();
       } finally {
         running = null;
         if (again) { again = false; void sync(true); }
@@ -429,6 +483,22 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     })();
     return running;
   }
+  // What another tab changed or synced shows up here too.
+  if (channel) channel.onmessage = async ({data}) => {
+    if (data?.type === 'synced') {
+      status = data.status;
+      /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary || {}}));
+    } else if (data?.type === 'changed' && Array.isArray(data.paths)) {
+      let changed = 0;
+      for (const path of data.paths) {
+        if (typeof path !== 'string' || !(path.startsWith('notes/') || path.startsWith('folders/'))) continue;
+        const record = await storage.get(path);
+        if (record?.bytes) vault.load(path, record.bytes); else vault.unload(path);
+        changed++;
+      }
+      if (changed) /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: {downloaded: changed}}));
+    }
+  };
   const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(true), 4000); };
   setInterval(() => { if (document.visibilityState === 'visible') void sync(); }, SYNC_INTERVAL);
   // Notes kept in Trash past the retention period are removed while the app stays open too,
@@ -486,14 +556,16 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/usage' && method === 'GET') {
       // How much this device holds: shown in Settings next to where the notes are.
-      let bytes = 0, attachments = 0, driveOnly = 0;
+      let bytes = 0, attachments = 0, driveOnly = 0, folderBytes = 0;
       for (const [path, entry] of await storage.index()) {
         if (path.startsWith('files/')) attachments++;
-        if (entry.stub) driveOnly++;
+        if (entry.folder) folderBytes += entry.size || 0;
+        else if (entry.stub) driveOnly++;
         else bytes += entry.size || 0;
       }
       const all = [...vault.notes.values()].filter(note => !note.fileConflict);
-      return json({notes: all.filter(note => !note.deleted).length, trash: all.filter(note => note.deleted).length, attachments, driveOnly, bytes});
+      return json({notes: all.filter(note => !note.deleted).length, trash: all.filter(note => note.deleted).length, attachments, driveOnly, bytes, folderBytes,
+        folder: mirror.chosen ? {name: mirror.name, ready: mirror.ready} : null});
     }
     if (p === '/api/sync' && method === 'GET') {
       const driveUsage = (await storage.meta('syncState'))?.driveUsage || null;
@@ -574,5 +646,33 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
   };
   void sync();
-  return {vault, storage, sync, preferences: await storage.meta('preferences') || {}};
+  // The notes folder on a computer. The page calls these directly: a folder handle cannot travel
+  // through the /api routes.
+  const folder = {
+    supported: typeof (/** @type {any} */ (globalThis).showDirectoryPicker) === 'function' && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
+    status: () => ({chosen: mirror.chosen, name: mirror.name, ready: mirror.ready}),
+    /** Use a folder the person picked. Returns how many notes in it could be brought back. */
+    async choose(handle) {
+      const store = folderStore(handle);
+      if (mirror.chosen) await mirror.moveTo(store);
+      else await mirror.use(store);
+      await storage.meta('folderHandle', handle);
+      return {restorable: await mirror.restorable()};
+    },
+    /** After choosing: optionally bring notes back from the folder, then write everything to it. */
+    async start({restore = false} = {}) {
+      let restored = 0;
+      if (restore) {
+        restored = await mirror.restore();
+        for (const name of await mirror.folderNames()) if (!vault.folders().includes(name)) await vault.createFolder(name).catch(() => null);
+        touch();
+      }
+      await mirror.reconcile();
+      void sync();
+      return {restored};
+    },
+    async allow() { const ok = await mirror.allow(); if (ok) void sync(); return ok; },
+    async stop() { await mirror.settle(); await mirror.release(); await storage.meta('folderHandle', null); },
+  };
+  return {vault, storage, sync, folder, preferences: await storage.meta('preferences') || {}};
 }

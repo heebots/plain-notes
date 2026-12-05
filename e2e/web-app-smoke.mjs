@@ -49,6 +49,8 @@ try {
   const token = drive.issue();
   await context.addInitScript(value => {
     /** @type {any} */ (globalThis).__PLAIN_NOTES_TEST_TOKENS__ = {request: async () => value, signOut() {}};
+    // The folder picker cannot be clicked in a test: use the browser's private file system instead.
+    /** @type {any} */ (globalThis).__PLAIN_NOTES_TEST_FOLDER__ = true;
   }, token);
   const page = await context.newPage();
   const errors = [];
@@ -69,7 +71,10 @@ try {
   await page.locator('#welcomeDialog').waitFor({state: 'visible'});
   await page.locator('#welcomeName').fill('Sam');
   await page.locator('#welcomeContinue').click();
-  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed');
+  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed, and your notes are not sent anywhere.');
+  // On a computer, saving to a folder is offered first; the browser-storage warning is for elsewhere.
+  assert.equal(await page.locator('#welcomeFolder').isVisible(), true);
+  assert.equal(await page.locator('#welcomeBrowserWarning').isVisible(), false);
   await page.locator('#skipWelcome').click();
   await wait('#empty', 'No sign-in needed. Notes are saved only on this device.');
   assert.equal(await page.locator('#empty').getByText('Write down your thoughts').count(), 0);
@@ -234,6 +239,19 @@ try {
   await page.keyboard.press('Escape');
   await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
 
+  // Two tabs at once: a note written in one shows up in the other, and only one syncs at a time.
+  const second = await context.newPage();
+  second.on('pageerror', error => errors.push('second tab: ' + error.message));
+  await second.goto(app);
+  await second.waitForFunction(() => document.querySelector('#list')?.textContent.includes('Browser note'));
+  await page.bringToFront();
+  await page.locator('#new').click();
+  await page.locator('#title').fill('From the first tab');
+  await page.locator('#body').pressSequentially('hello');
+  await saved();
+  await second.waitForFunction(() => document.querySelector('#list')?.textContent.includes('From the first tab'));
+  await second.close();
+
   // Sharing from another app (Android share menu) opens a note to review.
   await page.goto(app + '?share-title=Chat%20answer&share-text=' + encodeURIComponent('An answer worth keeping https://example.test/chat/1'));
   await page.locator('#selectionCaptureDialog').waitFor({state: 'visible'});
@@ -255,6 +273,25 @@ try {
   assert.equal([...drive.files.values()].filter(file => file.data).length, 0, 'Drive copy deleted');
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#list', 'Browser note');
+
+  // Notes saved as ordinary files in a folder on this computer.
+  await page.locator('#settings').click();
+  await wait('#browserWarning', 'Notes are saved in this browser');
+  await page.locator('#folderChoose').click();
+  await wait('#storageWhereText', 'as ordinary files');
+  await page.waitForFunction(async () => {
+    const root = await navigator.storage.getDirectory();
+    const names = [];
+    const walk = async (dir, prefix) => { for await (const [name, handle] of dir.entries()) handle.kind === 'directory' ? await walk(handle, prefix + name + '/') : names.push(prefix + name); };
+    await walk(root, '');
+    return ['Browser note.md', 'Trip/Packing.md', 'Attachments/pixel.png'].every(name => names.includes(name));
+  });
+  await wait('#storageUsage', 'in the folder');
+  assert.equal(await page.locator('#browserWarning').isVisible(), false);
+  await page.keyboard.press('Escape');
+  await page.locator('#list').getByText('Browser note').first().click();
+  await page.locator('#list').getByText('Packing').first().click();
+  await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
 
   // Offline: the app still opens with its notes.
   await context.setOffline(true);
@@ -284,6 +321,16 @@ try {
   await wait('#listHeading', 'All notes');
   assert.equal(await page.locator('#toggleSidebar').isVisible(), false);
   assert.equal(await page.locator('#mobileMenu').isVisible(), true);
+
+  // On a phone: browser storage, with a plain warning about when it can be erased.
+  const phoneContext = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'});
+  const phone = await phoneContext.newPage();
+  await phone.goto(app);
+  await phone.locator('#welcomeContinue').click();
+  await phone.locator('#welcomeBrowserWarning').waitFor({state: 'visible'});
+  assert.match(await phone.locator('#welcomeBrowserWarning').textContent() || '', /clear this browser's history and site data/);
+  assert.equal(await phone.locator('#welcomeFolder').isVisible(), false);
+  await phoneContext.close();
 
   // Someone upgrading from an earlier version: their notes are found and their files indexed.
   const upgraded = await browser.newContext();

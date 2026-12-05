@@ -13,7 +13,7 @@ import { webLink } from './rich-format.mjs';
  * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
- * confirmExport: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
+ * confirmExport: HTMLButtonElement, welcomeFolder: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
  * recover: HTMLButtonElement, setVault: HTMLButtonElement, source: HTMLAnchorElement,
  * settingsDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, emptyTrash: HTMLButtonElement,
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
@@ -1442,7 +1442,10 @@ function updateExportDialog() {
   const ids = exportIds();
   $('confirmExport').disabled = Array.isArray(ids) && !ids.length;
   $('exportHint').textContent = t($('exportFormat').value === 'zip' ? 'exportBackupHelp' : 'exportPortableHelp');
-  $('exportDrive').textContent = t(driveState?.connected ? 'exportDriveOn' : 'exportDriveOff');
+  // Connected but not up to date (sign-in expired, first sync not finished): don't promise a backup.
+  const stale = driveState?.connected && (Boolean(driveState.lastError) || !driveState.lastSync);
+  $('exportDrive').textContent = t(!driveState?.connected ? 'exportDriveOff' : stale ? 'exportDriveStale' : 'exportDriveOn');
+  $('exportDrive').classList.toggle('attention', Boolean(stale));
 }
 function openExport(ids) {
   showTransfer(false);
@@ -1480,6 +1483,7 @@ $('settings').onclick = () => void run(async () => {
   $('displayName').value = displayName;
   showDrive(await api('sync'));
   showInstall();
+  showStorageWhere();
   void showUsage();
   $('settingsDialog').showModal();
 });
@@ -1508,9 +1512,82 @@ function finishWelcome(value) {
 $('welcomeForm').onsubmit = event => {
   event.preventDefault();
   $('welcomeDialog').close();
+  // On a computer, saving to a folder comes first; elsewhere, say plainly what browser storage means.
+  $('welcomeFolderBlock').hidden = !folderSupported;
+  // The general text says notes stay in the browser; on a computer the folder replaces that.
+  const hint = $('welcomeStorage').querySelector('.hint');
+  if (hint) { hint.setAttribute('data-text', folderSupported ? 'welcomeNoSignIn' : 'cloudWelcomeWeb'); hint.textContent = t(hint.getAttribute('data-text') || ''); }
+  $('welcomeFolder').hidden = !folderSupported;
+  $('welcomeCloud').classList.toggle('primary', !folderSupported);
+  $('welcomeBrowserWarning').hidden = folderSupported;
   $('welcomeStorage').showModal();
 };
 $('skipWelcome').onclick = () => finishWelcome($('welcomeName').value.trim());
+
+// The notes folder (computers with Chrome or Edge): notes saved as ordinary files in a folder
+// the person picks. Elsewhere notes stay in the browser's storage, with a clear warning.
+const folderApi = /** @type {any} */ (globalThis).plainNotesFolder;
+const folderSupported = Boolean(folderApi?.supported);
+async function pickFolder() {
+  try {
+    if (/** @type {any} */ (globalThis).__PLAIN_NOTES_TEST_FOLDER__) return await navigator.storage.getDirectory();
+    return await /** @type {any} */ (window).showDirectoryPicker({id: 'plain-notes', mode: 'readwrite', startIn: 'documents'});
+  } catch (error) {
+    if (error?.name === 'AbortError') return null;
+    throw error;
+  }
+}
+/** Use a folder the person picked; offer to bring notes back if it already has some. */
+async function useFolder(handle) {
+  const {restorable} = await folderApi.choose(handle);
+  const name = folderApi.status().name;
+  const restore = restorable > 0 && window.confirm(t('folderRestoreAsk', restorable).replace('{name}', name));
+  explain('busy');
+  const {restored} = await folderApi.start({restore});
+  if (restored) await refresh();
+  $('message').textContent = restored ? t('folderRestored', restored) : t('folderChosen').replace('{name}', name);
+  showStorageWhere();
+  showFolderNotice();
+  if ($('settingsDialog').open) void showUsage();
+}
+function showStorageWhere() {
+  const state = folderApi?.status?.() || {chosen: false};
+  const where = $('storageWhereText');
+  if (state.chosen) {
+    where.removeAttribute('data-text');
+    where.textContent = t('storageFolder').replace('{name}', state.name);
+  } else {
+    where.setAttribute('data-text', 'storageBrowser');
+    where.textContent = t('storageBrowser');
+  }
+  $('folderSettings').hidden = !state.chosen;
+  $('folderChoose').hidden = state.chosen || !folderSupported;
+  $('browserWarning').hidden = state.chosen;
+}
+function showFolderNotice() {
+  const state = folderApi?.status?.() || {chosen: false};
+  $('folderNotice').hidden = !state.chosen || state.ready;
+  if (state.chosen) $('folderNoticeText').textContent = t('folderNeedsPermission').replace('{name}', state.name);
+}
+$('welcomeFolder').onclick = async () => {
+  const handle = await pickFolder();
+  if (!handle) return;
+  void run(async () => {
+    await useFolder(handle);
+    finishWelcome($('welcomeName').value.trim());
+  });
+};
+for (const id of ['folderChoose', 'folderChange']) $(id).onclick = async () => {
+  const handle = await pickFolder();
+  if (handle) void run(() => useFolder(handle));
+};
+$('folderStop').onclick = () => {
+  if (!window.confirm(t('folderStopConfirm'))) return;
+  void run(async () => { await folderApi.stop(); showStorageWhere(); showFolderNotice(); void showUsage(); });
+};
+$('folderAllow').onclick = () => void run(async () => {
+  if (await folderApi.allow()) { showFolderNotice(); showStorageWhere(); }
+});
 // Google Drive sync: every device keeps a full copy and syncs through the user's own Drive.
 // Sync itself is automatic (after edits, every minute, and when the window comes back);
 // the window follows its status so changes from other devices appear without any button.
@@ -1589,11 +1666,15 @@ async function showUsage() {
     const usage = await api('usage');
     const files = t('usageFiles', usage.attachments) + (usage.driveOnly ? ' (' + t('usageDriveOnly', usage.driveOnly) + ')' : '');
     const parts = [t('usageNotes', usage.notes), files, t('usageSize').replace('{size}', size(usage.bytes))];
+    if (usage.folder) parts.push(t('usageFolder').replace('{size}', size(usage.folderBytes)));
     const estimate = await navigator.storage?.estimate?.().catch(() => null);
     const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
     if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
     const low = free !== null && (free < 200e6 || (estimate?.usage || 0) / (estimate?.quota || 1) > 0.9);
-    line.textContent = parts.join(' · ') + (low ? ' ' + t('usageLow') : '');
+    // Whether the browser promised not to clear this site's storage when space runs low.
+    const persisted = await navigator.storage?.persisted?.().catch(() => null);
+    const protection = persisted === true ? ' ' + t('storageProtected') : persisted === false ? ' ' + t('storageNotProtected') : '';
+    line.textContent = parts.join(' · ') + '.' + protection + (low ? ' ' + t('usageLow') : '');
     line.classList.toggle('low', low);
   } catch { line.textContent = ''; }
 }
@@ -1706,7 +1787,8 @@ $('language').onchange = async () => {
   // Texts filled in from state follow the new language too.
   if (driveState) showDrive(driveState);
   if (!$('installSettings').hidden) showInstall();
-  if ($('settingsDialog').open) void showUsage();
+  if ($('settingsDialog').open) { void showUsage(); showStorageWhere(); }
+  showFolderNotice();
   void refresh().catch(failed);
 };
 $('theme').onchange = () => {
@@ -1853,6 +1935,8 @@ export async function start() {
   document.documentElement.dataset.captureReady = 'true';
   takeSharedText();
   window.addEventListener('plain-notes-update', showUpdate);
+  // A notes folder chosen earlier may need the person's permission again after the browser restarts.
+  window.setTimeout(showFolderNotice, 1500);
   if (/** @type {any} */ (globalThis).__plainNotesUpdateReady) showUpdate();
   // Sync status: follow a running sync closely, otherwise update when a sync starts or ends.
   await pollDrive();

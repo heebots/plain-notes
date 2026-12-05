@@ -39,7 +39,7 @@ Sign-ins made during testing are not extended automatically; reconnect those dev
 - Drive gets one folder, **Plain Notes**, with `notes/`, `files/` and `folders/` inside, in the same Markdown format as a ZIP backup.
 - Each device keeps all notes (attachments from other devices download when opened) and syncs a few seconds after edits, every minute, and when the app opens. After the first sync it reads only Drive's change log.
 - Edits on two devices to the same note never overwrite each other: the newer sync keeps its version and saves the other as a read-only conflict copy that both devices see.
-- Deleting forever in the app deletes the file in Drive permanently (not to Drive's trash), and the other devices delete it too, with unused attachments.
+- Deleting forever in the app moves the file in Drive to Drive's trash (restorable there for 30 days), and the other devices delete it too, with unused attachments.
 - **Delete synced notes** deletes the whole folder in Drive; the notes on each device stay.
 
 ## This repository's current setup (December 5, 2026)

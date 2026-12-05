@@ -4,7 +4,8 @@
 
 | Location | Contents |
 | --- | --- |
-| Each device, inside the browser's storage for `heebots.github.io` | All notes, attachments, folders and settings on that device |
+| A computer, in the folder you chose (Chrome or Edge) | Notes as `Title.md` / `Folder/Title.md`, `Trash/`, `Attachments/` (attachments are kept only here) |
+| Each device, inside the browser's storage for `heebots.github.io` | Notes, settings and sync bookkeeping; on phones also the attachments |
 | Your Google Drive: the **Plain Notes** folder (only if you connect sync) | The copy your devices use to exchange notes, as ordinary files: `<Title>.md` and `<Folder>/<Title>.md` for notes, `Trash/` for notes in Trash, `Attachments/` for attachments, `.plain-notes/` for folder markers |
 
 With sync on, attachments that came from your other devices stay in Drive until you open them (or until you choose **Keep all attachments on this device**). **Free up space on this device** in the sync window removes downloaded attachments that are safely in Drive; they download again when opened. The website and GitHub never receive your notes. Each note in Drive is Markdown; its first line is a comment with the note's details (title, folder, tags, dates), which Markdown viewers hide. Images inside a note point to the attachment by its ID, so they show as links outside Plain Notes; the files themselves are in `Attachments/`. If you installed the app with **Create shortcut**, it still uses the same browser storage.
@@ -12,7 +13,7 @@ With sync on, attachments that came from your other devices stay in Drive until 
 ## Deleting inside the app
 
 - **Delete** moves the note to Trash on every synced device, where it can be restored. Notes in Trash are deleted for good after 30 days. The app checks when it opens and hourly while it stays open.
-- **Delete forever**, **Empty Trash** and the 30-day expiry remove the note and any attachments no other note uses. With sync on, the note is deleted permanently in Drive (not moved to Drive's trash), and your other devices delete it at their next sync.
+- **Delete forever**, **Empty Trash** and the 30-day expiry remove the note and any attachments no other note uses. With sync on, the files in Drive go to **Drive's trash** (Google deletes them for good after 30 days), and your other devices delete the note at their next sync. To undo, restore the files from drive.google.com → Trash; the note comes back on every device.
 - **Delete a conflict copy** removes a reviewed conflict copy on every device.
 
 The app cannot delete exports or backups you saved yourself.
@@ -32,7 +33,8 @@ The app cannot delete exports or backups you saved yourself.
 
 1. **Drive copy:** in the app, open **Settings → Sync with Google Drive → Delete synced notes** and confirm. If the app is already gone, delete the **Plain Notes** folder at drive.google.com and empty Drive's trash.
 2. **Google access:** **Disconnect** signs the device out. To remove the app's access to your account completely, remove Plain Notes under [myaccount.google.com/connections](https://myaccount.google.com/connections).
-3. **Each device:**
+3. **A notes folder on a computer:** delete the folder yourself; Plain Notes never deletes it. **Settings → Stop using the folder** stops writing to it.
+4. **Each device:**
    - Uninstall the app if you created a shortcut (Windows Settings → Apps, or long-press the icon on a phone).
    - Clear the site data for `heebots.github.io`: in Chrome or Edge, open Settings → Privacy → Site data, search for the site and delete it; in Safari, use Settings → Safari → Advanced → Website Data.
    - This deletes the notes saved on that device.

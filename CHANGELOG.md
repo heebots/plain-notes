@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0-alpha.7
+
+- **Notes in a folder on your computer.**
+  - On Chrome and Edge on computers, the first-run screen offers **Choose a folder for my notes**; Settings has it too.
+  - Notes are saved there as ordinary files (`Title.md`, `Folder/Title.md`, `Trash/`, `Attachments/`), and attachments are kept only in the folder.
+  - If the browser's data is cleared, choosing the same folder again brings everything back.
+  - Settings shows the folder. You can change it or stop using it, and the app asks once for permission after a browser restart when the browser requires it.
+- **Plain words about browser storage.** On phones, and in browsers without folder access, the first-run screen and Settings explain when browser storage can be erased, and recommend Google Drive sync.
+- **Deletions can be undone from Drive's trash.** Notes deleted forever (or expired from Trash) now go to Drive's trash for 30 days instead of being deleted at once. Restoring them there brings them back on every device. **Delete synced notes** still deletes the Drive folder permanently.
+- The guide explains how to restore from Drive's trash, and how to keep the Drive copy as real files with Google Drive for desktop.
+
+## 0.5.0-alpha.6
+
+- **Several tabs at once.**
+  - With Plain Notes open in two tabs, or in a tab and the installed app, each one shows what the other changes.
+  - Only one of them syncs at a time.
+- **Is your storage protected?** Settings says whether the browser has promised to keep Plain Notes' storage when space runs low. If not, it suggests creating a shortcut or turning on Google Drive sync.
+- **No false comfort in the Export window.** When sync is connected but not up to date (the sign-in expired, or the first sync hasn't finished), the window warns that the Drive copy may be missing recent changes. It no longer says the full backup is in Drive.
+
 ## 0.5.0-alpha.5
 
 - **One Export window.**

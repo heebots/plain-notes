@@ -137,8 +137,8 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
       for (const file of await list(has(IN_KEY, layout.root) + ' and trashed=false')) {
         const path = file.appProperties?.[PATH_KEY];
         if (file.mimeType === FOLDER || typeof path !== 'string' || !accept(path)) continue;
-        // Two uploads of the same path from different devices: keep one, remove the duplicate.
-        if (result.has(path)) { await this.remove(file.id); continue; }
+        // Two uploads of the same path from different devices: keep one, move the other to the trash.
+        if (result.has(path)) { await this.trash(file.id); continue; }
         result.set(path, entry(file, false));
       }
       for (const [name, id] of Object.entries(layout.legacy)) {
@@ -245,6 +245,11 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
     /** Move a folder that is no longer used to Drive's trash (recoverable there). */
     async retire(id) {
       await call('/drive/v3/files/' + encodeURIComponent(id) + '?fields=id', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
+    },
+    /** Move a file to Drive's trash: Google keeps it there for 30 days, so it can be restored. */
+    async trash(id) {
+      const response = await call('/drive/v3/files/' + encodeURIComponent(id) + '?fields=id', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
+      return response.status !== 404;
     },
     /** Permanently delete (not move to Drive's trash). */
     async remove(id) {
