@@ -23,7 +23,7 @@ npm run test:extension     # the Chrome extension handing a selection to the app
 npm run build              # website + app into _site/
 ~~~
 
-There are no runtime dependencies and no bundler. `npm run build` copies `site/` and `app/` into `_site/`, inserts the Google client ID from `scripts/web-app.config.json`, and writes the web app manifest (with an Android share target) and a versioned service worker. The tests never touch a real Google account; `test/fake-drive.mjs` stands in for Drive.
+There are no runtime dependencies and no bundler. `npm run build` copies `site/` and `app/` into `_site/`, inserts the Google client ID from `scripts/web-app.config.json`, and writes the web app manifest (with an Android share target) and a versioned service worker. The tests never touch a real Google account; `test/fake-drive.mjs` stands in for Drive. The app icons are drawn in `assets/icon.svg` (large) and `assets/icon-small.svg` (48 px and below); `node scripts/render-icons.mjs` renders the PNGs in `app/icons/`.
 
 ## How it fits together
 

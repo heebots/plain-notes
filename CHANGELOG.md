@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.14
+
+- **Redrawn app icon.** The same soft blue disk, drawn again with rounded corners, a light gradient, a metal shutter with its window, a label with lines, and the write-protect tab. Taskbar and tab sizes (48 px and below) use a simpler, bolder drawing so the disk stays clear. The drawings are in `assets/icon.svg` and `assets/icon-small.svg`; `node scripts/render-icons.mjs` makes the PNGs.
+
 ## 0.5.0-alpha.13
 
 - **New app icon for shortcuts and the taskbar.** The disk alone, larger, on a transparent background. The Android home screen and iPhone/iPad keep a version with a background, because they crop or fill icons. Shortcuts made earlier pick up the new icon when the browser next updates the app; making the shortcut again shows it right away.
