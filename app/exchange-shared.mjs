@@ -46,7 +46,7 @@ export const extension = name => extname(name).toLowerCase();
 export const titleOf = name => basename(name, extname(name));
 /**
  * @typedef {{title: string, body: string, folder?: string, tags?: string[],
- * created?: string, updated?: string, source?: string, deleted?: boolean,
+ * created?: string, updated?: string, source?: string, deleted?: boolean, favorite?: boolean,
  * attachments?: {name: string, hash: string}[]}} ImportNote
  */
 const date = (root, tag) => field(root, tag).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z');
@@ -288,7 +288,7 @@ export function keepNote(json, name, entries, add) {
 // comments, tracked changes, footnotes and fonts are left out.
 
 const xmlAttr = (attrs, name) => attrs.match(new RegExp('(?:^|\\s)' + name.replace(':', '\\:') + '="([^"]*)"'))?.[1];
-const escapeMarkdown = value => value.replace(/([\\`*_[\]])/g, '\\$1');
+const escapeMarkdown = (value, inTable = false) => value.replace(inTable ? /([\\`*_[\]|])/g : /([\\`*_[\]])/g, '\\$1');
 const decodeXml = value => entities(value);
 
 /** Relationship ids (rId…) to targets, from a .rels file. */
@@ -367,7 +367,9 @@ export function docxNote(files, fallback, add) {
 
   /** @type {string[]} */ const blocks = [];
   let firstHeading = '', lastWasList = false;
-  let paragraph = null, run = null, link = null;
+  /** @type {{text: string, style: string, list: {id: string, level: string, kind?: string} | null} | null} */ let paragraph = null;
+  /** @type {{text: string, bold: boolean, italic: boolean, strike: boolean} | null} */ let run = null;
+  /** @type {{id: string, text: string} | null} */ let link = null;
   /** @type {string[][][] | null} */ let table = null;
   let row = null, cell = null, depth = 0;
   const finishRun = () => {
@@ -375,7 +377,7 @@ export function docxNote(files, fallback, add) {
     let value = run.text;
     if (value.trim()) {
       const lead = value.match(/^\s*/)[0], trail = value.match(/\s*$/)[0];
-      let core = escapeMarkdown(value.trim());
+      let core = escapeMarkdown(value.trim(), Boolean(cell));
       if (run.strike) core = '~~' + core + '~~';
       if (run.italic) core = '*' + core + '*';
       if (run.bold) core = '**' + core + '**';
@@ -438,7 +440,7 @@ export function docxNote(files, fallback, add) {
       else if (tag === 'w:tr' && table && row) { table.push(row); row = null; }
       else if (tag === 'w:tbl' && table) {
         lastWasList = false;
-        const rows = table.map(cells => cells.map(lines => lines.filter(Boolean).join(' ').replace(/\|/g, '\\|')));
+        const rows = table.map(cells => cells.map(lines => lines.filter(Boolean).join(' ')));
         const width = Math.max(1, ...rows.map(cells => cells.length));
         if (rows.length) {
           const line = cells => '| ' + Array.from({length: width}, (_, at) => cells[at] || ' ').join(' | ') + ' |';
