@@ -79,8 +79,16 @@
     <h2 id="move">Import and export</h2>
     <p>Open <b>Import / Export</b> below New note.</p>
     <ul>
-      <li><b>Import</b> Evernote (.enex), Obsidian or Notion exports (.zip), Markdown, text and HTML files. <b>Import folder</b> takes a whole Obsidian vault.</li>
-      <li><b>Export…</b> opens a window where you choose what to export (the selected notes, one folder, or all notes) and the format: a Plain Notes backup (.zip, can be imported again), Markdown, plain text or HTML.</li>
+      <li><b>Import</b> Evernote (.enex), Obsidian or Notion exports (.zip), Google Keep, Simplenote, Bear, Day One, Word documents (.docx), TextBundles (Ulysses, Craft, iA Writer), Markdown, text and HTML files. <b>Import folder</b> takes a whole Obsidian vault.</li>
+      <li><b>From Google Keep:</b> go to <a href="https://takeout.google.com">Google Takeout</a>, choose only <b>Keep</b>, and download the export. Import the .zip as it is. Checklists, labels, pinned notes and pictures come along; archived notes get an <i>Archived</i> tag, and notes in Keep's trash are left out.</li>
+      <li><b>From Word:</b> import the .docx file. Headings, bold and italic text, lists, links, tables and pictures come along. Page layout, comments and tracked changes do not.</li>
+      <li><b>From Simplenote:</b> in Simplenote, open <b>Settings → Tools → Export notes</b> and import the notes.zip as it is. Tags, pinned notes and dates come along; notes in Simplenote's trash are left out.</li>
+      <li><b>From Bear:</b> on a Mac choose <b>File → Backup Notes…</b> (on iPhone or iPad: the ⋮ menu → <b>Backup all notes</b>) and import the .bear2bk file. Tags, pinned and archived notes, pictures and dates come along; trashed and locked notes are left out. Ulysses, Craft and iA Writer can export notes as <b>TextBundle</b> or <b>TextPack</b>, which you import the same way.</li>
+      <li><b>From Day One:</b> export as <b>JSON</b> with media included and import the .zip. Each journal becomes a folder; photos, tags, starred entries and places come along.</li>
+      <li><b>From Google Docs:</b> choose <b>File → Download → Microsoft Word (.docx)</b>, then import that file.</li>
+      <li><b>From Samsung Notes:</b> open a note, choose <b>Save as file → Microsoft Word file</b>, then import the .docx.</li>
+      <li><b>From Apple Notes:</b> Apple has no full export. You can ask for a copy at <a href="https://privacy.apple.com">privacy.apple.com</a> (choose <b>iCloud Notes</b>); it arrives within a few days as text files you can import, but formatting, links and tables are lost. For a few notes, copying and pasting keeps more.</li>
+      <li><b>Export…</b> opens a window where you choose what to export (the selected notes, one folder, or all notes) and the format: a Plain Notes backup (.zip, can be imported again, folders included), Markdown, plain text or HTML. Markdown, text and HTML exports keep your folders as folders, name each file after its note, and put attachments in an <i>attachments</i> folder. Markdown files also carry tags and dates in a header that Obsidian and other apps read.</li>
       <li><b>With Google Drive sync on, your full backup is already in Drive.</b> The "Plain Notes" folder holds every note and attachment as files and stays up to date by itself. Export when you want a copy somewhere else or everything in one file. For very large collections, export one folder at a time (a single ZIP file stops at 4 GB).</li>
     </ul>
 

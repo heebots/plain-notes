@@ -150,7 +150,7 @@ a { color: var(--accent); }
 .editor-actions .danger { color: var(--warning); }
 #favorite { font-size: 1.16rem; }
 .attention { color: var(--warning); }
-.paper { width: min(100%, 55rem); margin-inline: auto; padding: clamp(1rem, 4vw, 3.1rem); padding-top: clamp(1.6rem, 3vw, 3rem); flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.paper { width: min(100%, 48rem); margin-inline: auto; padding: clamp(1rem, 4vw, 3.1rem); padding-top: clamp(1.6rem, 3vw, 3rem); flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #title { background: transparent; border: 0; width: 100%; font-weight: 600; font-size: var(--editor-title-size); line-height: 1.28; letter-spacing: -.022em; padding: .11rem 0; }
 .metadata { display: flex; gap: .25rem 1rem; flex-wrap: wrap; align-items: center; margin: .52rem 0 .94rem; font-size: .785rem; color: var(--muted); }
 .metadata label { display: flex; gap: .36rem; align-items: baseline; max-width: 100%; }
@@ -192,8 +192,10 @@ a { color: var(--accent); }
   #format .tool-label { display: none; }
   .tool-menu { position: static; }
 }
-@container (max-width: 330px) {
+@container (max-width: 420px) {
   #attach .tool-label { display: none; }
+}
+@container (max-width: 330px) {
   #fontFamily { width: 5.25rem; }
   .format-group > button, #textColor, .tool-menu > summary { min-width: 1.4rem; padding-inline: .22rem; }
 }
@@ -210,28 +212,32 @@ a { color: var(--accent); }
 .color-custom { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--line); padding-top: .41rem; margin-top: .48rem; font-size: .75rem; }
 .color-custom input { width: 1.8rem; height: 1.2rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
 #attach { margin-inline-start: auto; color: var(--accent); font-size: .805rem; }
-#body { width: 100%; min-height: 14rem; flex: 1 0 auto; font-size: var(--editor-body-size); line-height: 1.5; margin-top: .6rem; padding: .32rem 0; background: transparent; border: 0; overflow-wrap: anywhere; }
+#attach { display: inline-flex; align-items: center; gap: .3rem; }
+.clip-icon { flex: none; }
+#body { width: 100%; min-height: 14rem; flex: 1 0 auto; font-size: var(--editor-body-size); line-height: 1.68; margin-top: 1.15rem; padding: .32rem 0 2rem; background: transparent; border: 0; overflow-wrap: anywhere; }
 #body:empty::before { content: attr(data-placeholder); color: var(--placeholder); pointer-events: none; }
 #body > :first-child { margin-top: 0; }
 #body > :last-child { margin-bottom: 0; }
 #body:focus-visible { outline: none; }
-.markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 600; line-height: 1.28; margin-block: .75em .3em; }
-.markdown h1 { font-size: 1.5em; }
-.markdown h2 { font-size: 1.32em; }
-.markdown h3 { font-size: 1.16em; }
-.markdown :is(h4, h5, h6) { font-size: 1em; }
+.markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 600; line-height: 1.3; letter-spacing: -.014em; text-wrap: balance; margin-block: 1.25em .4em; }
+.markdown h1 { font-size: 1.5em; margin-block-start: 1.4em; }
+.markdown h2 { font-size: 1.28em; }
+.markdown h3 { font-size: 1.12em; }
+.markdown :is(h4, h5, h6) { font-size: 1em; margin-block: 1.1em .3em; }
+.markdown :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) { margin-block-start: .5em; }
 /* Compact text: lines sit close together, paragraphs get a small gap. */
-.markdown p { margin-block: .22em; }
-.markdown :is(ul, ol, blockquote, pre) { margin-block: .4em; }
-.markdown li { margin-block: .08em; }
-.markdown :is(ul, ol) { padding-inline-start: 1.4em; }
-.markdown code { font-size: .92em; background: var(--canvas); border-radius: .2rem; padding-inline: .18em; }
+.markdown p { margin-block: .5em; text-wrap: pretty; }
+.markdown :is(ul, ol) { margin-block: .55em; padding-inline-start: 1.5em; }
+.markdown li { margin-block: .2em; padding-inline-start: .15em; }
+.markdown li::marker { color: var(--muted); }
+.markdown li > :is(ul, ol) { margin-block: .2em 0; }
+.markdown code { font-size: .9em; background: var(--canvas); border-radius: .3rem; padding: .08em .34em; }
 .markdown img { display: block; max-width: 100%; max-height: 36rem; border-radius: .45rem; }
-.markdown pre, .markdown blockquote { background: var(--canvas); padding: .75rem; margin-inline: 0; }
-.markdown pre { overflow: auto; }
-.markdown blockquote { border-inline-start: 3px solid var(--accent); }
-.markdown hr { border: 0; border-top: 1px solid var(--line); }
-.markdown table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-block: .5rem .85rem; font: inherit; }
+.markdown pre { background: var(--canvas); margin: .9em 0; padding: .85em 1em; border-radius: .5rem; overflow: auto; font-size: .9em; line-height: 1.55; }
+.markdown pre code { background: none; padding: 0; font-size: 1em; }
+.markdown blockquote { margin: .9em 0; padding: .1em 0 .1em 1em; border-inline-start: 3px solid var(--accent); color: var(--muted); }
+.markdown hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.6em; }
+.markdown table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-block: .6rem 1.1rem; font: inherit; }
 .markdown table :is(th, td) { border-bottom: 1px solid var(--line); padding: .25rem .32rem; text-align: start; vertical-align: top; }
 .markdown table th { font-size: .82em; font-weight: 600; color: var(--muted); }
 .todo-table th:first-child { min-width: 3.1rem; white-space: nowrap; }

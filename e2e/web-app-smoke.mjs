@@ -159,6 +159,19 @@ try {
   await page.locator('#importInput').setInputFiles({name: 'Notebook.enex', mimeType: 'application/xml', buffer: Buffer.from(enex)});
   await wait('#list', 'From Evernote');
   await wait('#tags', 'travel');
+  // Google Keep from Takeout: the JSON is read and its .html copy skipped; a checklist stays one.
+  const keepJson = JSON.stringify({title: 'Keep list', isTrashed: false, isPinned: true, userEditedTimestampUsec: 1733400000000000, listContent: [{text: 'eggs', isChecked: true}], labels: [{name: 'groceries'}]});
+  const takeout = await bytesOf(zip([['Takeout/Keep/Keep list.json', Buffer.from(keepJson)], ['Takeout/Keep/Keep list.html', Buffer.from('<html><title>Keep list</title></html>')]]));
+  await page.locator('#importInput').setInputFiles({name: 'takeout.zip', mimeType: 'application/zip', buffer: Buffer.from(takeout)});
+  await wait('#list', 'Keep list');
+  assert.equal(await page.locator('#list .note').filter({hasText: 'Keep list'}).count(), 1);
+  // Word: headings and emphasis come through.
+  const wordXml = '<w:document xmlns:w="w"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>From Word</w:t></w:r></w:p><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Bold</w:t></w:r><w:r><w:t xml:space="preserve"> text</w:t></w:r></w:p></w:body></w:document>';
+  const docx = await bytesOf(zip([['word/document.xml', Buffer.from(wordXml)]]));
+  await page.locator('#importInput').setInputFiles({name: 'Report.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(docx)});
+  await wait('#list', 'From Word');
+  await page.locator('#list').getByText('From Word').first().click();
+  await wait('#body strong', 'Bold');
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
 
@@ -173,7 +186,7 @@ try {
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
   assert.equal(download.suggestedFilename(), 'Plain-Notes.zip');
   const exported = await unzip(new Uint8Array(readFileSync(await download.path())));
-  assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 3);
+  assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 5);
   assert.ok([...exported.keys()].some(name => name.startsWith('files/')));
   // One folder, as Markdown.
   if (!await page.locator('#export').isVisible()) await page.locator('#transferToggle').click();
@@ -199,7 +212,7 @@ try {
   await page.locator('#editorSize').fill('14');
   await wait('#installSettings legend', 'Use it as an app');
   // How much this device holds, and the room the browser gives this site.
-  await wait('#storageUsage', 'Notes: 3 · Attachments: 1 · ');
+  await wait('#storageUsage', 'Notes: 5 · Attachments: 1 · ');
   await wait('#storageUsage', 'free in this browser');
   assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
   await wait('#installApp', 'Install as an app');

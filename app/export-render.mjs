@@ -128,6 +128,14 @@ export function renderNote(note, format, paths) {
   const content = [body, extraFiles.length && '## Attachments\n' + extraFiles.join('\n')].filter(Boolean).join('\n\n');
   if (format === 'html') return htmlDocument(title, content, new Set(paths.values()));
   if (format === 'txt') return title + '\n\n' + plainText(content) + '\n';
-  return (/^#\s+(.+)$/.exec(body.split(/\r?\n/, 1)[0])?.[1] === title ? '' : '# ' + title + '\n\n') + content + '\n';
+  // Markdown keeps the details other apps (Obsidian and others) read from a front-matter header.
+  const header = ['---', 'title: ' + JSON.stringify(title)];
+  if (note.tags?.length) header.push('tags: ' + JSON.stringify(note.tags));
+  if (note.created && !note.created.startsWith('1970')) header.push('created: ' + note.created);
+  if (note.updated && !note.updated.startsWith('1970')) header.push('updated: ' + note.updated);
+  if (note.favorite) header.push('favorite: true');
+  if (note.source) header.push('source: ' + JSON.stringify(note.source));
+  header.push('---', '');
+  return header.join('\n') + content + '\n';
 }
 
