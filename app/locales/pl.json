@@ -132,7 +132,6 @@
  "installAdd": "Zainstaluj jako aplikację",
  "cloudWelcomeWeb": "Logowanie do Plain Notes nie jest potrzebne. Widoczne notatki są zapisane tylko na tym urządzeniu, w pamięci tej przeglądarki, i nigdzie nie są wysyłane. Aby używać ich na innych urządzeniach, połącz własny Dysk Google.",
  "storageWhereLabel": "Gdzie są Twoje notatki",
- "storageBrowser": "Na tym urządzeniu, w pamięci tej przeglądarki. Dane należą do Ciebie.",
  "driveNotConnected": "Wyłączona — notatki są tylko na tym urządzeniu.",
  "installApp": "Używaj jak aplikacji",
  "installHelp": "Otwiera Plain Notes we własnym oknie, z ikoną na pulpicie lub ekranie głównym.",

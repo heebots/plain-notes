@@ -45,7 +45,7 @@ const order = path => path.startsWith('files/') ? 0 : path.startsWith('folders/'
  */
 
 /** Name of the conflict copy kept for the version that lost. */
-export function conflictPath(path, label = 'conflict', when = new Date()) {
+function conflictPath(path, label = 'conflict', when = new Date()) {
   const stamp = when.toISOString().slice(0, 19).replace(/[:T]/g, '-');
   return path.replace(/\.md$/, '') + ' (' + label + ' ' + stamp + ').md';
 }

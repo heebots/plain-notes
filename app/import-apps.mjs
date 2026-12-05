@@ -63,7 +63,7 @@ export function keepNote(json, name, entries, add) {
 
 const list = value => Array.isArray(value) ? value : [];
 /** An ISO date from an ISO string, or from seconds or milliseconds since 1970. */
-export const isoDate = value => {
+const isoDate = value => {
   if (typeof value === 'string' && value.trim() && !Number.isNaN(Date.parse(value))) return new Date(value).toISOString();
   if (typeof value === 'number' && value > 0) return new Date(value < 1e11 ? value * 1000 : value).toISOString();
   return undefined;

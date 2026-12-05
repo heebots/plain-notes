@@ -343,6 +343,35 @@ function applyInlineShortcut(event) {
   range.deleteContents();
   range.insertNode(mark);
   selection.collapse(mark.parentNode, Array.from(mark.parentNode.childNodes).indexOf(mark) + 1);
+  closedMark = mark;
+}
+/** The bold, italic or code text a shortcut just made: what is typed next goes after it, not inside. */
+let closedMark = null;
+function typeAfterMark(event) {
+  const mark = closedMark;
+  closedMark = null;
+  if (!mark?.isConnected || !(event instanceof InputEvent) || event.isComposing || !['insertText', 'insertParagraph', 'insertLineBreak'].includes(event.inputType)) return;
+  const selection = window.getSelection();
+  if (!selection.isCollapsed) return;
+  const node = selection.anchorNode, offset = selection.anchorOffset;
+  // Chrome keeps the caret at the end of the mark; anywhere else, typing is already outside it.
+  const atEnd = (node === mark.parentNode && offset === Array.from(node.childNodes).indexOf(mark) + 1) ||
+    (mark.contains(node) && node instanceof Text && offset === node.data.length && !node.nextSibling && node.parentNode === mark);
+  if (!atEnd) return;
+  // A space alone at the end of a line is not shown, and the caret would slip back into the
+  // mark: use a no-break space, as browsers do while typing (saved as an ordinary space).
+  const typed = (event.data || '').replace(/^ /, '\u00a0');
+  const after = document.createTextNode(event.inputType === 'insertText' ? typed : '\u200b');
+  mark.after(after);
+  if (event.inputType === 'insertText') {
+    event.preventDefault();
+    selection.collapse(after, after.data.length);
+    bodyChanges();
+  } else {
+    // Enter: start the new line from plain text; the placeholder character is removed again.
+    selection.collapse(after, 1);
+    requestAnimationFrame(() => { if (after.isConnected && after.data === '\u200b') after.remove(); else if (after.isConnected) after.data = after.data.replace('\u200b', ''); });
+  }
 }
 function linkify(text, before = text.length) {
   const match = /(?:^|\s)((?:https?:\/\/|www\.)[^\s<>]+)$/i.exec(text.slice(0, before).trimEnd());
@@ -1095,6 +1124,7 @@ $('folderForm').onsubmit = event => {
   });
 };
 for (const id of ['title', 'folder', 'tagInput']) $(id).addEventListener('input', changes);
+$('body').addEventListener('beforeinput', event => { if (event.target === $('body')) typeAfterMark(event); });
 $('body').addEventListener('input', event => {
   if (event.target !== $('body')) return;
   if (event instanceof InputEvent && event.isComposing) return;

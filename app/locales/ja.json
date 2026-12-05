@@ -132,7 +132,6 @@
  "installAdd": "アプリとしてインストール",
  "cloudWelcomeWeb": "Plain Notes へのログインは不要です。表示されているノートはこの端末のこのブラウザの保存領域にだけ保存され、どこにも送信されません。ほかの端末で使うには、ご自分の Google ドライブを接続してください。",
  "storageWhereLabel": "ノートの保存場所",
- "storageBrowser": "この端末、このブラウザの保存領域の中。データはあなたのものです。",
  "driveNotConnected": "オフ — ノートはこの端末にだけあります。",
  "installApp": "アプリとして使う",
  "installHelp": "Plain Notes を専用のウィンドウで開き、デスクトップやホーム画面にアイコンを置きます。",

@@ -21,7 +21,7 @@ const PATH_KEY = 'plainNotesPath';
 const ROLE_KEY = 'plainNotesRole';
 const NAME_KEY = 'plainNotesFolder';
 const SIMPLE_LIMIT = 5 * 1024 * 1024;
-export const LEGACY = ['notes', 'files', 'folders'];
+const LEGACY = ['notes', 'files', 'folders'];
 const PLACES = /** @type {const} */ ([['attachments', 'Attachments'], ['trash', 'Trash'], ['data', '.plain-notes']]);
 
 /**
@@ -70,11 +70,12 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
   }
   const quote = value => "'" + String(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'") + "'";
   const has = (key, value) => 'appProperties has { key=' + quote(key) + ' and value=' + quote(value) + ' }';
+  /** Every file matching q, oldest first, so all devices pick the same one of any duplicates. */
   async function list(q) {
     const files = [];
     let pageToken = '';
     do {
-      const params = new URLSearchParams({q, pageSize: '1000', spaces: 'drive',
+      const params = new URLSearchParams({q, pageSize: '1000', spaces: 'drive', orderBy: 'createdTime',
         fields: 'nextPageToken,files(id,name,md5Checksum,size,mimeType,parents,appProperties)'});
       if (pageToken) params.set('pageToken', pageToken);
       const page = await (await call('/drive/v3/files?' + params)).json();

@@ -496,3 +496,19 @@ test('a note deleted by mistake can be restored from Drive\'s trash and comes ba
     assert.equal(pc.vault.get(note.id).body, 'keep this');
   } finally { await drive.close(); }
 });
+
+test('when two devices each made a Plain Notes folder, every device uses the oldest one', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc'), phone = await device(drive, 'phone');
+    await pc.vault.create({title: 'From the computer', body: 'one'});
+    await pc.sync();
+    // A second Plain Notes folder, made a moment later, whose id happens to sort first.
+    drive.files.set('a0', {created: 1e9, id: 'a0', name: 'Plain Notes', mimeType: 'application/vnd.google-apps.folder', parents: [], appProperties: {plainNotesVault: '1'}});
+    await phone.vault.create({title: 'From the phone', body: 'two'});
+    await phone.sync();
+    await pc.sync();
+    assert.deepEqual(pc.list().map(note => note.title).sort(), ['From the computer', 'From the phone']);
+    assert.deepEqual(phone.list().map(note => note.title).sort(), ['From the computer', 'From the phone']);
+  } finally { await drive.close(); }
+});

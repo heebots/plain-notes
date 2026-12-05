@@ -58,7 +58,7 @@ async function openDatabase() {
  * An attachment kept only in Google Drive is a placeholder: its index entry is marked
  * `stub` and its record has no bytes until it is opened.
  */
-export async function deviceStorage(database) {
+async function deviceStorage(database) {
   const db = database || await openDatabase();
   const store = (name, mode = 'readonly') => db.transaction(name, mode).objectStore(name);
   const both = () => {
@@ -68,19 +68,20 @@ export async function deviceStorage(database) {
     })};
   };
   const hashOf = (path, bytes) => path.startsWith('files/') ? path.slice(6) : sha256Hex(bytes);
+  /** Keys and values read in one transaction, so a write from another tab cannot fall between them. */
+  const pairs = async (name, range) => {
+    const source = store(name);
+    const [keys, values] = await Promise.all([request(source.getAllKeys(range)), request(source.getAll(range))]);
+    return keys.map((key, at) => [String(key), values[at]]);
+  };
   return {
     /** Records whose path starts with prefix, with their bytes. */
     async entries(prefix) {
-      const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
-      const paths = await request(store('files').getAllKeys(range));
-      const values = await request(store('files').getAll(range));
-      return paths.map((path, at) => [String(path), values[at]]);
+      return pairs('files', IDBKeyRange.bound(prefix, prefix + '\uffff'));
     },
     /** Every path with its hash and size, without reading any file. @returns {Promise<Map<string, {hash: string, size: number, stub?: boolean}>>} */
     async index() {
-      const paths = await request(store('index').getAllKeys());
-      const values = await request(store('index').getAll());
-      return new Map(paths.map((path, at) => [String(path), values[at]]));
+      return new Map(await pairs('index'));
     },
     async info(path) { return (await request(store('index').get(path))) || null; },
     async get(path) { return (await request(store('files').get(path))) || null; },
@@ -114,10 +115,7 @@ export async function deviceStorage(database) {
     },
     /** Sync bookkeeping, one small record per file (b:<path> last synced, r:<path> in Drive). */
     async syncEntries(prefix = '') {
-      const range = prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : undefined;
-      const keys = await request(store('sync').getAllKeys(range));
-      const values = await request(store('sync').getAll(range));
-      return new Map(keys.map((key, at) => [String(key), values[at]]));
+      return new Map(await pairs('sync', prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : undefined));
     },
     async syncEntry(key) { return (await request(store('sync').get(key))) ?? null; },
     async writeSyncEntries(puts, deletes) {
@@ -272,13 +270,15 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
     async applyToNotes({ids, action, value}) {
       if (!Array.isArray(ids) || !ids.length) throw problem(400, 'Select between 1 and 10,000 valid notes');
       if (!['favorites', 'trash', 'folder', 'tag'].includes(action)) throw problem(400, 'Unknown note action');
+      const tag = String(value ?? '').trim().slice(0, 80);
+      if (action === 'tag' && !tag) throw problem(400, 'Enter a tag');
       let changed = 0, skipped = 0;
       for (const id of new Set(ids)) {
         const note = notes.get(id);
         if (!note || note.deleted || note.fileConflict) { skipped++; continue; }
         const patch = action === 'trash' ? {deleted: true} : action === 'favorites' ? (note.favorite ? null : {favorite: true})
           : action === 'folder' ? (note.folder === folderName(value) ? null : {folder: folderName(value)})
-          : (note.tags.includes(value) ? null : {tags: [...note.tags, String(value).trim().slice(0, 80)]});
+          : (note.tags.includes(tag) ? null : {tags: [...note.tags, tag]});
         if (!patch) continue;
         await writeUpdate(note, patch);
         changed++;
@@ -401,7 +401,7 @@ export function wireStorage(storage, announce = () => {}) {
   let mirror = null;
   for (const name of ['put', 'putStub', 'delete']) {
     const original = storage[name].bind(storage);
-    storage[name] = async (path, ...rest) => { const result = await original(path, ...rest); announce(path); mirror.queue(path); return result; };
+    storage[name] = async (path, ...rest) => { const result = await original(path, ...rest); announce(path); mirror?.queue(path); return result; };
   }
   storage.get = async path => {
     const record = await raw.get(path);
