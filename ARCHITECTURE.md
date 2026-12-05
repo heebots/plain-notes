@@ -20,7 +20,7 @@ Plain Notes is a static web app: HTML, CSS and JavaScript modules with no runtim
 
 ## Storage
 
-IndexedDB has three stores: `files` (path → bytes and hash), `index` (path → hash and size, small) and `meta` (preferences, sync state). At start the app reads only `notes/` and `folders/` records; attachments are read when opened or exported. Listing files for sync and counting space use `index`, so neither reads any file. An attachment kept only in Google Drive is a placeholder: its `index` entry is marked `stub`, its record has no bytes, and opening it downloads it from Drive (checked against its SHA-256 name) and keeps it. Databases from earlier versions are indexed once, one record at a time, when the new version first opens.
+IndexedDB has four stores: `files` (path → bytes and hash), `index` (path → hash and size, small), `sync` (one small record per file: `b:<path>` as last synced, `r:<path>` as in Drive, written as a diff) and `meta` (preferences, the rest of the sync state). At start the app reads only `notes/` and `folders/` records; attachments are read when opened or exported. Listing files for sync and counting space use `index`, so neither reads any file. An attachment kept only in Google Drive is a placeholder: its `index` entry is marked `stub`, its record has no bytes, and opening it downloads it from Drive (checked against its SHA-256 name) and keeps it. Databases from earlier versions are indexed once, one record at a time, when the new version first opens.
 
 The vault in IndexedDB uses the same layout as a ZIP backup:
 
@@ -34,7 +34,7 @@ The browser can clear site storage under pressure or when the user clears site d
 
 ## Offline and install
 
-`build-web-app.mjs` writes `manifest.webmanifest` (standalone display, icons, `share_target`) and `sw.js`, a service worker that caches the app's files under a versioned cache name and serves them cache-first. The app therefore opens offline, and a new version replaces the cache on the next visit. When a new version is installed while the app is open, the page shows **A new version of Plain Notes is ready** with a Reload button, which saves the open note first. The page checks for a new version hourly and when it becomes visible again. `share_target` uses GET with `share-title`, `share-text` and `share-url`. The app reads them, removes them from the address bar and opens the capture dialog.
+`build-web-app.mjs` writes `manifest.webmanifest` (standalone display, icons, `share_target`) and `sw.js`, a service worker that caches the app's files under a versioned cache name and serves them cache-first. Every cached file carries its content hash, so installing a new version copies unchanged files from the previous cache and downloads only changed ones. Language files (`locales/`) are cached when first used, not at install. The app therefore opens offline, and a new version replaces the cache on the next visit. When a new version is installed while the app is open, the page shows **A new version of Plain Notes is ready** with a Reload button, which saves the open note first. The page checks for a new version hourly and when it becomes visible again. `share_target` uses GET with `share-title`, `share-text` and `share-url`. The app reads them, removes them from the address bar and opens the capture dialog.
 
 ## Import and export
 

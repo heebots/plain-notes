@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0-alpha.4
+
+A check for anything that used more data or storage than needed:
+
+- **Updates download only what changed.** Each file of the app is cached with its content hash. A new version reuses unchanged files from the previous one; before, every update downloaded the whole app (about 700 KB).
+- **Languages download when chosen.** The 21 language files (320 KB) are no longer downloaded by everyone at install.
+- **Fewer update checks.** Returning to the app checks for a new version at most every 15 minutes, instead of on every tab switch.
+- **Sync bookkeeping is written as a diff.** It used to be one record of about 1 MB for 2,700 files, rewritten after every change and read every 5 seconds for the status display. It is now one small record per file, and only changed records are written. A quiet sync writes nothing.
+- **Removed attachments are cleaned up.** An attachment taken out of a note (and used by no other note) is deleted from the device and from Drive. Before, it stayed in both places forever.
+- **Exports don't fill the device.** Attachments that are only in Drive are downloaded for an export without being kept. Importing a Plain Notes backup no longer downloads attachments just to check they exist.
+
 ## 0.5.0-alpha.3
 
 - **Ready for gigabytes of notes and attachments.**

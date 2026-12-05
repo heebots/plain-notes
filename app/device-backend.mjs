@@ -24,13 +24,15 @@ function request(operation) {
 async function openDatabase() {
   // Version 2 adds a small index (path -> hash and size) so the app can list its files,
   // count space and sync without reading every attachment.
-  const opening = indexedDB.open('plain-notes', 2);
+  const opening = indexedDB.open('plain-notes', 3);
   opening.onupgradeneeded = event => {
     const db = opening.result;
     if (event.oldVersion < 1) {
       db.createObjectStore('files');
       db.createObjectStore('meta');
     }
+    // Version 3 keeps sync bookkeeping per file, so a sync writes only what changed.
+    if (event.oldVersion < 3) db.createObjectStore('sync');
     if (event.oldVersion < 2) {
       const index = db.createObjectStore('index');
       if (event.oldVersion >= 1) {
@@ -107,8 +109,24 @@ export async function deviceStorage(database) {
       else await request(store('meta', 'readwrite').put(value, key));
       return value;
     },
+    /** Sync bookkeeping, one small record per file (b:<path> last synced, r:<path> in Drive). */
+    async syncEntries() {
+      const keys = await request(store('sync').getAllKeys());
+      const values = await request(store('sync').getAll());
+      return new Map(keys.map((key, at) => [String(key), values[at]]));
+    },
+    async syncEntry(key) { return (await request(store('sync').get(key))) ?? null; },
+    async writeSyncEntries(puts, deletes) {
+      if (!puts.length && !deletes.length) return;
+      const tx = db.transaction('sync', 'readwrite');
+      const sync = tx.objectStore('sync');
+      for (const [key, value] of puts) sync.put(value, key);
+      for (const key of deletes) sync.delete(key);
+      await new Promise((resolve, reject) => { tx.oncomplete = () => resolve(undefined); tx.onerror = () => reject(tx.error); });
+    },
+    async clearSync() { await request(store('sync', 'readwrite').clear()); },
     async clear() {
-      for (const name of ['files', 'index', 'meta']) await request(store(name, 'readwrite').clear());
+      for (const name of ['files', 'index', 'meta', 'sync']) await request(store(name, 'readwrite').clear());
     },
   };
 }
@@ -219,7 +237,13 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
       const previous = get(id);
       if (previous.fileConflict) throw problem(409, 'Copy this file to a new note before editing');
       if (typeof revision !== 'string' || previous.revision !== revision) throw problem(409, 'The file changed on disk');
-      return writeUpdate(previous, patch);
+      const saved = await writeUpdate(previous, patch);
+      // Attachments this note no longer uses are removed, unless another note still uses them.
+      const used = note => new Set([...note.attachments.map(file => file.hash), ...[...note.body.matchAll(/[a-f0-9]{64}/g)].map(match => match[0])]);
+      const now = used(saved);
+      const dropped = [...used(previous)].filter(hash => !now.has(hash));
+      if (dropped.length) await collect(dropped);
+      return saved;
     },
     async deleteForever(id, revision) {
       const note = get(id);
@@ -263,14 +287,16 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
       if (!known || known.stub) await storage.put('files/' + hash, bytes);
       return {name: safeName(name), hash};
     },
-    async readFile(hash) {
+    async hasFile(hash) { return hashPattern.test(hash) && Boolean(await storage.info('files/' + hash)); },
+    /** @param {string} hash @param {{keep?: boolean}} [options] keep: store a Drive-only attachment once downloaded */
+    async readFile(hash, {keep = true} = {}) {
       const record = hashPattern.test(hash) ? await storage.get('files/' + hash) : null;
       if (!record) throw problem(404, 'Attachment unavailable');
       if (record.bytes) return record.bytes;
       // Only in Google Drive: download it once, check it, and keep it on this device.
       const bytes = await fetchMissing?.(hash).catch(() => null);
       if (!bytes || sha256Hex(bytes) !== hash) throw problem(503, 'This attachment is in Google Drive and could not be downloaded right now.');
-      if ((await storage.info('files/' + hash))?.stub) await storage.put('files/' + hash, bytes);
+      if (keep && (await storage.info('files/' + hash))?.stub) await storage.put('files/' + hash, bytes);
       return bytes;
     },
   };
@@ -283,15 +309,57 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
 export function driveAttachmentFetcher(storage, client) {
   return async hash => {
     const drive = client();
-    const state = drive && await storage.meta('syncState');
+    if (!drive || !(await storage.meta('syncState'))) return null;
     const path = 'files/' + hash;
-    const id = state?.remote?.[path]?.id || state?.base?.[path]?.id;
+    const id = (await storage.syncEntry('r:' + path))?.id || (await storage.syncEntry('b:' + path))?.id;
     return id ? drive.download(id) : null;
   };
 }
 
 /** The vault as the sync engine sees it (app/sync-core.mjs): files by path, plus sync state. */
 export function vaultSyncStore(storage, vault) {
+  // The per-file bookkeeping is kept in memory between syncs and written as a diff: only
+  // entries that changed since the last save. A generation number tells this tab when
+  // another tab saved in between, so it reads the entries again.
+  /** @type {{generation: number, base: Record<string, any>, remote: Record<string, any>} | null} */
+  let cache = null;
+  /** @type {Map<string, string>} key -> JSON as last written */
+  let written = new Map();
+  async function loadState() {
+    const meta = await storage.meta('syncState');
+    if (!meta) { cache = null; written = new Map(); return null; }
+    // Saved by an earlier version, with everything in one record: used once, then split.
+    if (meta.base || meta.remote) { cache = null; written = new Map(); return meta; }
+    if (!cache || cache.generation !== meta.generation) {
+      const base = {}, remote = {};
+      written = new Map();
+      for (const [key, value] of await storage.syncEntries()) {
+        (key.startsWith('b:') ? base : remote)[key.slice(2)] = value;
+        written.set(key, JSON.stringify(value));
+      }
+      cache = {generation: meta.generation, base, remote};
+    }
+    return {...meta, base: structuredClone(cache.base), ...(meta.hasRemote ? {remote: structuredClone(cache.remote)} : {})};
+  }
+  async function saveState(state) {
+    const {base = {}, remote, ...rest} = state || {};
+    const puts = [], deletes = [], seen = new Set();
+    for (const [prefix, entries] of /** @type {const} */ ([['b:', base], ['r:', remote || {}]])) {
+      for (const [path, value] of Object.entries(entries)) {
+        const key = prefix + path, json = JSON.stringify(value);
+        seen.add(key);
+        if (written.get(key) !== json) { puts.push([key, value]); written.set(key, json); }
+      }
+    }
+    // Remote entries are only replaced when the state carries them.
+    for (const key of written.keys()) if (!seen.has(key) && (key.startsWith('b:') || remote)) { deletes.push(key); }
+    for (const key of deletes) written.delete(key);
+    await storage.writeSyncEntries(puts, deletes);
+    const generation = ((await storage.meta('syncState'))?.generation || 0) + 1;
+    const hasRemote = Boolean(remote) || Boolean(cache && Object.keys(cache.remote).length);
+    await storage.meta('syncState', {...rest, generation, hasRemote});
+    cache = {generation, base: structuredClone(base), remote: remote ? structuredClone(remote) : cache?.remote || {}};
+  }
   return {
     async list() {
       const result = new Map();
@@ -310,8 +378,8 @@ export function vaultSyncStore(storage, vault) {
       for (const note of vault.notes.values()) for (const file of note.attachments) if (file.hash === hash) return file.name;
       return '';
     },
-    loadState: () => storage.meta('syncState'),
-    saveState: state => storage.meta('syncState', state),
+    loadState,
+    saveState,
   };
 }
 
@@ -445,7 +513,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       // Free up space: attachments safely in Google Drive become placeholders again and are
       // downloaded the next time they are opened.
       if (running) await running;
-      const state = await storage.meta('syncState');
+      const state = await syncStore.loadState();
       if (!(await connected()) || !state?.remote) throw problem(409, 'Connect Google Drive and sync first.');
       let released = 0, bytes = 0;
       for (const [path, entry] of await storage.index()) {
@@ -472,6 +540,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       }
       await storage.meta('driveConnected', null);
       await storage.meta('syncState', null);
+      await storage.clearSync();
       tokens?.signOut();
       accessToken = '';
       status = {lastSync: '', lastError: '', summary: null};
