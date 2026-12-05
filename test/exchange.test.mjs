@@ -341,8 +341,8 @@ test('Markdown export: folders, readable names, and tags and dates that come bac
   const {vault} = await memoryVault();
   const {vault: restored} = await memoryVault();
   const picture = await vault.addFile('photo.png', bytes('png'));
-  await vault.create({title: 'Plan', folder: 'Trips/Busan', tags: ['travel', 'summer'], favorite: true, body: '![photo](attachment:' + picture.hash + ')', attachments: [picture]});
-  await vault.create({title: 'Plan', folder: 'Trips/Busan', body: 'second note with the same title'});
+  await vault.create({title: 'Plan', folder: 'Trips/Busan', tags: ['travel', 'summer'], favorite: true, created: '2024-01-01T00:00:00.000Z', body: '![photo](attachment:' + picture.hash + ')', attachments: [picture]});
+  await vault.create({title: 'Plan', folder: 'Trips/Busan', body: 'second note with the same title', created: '2024-02-01T00:00:00.000Z'});
   await vault.create({title: 'Inbox note', body: 'loose'});
   await vault.createFolder('Empty');
   const files = await unzip((await exported(vault, undefined, 'md')).bytes);

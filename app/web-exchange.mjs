@@ -228,7 +228,9 @@ export async function exportFromVault(vault, ids, format = 'zip') {
     return candidate;
   };
   const files = new Map();
-  for (const note of notes) {
+  // Oldest first, so the same notes get the same file names in every export.
+  const ordered = [...notes].sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id).localeCompare(String(b.id)));
+  for (const note of ordered) {
     const folder = (note.folder || '').split('/').map(part => namePart(part.trim())).filter(part => part && part !== 'file').join('/');
     const depth = folder ? folder.split('/').length : 0;
     const paths = new Map();
