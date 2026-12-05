@@ -3,7 +3,7 @@
 ## 0.4.0-alpha.2
 
 - **Faster, visible sync for large vaults.** Sync works on four files at once, retries Google's rate limits with backoff, saves its progress every 15 seconds (an interrupted first sync continues instead of starting over), and shows progress ("Syncing… 340 / 2,697 files", and a percentage in the sidebar). Closing the Windows app's window waits for a running sync to finish. Browser sign-in requests can no longer hang.
-- **Clearer screens.** The first-run screen and the empty notes view say that no Plain Notes sign-in is needed and that notes are stored in this browser; Settings shows where your notes are; sync status lines are labelled "Status"; the Drive deletion option says plainly what it deletes. "Install app" became "Desktop shortcut" with a button that always works (install prompt, or the steps for your browser).
+- **Clearer screens.** The first-run screen and the empty notes view say that no Plain Notes sign-in is needed and that notes are saved on this device (in the browser's storage), with "Saved on this device" in the status bar; Settings shows where your notes are; sync status lines are labelled "Status"; the Drive deletion option says plainly what it deletes. "Install app" became "Desktop shortcut" with a button that always works (install prompt, or the steps for your browser).
 
 ## 0.4.0-alpha.1
 

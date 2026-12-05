@@ -8,9 +8,9 @@
 
 Open **[heebots.github.io/plain-notes/app](https://heebots.github.io/plain-notes/app/)** and choose **Install app** (Chrome or Edge on Windows, Mac, Linux and Android; on iPhone and iPad, Safari → Share → **Add to Home Screen**). It gets its own icon and window without an address bar, opens offline, and updates itself. It runs in your browser — nothing to download, no installer for Windows to block.
 
-- Notes are stored in that browser on that device. Without sync, clearing the browser's site data deletes them, so turn on **Sync with Google Drive** or export a ZIP backup now and then; the app reminds you. Installing the app (or adding it to the Home Screen) keeps Safari from clearing its storage.
+- Notes are saved **on your device** (inside that browser's storage), not on a website or server. Without sync, clearing the browser's site data deletes them, so turn on **Sync with Google Drive** or export a ZIP backup now and then; the app reminds you. Installing the app (or adding it to the Home Screen) keeps Safari from clearing its storage.
 - Google sign-in in the browser lasts about an hour at a time. Sync continues quietly while Google allows it; when Google wants you to confirm, the sync status shows **Check sync** and one tap on **Sync now** continues.
-- Uninstall it like any other app (Windows Settings → Apps, or long-press the icon on a phone). The notes in that browser go with it; the copy in your Drive stays until you delete it.
+- Uninstall it like any other app (Windows Settings → Apps, or long-press the icon on a phone). The notes saved on that device go with it; the copy in your Drive stays until you delete it.
 
 The Android APK on the release page is the same app as a native wrapper, for people who prefer an APK.
 

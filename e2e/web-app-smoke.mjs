@@ -101,7 +101,7 @@ try {
 
   // Google Drive sync, then everything survives a reload.
   await page.locator('#settings').click();
-  await wait('#deviceStorageText', 'In this browser on this device');
+  await wait('#deviceStorageText', 'On this device');
   await wait('#driveSettingsStatus', 'Off');
   assert.equal(await page.locator('#installApp').isVisible(), true);
   await page.locator('#installApp').click();
