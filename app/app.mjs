@@ -987,6 +987,7 @@ function formatText(tool) {
   bodyChanges();
 }
 
+const LARGE_ZIP = 300 * 1024 * 1024;
 function packageFiles(files) {
   const manifest = new TextEncoder().encode(JSON.stringify(files.map(file => ({path: file.webkitRelativePath || file.name, size: file.size}))));
   const header = new Uint8Array(4);
@@ -1010,7 +1011,10 @@ async function importSelection(files, isFolder = false) {
     const errors = [];
     for (const batch of batches) {
       try {
-        const output = await api(isFolder ? 'import-batch?notebooks=1' : 'import-batch', {method: 'POST', raw: packageFiles(batch)});
+        // A large single ZIP is restored piece by piece instead of being read into memory at once.
+        const large = batch.length === 1 && /\.zip$/i.test(batch[0].name) && batch[0].size > LARGE_ZIP;
+        const output = large ? await api('restore-backup', {method: 'POST', raw: batch[0]})
+          : await api(isFolder ? 'import-batch?notebooks=1' : 'import-batch', {method: 'POST', raw: packageFiles(batch)});
         imported += output.imported;
         folders += output.folders || 0;
         unchanged += output.unchanged || 0;
@@ -1314,6 +1318,9 @@ $('format').addEventListener('click', event => {
   closeToolMenus();
 });
 $('favorite').onclick = () => void run(() => patchActive({favorite: !active.favorite}));
+// Print the open note; the browser's print window also offers Save as PDF.
+$('printNote').onclick = () => { $('printTitle').textContent = $('title').value || t('untitled'); window.print(); };
+addEventListener('beforeprint', () => { $('printTitle').textContent = $('title').value || t('untitled'); });
 $('trash').onclick = () => void run(async () => {
   const deleted = !active.deleted;
   await patchActive({deleted});

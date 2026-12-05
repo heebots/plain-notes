@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { importIntoVault, exportFromVault, readBatch } from '../app/web-exchange.mjs';
-import { unzip, zip, archivePath } from '../app/web-zip.mjs';
+import { importIntoVault, exportFromVault, readBatch, restoreBackup } from '../app/web-exchange.mjs';
+import { unzip, zip, zipBuilder, openZip, archivePath } from '../app/web-zip.mjs';
 import { md5Hex } from '../app/md5.mjs';
 import { decodeTableCell, readTableBlock, writeTableBlock } from '../app/table-format.mjs';
 import { cleanRichMarkup, richPrefix } from '../app/rich-format.mjs';
@@ -391,4 +391,26 @@ test('a text attachment comes back as an attachment, not as a note of its own', 
   const [note] = back.list('');
   assert.equal(note.folder, 'Work');
   assert.equal(new TextDecoder().decode(await back.readFile(note.attachments[0].hash)), 'attached text');
+});
+
+test('a large backup is restored file by file from the File itself, ZIP64 included', async () => {
+  const {vault} = await memoryVault();
+  const picture = await vault.addFile('photo.png', bytes('png bytes'));
+  await vault.create({title: 'Big trip', folder: 'Trips', body: '![photo](attachment:' + picture.hash + ')', attachments: [picture]});
+  await vault.createFolder('Empty');
+  // Rebuild the backup as ZIP64, as an export over 4 GB is written.
+  const builder = zipBuilder({zip64: true});
+  for (const [name, data] of await unzip((await exported(vault, undefined, 'zip')).bytes)) builder.add(name, data);
+  const file = builder.finish();
+  assert.deepEqual((await openZip(file)).map(entry => entry.name).sort().slice(0, 1), ['files/' + picture.hash]);
+  const {vault: fresh} = await memoryVault();
+  assert.deepEqual(await restoreBackup(fresh, file), {imported: 1, folders: 1});
+  const [note] = fresh.list('');
+  assert.equal(note.folder, 'Trips');
+  assert.deepEqual(await fresh.readFile(picture.hash), bytes('png bytes'));
+  assert.ok(fresh.folders().includes('Empty'));
+  // Restoring into the vault it came from changes nothing.
+  assert.deepEqual(await restoreBackup(vault, file), {imported: 0, folders: 1, unchanged: 1});
+  // Anything other than a Plain Notes backup is refused with a clear reason.
+  await assert.rejects(restoreBackup(fresh, new Blob([await zipBytes(new Map([['Notion/page.md', bytes('# Page')]]))])), {status: 413});
 });

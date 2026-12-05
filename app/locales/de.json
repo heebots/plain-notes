@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Notizen in einem Ordner auf diesem Computer speichern?",
  "importUnchanged": "{n} waren bereits vorhanden und bleiben unverändert.",
  "importMissing": "{n} Anhänge fehlten in der Datei; die betroffenen Notizen wurden ohne sie importiert.",
- "exportMissing": "Heruntergeladen, aber {n} Anhänge konnten nicht aufgenommen werden. Wenn sie nur in Google Drive liegen, verbinde dich mit dem Internet und exportiere erneut."
+ "exportMissing": "Heruntergeladen, aber {n} Anhänge konnten nicht aufgenommen werden. Wenn sie nur in Google Drive liegen, verbinde dich mit dem Internet und exportiere erneut.",
+ "printNote": "Drucken / PDF",
+ "printNoteHelp": "Diese Notiz drucken oder als PDF speichern"
 }

@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Simpan catatan di folder pada komputer ini?",
  "importUnchanged": "{n} sudah ada dan dibiarkan apa adanya.",
  "importMissing": "{n} lampiran tidak ada di file, jadi catatan tersebut masuk tanpa lampiran itu.",
- "exportMissing": "Sudah diunduh, tetapi {n} lampiran tidak dapat disertakan. Jika hanya tersimpan di Google Drive, sambungkan ke internet lalu ekspor lagi."
+ "exportMissing": "Sudah diunduh, tetapi {n} lampiran tidak dapat disertakan. Jika hanya tersimpan di Google Drive, sambungkan ke internet lalu ekspor lagi.",
+ "printNote": "Cetak / PDF",
+ "printNoteHelp": "Cetak catatan ini atau simpan sebagai PDF"
 }

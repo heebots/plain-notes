@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Zapisywać notatki w folderze na tym komputerze?",
  "importUnchanged": "{n} już tu było i pozostawiono bez zmian.",
  "importMissing": "W pliku brakowało {n} załączników, więc te notatki zostały zaimportowane bez nich.",
- "exportMissing": "Pobrano, ale nie udało się dołączyć {n} załączników. Jeśli są tylko na Dysku Google, połącz się z internetem i wyeksportuj ponownie."
+ "exportMissing": "Pobrano, ale nie udało się dołączyć {n} załączników. Jeśli są tylko na Dysku Google, połącz się z internetem i wyeksportuj ponownie.",
+ "printNote": "Drukuj / PDF",
+ "printNoteHelp": "Wydrukuj tę notatkę lub zapisz ją jako PDF"
 }

@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Enregistrer vos notes dans un dossier de cet ordinateur ?",
  "importUnchanged": "{n} étaient déjà là et n'ont pas été modifiées.",
  "importMissing": "{n} pièces jointes manquaient dans le fichier : ces notes ont été importées sans elles.",
- "exportMissing": "Téléchargé, mais {n} pièces jointes n'ont pas pu être incluses. Si elles ne sont que dans Google Drive, connectez-vous à Internet et exportez à nouveau."
+ "exportMissing": "Téléchargé, mais {n} pièces jointes n'ont pas pu être incluses. Si elles ne sont que dans Google Drive, connectez-vous à Internet et exportez à nouveau.",
+ "printNote": "Imprimer / PDF",
+ "printNoteHelp": "Imprimer cette note ou l’enregistrer en PDF"
 }
