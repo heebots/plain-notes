@@ -9,8 +9,8 @@ jobs:
   checks:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
       - run: npm ci
@@ -26,7 +26,7 @@ jobs:
     needs: checks
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: choco install innosetup --no-progress -y
       - name: Prepare code signing certificate
         shell: pwsh
@@ -70,7 +70,7 @@ jobs:
       - name: Upload the uninstaller for signing
         id: uninstaller
         if: steps.signpath.outputs.enabled == 'True'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: windows-unsigned-uninstaller
           path: ${{ runner.temp }}/sign-capture/*.exe
@@ -103,7 +103,7 @@ jobs:
       - name: Upload the unsigned installer for signing
         id: unsigned
         if: steps.signpath.outputs.enabled == 'True'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: windows-unsigned-installer
           path: ${{ steps.rebuilt.outputs.setup }}
@@ -129,7 +129,7 @@ jobs:
           Copy-Item -LiteralPath $signed.FullName -Destination $target -Force
           $checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
           "$checksum  $(Split-Path -Leaf $target)" | Set-Content -LiteralPath ($target + '.sha256') -Encoding Ascii
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.*
@@ -138,15 +138,15 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: '8.9'
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
       - run: node scripts/build-android-assets.mjs
@@ -170,7 +170,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           cp android/app/build/outputs/apk/release/app-release.apk "dist/Plain-Notes-$version-android.apk"
           (cd dist && sha256sum "Plain-Notes-$version-android.apk" > "Plain-Notes-$version-android.apk.sha256")
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist/*
@@ -183,15 +183,15 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v6
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: release
           merge-multiple: true
       # Anyone can check that a download was built here from this commit:
       #   gh attestation verify <file> --repo heebots/plain-notes
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             release/*.exe
