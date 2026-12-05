@@ -229,5 +229,6 @@
  "folderMoveAsk": "Przenieść notatki do „{name}”? Plain Notes skopiuje tam wszystko, sprawdzi każdą kopię, a potem usunie swoje pliki ze starego folderu. Pliki dodane przez Ciebie do starego folderu zostaną.",
  "folderMoved": "Twoje notatki są teraz w „{name}”. Plain Notes usunął swoje kopie ze starego folderu.",
  "folderMoveLeft": "Nie udało się przenieść {n} plików; nadal są w starym folderze.",
- "folderNested": "Wybierz folder, który nie leży w obecnym folderze notatek i go nie zawiera."
+ "folderNested": "Wybierz folder, który nie leży w obecnym folderze notatek i go nie zawiera.",
+ "driveDeletedKept": "Usunięto zsynchronizowane notatki zapisane przez Plain Notes na Dysku Google. Folder „Plain Notes” nadal jest na Dysku, bo zawiera też pliki, których Plain Notes nie utworzył; usuń je na Dysku Google, jeśli ich nie potrzebujesz. Notatki na tym urządzeniu się nie zmieniły."
 }

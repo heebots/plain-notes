@@ -512,3 +512,26 @@ test('when two devices each made a Plain Notes folder, every device uses the old
     assert.deepEqual(phone.list().map(note => note.title).sort(), ['From the computer', 'From the phone']);
   } finally { await drive.close(); }
 });
+
+test('deleting the synced notes removes Plain Notes files one by one and keeps files it did not create', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc');
+    const photo = await pc.vault.addFile('photo.png', bytes('png'));
+    await pc.vault.create({title: 'Trip', folder: 'Travel', body: '![p](attachment:' + photo.hash + ')', attachments: [photo]});
+    await pc.vault.create({title: 'Loose', body: 'x'});
+    await pc.sync();
+    const root = [...drive.files.values()].find(file => file.appProperties?.plainNotesVault === '1');
+    const travel = [...drive.files.values()].find(file => file.name === 'Travel');
+    // A file the person put in the Travel folder in Drive: Plain Notes cannot see or delete it.
+    drive.files.set('mine', {created: 1e9, id: 'mine', name: 'my scan.pdf', mimeType: 'application/pdf', parents: [travel.id], foreign: true, data: Buffer.from('pdf')});
+    assert.deepEqual(await pc.drive.removeVault(), {removed: 0, kept: 1});
+    const left = [...drive.files.values()].map(file => file.name).sort();
+    assert.deepEqual(left, ['Plain Notes', 'Travel', 'my scan.pdf'], 'only the person\'s file and the folders holding it remain');
+    assert.ok(drive.files.has(root.id));
+    // Without such files, the whole folder goes.
+    drive.files.delete('mine');
+    assert.deepEqual(await pc.drive.removeVault(), {removed: 1, kept: 0});
+    assert.equal(drive.files.size, 0);
+  } finally { await drive.close(); }
+});

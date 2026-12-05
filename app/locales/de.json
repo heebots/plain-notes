@@ -229,5 +229,6 @@
  "folderMoveAsk": "Notizen nach „{name}“ verschieben? Plain Notes kopiert alles dorthin, prüft jede Kopie und entfernt dann seine Dateien aus dem alten Ordner. Dateien, die du selbst in den alten Ordner gelegt hast, bleiben.",
  "folderMoved": "Deine Notizen liegen jetzt in „{name}“. Plain Notes hat seine Kopien aus dem alten Ordner entfernt.",
  "folderMoveLeft": "{n} Dateien konnten nicht verschoben werden und liegen noch im alten Ordner.",
- "folderNested": "Wähle einen Ordner, der nicht in deinem aktuellen Notizordner liegt und ihn nicht enthält."
+ "folderNested": "Wähle einen Ordner, der nicht in deinem aktuellen Notizordner liegt und ihn nicht enthält.",
+ "driveDeletedKept": "Die synchronisierten Notizen, die Plain Notes in Google Drive abgelegt hat, wurden gelöscht. Der Ordner „Plain Notes“ ist noch in deinem Drive, weil er auch Dateien enthält, die nicht von Plain Notes stammen; lösche sie in Google Drive, wenn du sie nicht brauchst. Die Notizen auf diesem Gerät sind unverändert."
 }

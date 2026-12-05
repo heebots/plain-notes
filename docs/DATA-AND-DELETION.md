@@ -21,7 +21,7 @@ The app cannot delete exports or backups you saved yourself.
 ## Turning sync off
 
 - **Disconnect** stops sync on this device and signs it out of Google. The notes stay on this device and in Drive.
-- **Delete synced notes** first shows a confirmation that explains what happens.
+- **Delete synced notes** first shows a confirmation that explains what happens. It deletes Plain Notes' own files one by one, then its folders from the deepest up. With the `drive.file` scope the app cannot see or delete files it did not create, and Drive refuses to delete a folder that still holds such files; those files and the folders around them stay, and the app says so.
   - It permanently deletes the **Plain Notes** folder in your Drive.
   - The notes saved on this device stay, and sync turns off here.
   - Notes on your other devices stay there too, but those devices stop syncing.

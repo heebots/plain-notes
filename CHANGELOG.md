@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.15
+
+- **Delete synced notes works when the Drive folder holds other files.** Drive refused to delete the "Plain Notes" folder at once when it also held files Plain Notes did not create (files you added there, or ones an older version of the app made), and the delete stopped with an error. Plain Notes now deletes its own files one by one, then its folders from the deepest up. Folders that still hold other files stay, with those files, and the message says so.
+
 ## 0.5.0-alpha.14
 
 - **Redrawn app icon.** The same soft blue disk, drawn again with rounded corners, a light gradient, a metal shutter with its window, a label with lines, and the write-protect tab. Taskbar and tab sizes (48 px and below) use a simpler, bolder drawing so the disk stays clear. The drawings are in `assets/icon.svg` and `assets/icon-small.svg`; `node scripts/render-icons.mjs` makes the PNGs.
