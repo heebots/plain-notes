@@ -182,3 +182,92 @@ test('the upload format from the interface is read strictly', () => {
   assert.deepEqual([...entries.keys()], ['a.md', 'a (2).md']);
   assert.throws(() => readBatch(batch.subarray(0, -1)), {status: 400});
 });
+
+test('Google Keep from Takeout: checklists, labels, pins, archive, pictures; trash and .html copies skipped', async () => {
+  const {vault} = await memoryVault();
+  const keep = (fields) => JSON.stringify({color: 'DEFAULT', isTrashed: false, isPinned: false, isArchived: false, title: '', userEditedTimestampUsec: 1733400000000000, createdTimestampUsec: 1733300000000000, ...fields});
+  const archive = await zipBytes(new Map([
+    ['Takeout/Keep/Shopping.json', bytes(keep({title: 'Shopping', isPinned: true, listContent: [{text: 'Milk', isChecked: true}, {text: 'Bread\nwhole wheat', isChecked: false}],
+      labels: [{name: 'Home'}], attachments: [{filePath: 'cart.jpeg', mimetype: 'image/jpeg'}]}))],
+    ['Takeout/Keep/Shopping.html', bytes('<html><title>Shopping</title><body>duplicate</body></html>')],
+    ['Takeout/Keep/cart.jpg', bytes('jpeg bytes')],
+    ['Takeout/Keep/Idea.json', bytes(keep({textContent: 'A thought worth keeping\nsecond line', isArchived: true, annotations: [{url: 'https://example.test/read', title: 'Read this'}]}))],
+    ['Takeout/Keep/Old.json', bytes(keep({title: 'Deleted in Keep', textContent: 'gone', isTrashed: true}))],
+    ['Takeout/archive_browser.html', bytes('<html><body>Takeout index</body></html>')],
+  ]));
+  const result = await importIntoVault(vault, new Map([['takeout.zip', archive]]));
+  const notes = vault.list('');
+  const shopping = notes.find(note => note.title === 'Shopping');
+  assert.ok(shopping);
+  assert.match(shopping.body, /^- \[x\] Milk\n- \[ \] Bread whole wheat\n\n!\[cart\.jpeg\]\(attachment:[a-f0-9]{64}\)$/);
+  assert.deepEqual(shopping.tags, ['Home']);
+  assert.equal(shopping.favorite, true);
+  assert.equal(shopping.created, '2024-12-04T08:13:20.000Z');
+  assert.equal(new TextDecoder().decode(await vault.readFile(shopping.attachments[0].hash)), 'jpeg bytes');
+  const idea = notes.find(note => note.title === 'A thought worth keeping second line' || note.title.startsWith('A thought'));
+  assert.ok(idea, notes.map(note => note.title).join());
+  assert.deepEqual(idea.tags, ['Archived']);
+  assert.equal(idea.source, 'https://example.test/read');
+  assert.ok(!notes.some(note => note.title === 'Deleted in Keep'), 'Keep trash is not imported');
+  assert.ok(!notes.some(note => note.body.includes('duplicate')), 'the .html copy is skipped');
+  assert.equal(result.imported, notes.length);
+});
+
+test('Word documents: headings, emphasis, lists, links, tables and pictures', async () => {
+  const {vault} = await memoryVault();
+  const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+  const p = (inner, props = '') => '<w:p>' + (props ? '<w:pPr>' + props + '</w:pPr>' : '') + inner + '</w:p>';
+  const r = (value, props = '') => '<w:r>' + (props ? '<w:rPr>' + props + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + value + '</w:t></w:r>';
+  const documentXml = '<?xml version="1.0"?><w:document ' + w + '><w:body>' +
+    p(r('Trip plan'), '<w:pStyle w:val="Heading1"/>') +
+    p(r('We leave ') + r('Friday', '<w:b/>') + r(' and stay ') + r('two', '<w:i/>') + r(' nights &amp; more.')) +
+    p(r('Camera'), '<w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>') +
+    p(r('Charger'), '<w:numPr><w:ilvl w:val="1"/><w:numId w:val="1"/></w:numPr>') +
+    p(r('Book train'), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>') +
+    p('<w:hyperlink r:id="rId5">' + r('Timetable') + '</w:hyperlink>') +
+    '<w:tbl><w:tr><w:tc>' + p(r('Day')) + '</w:tc><w:tc>' + p(r('Place')) + '</w:tc></w:tr><w:tr><w:tc>' + p(r('Fri')) + '</w:tc><w:tc>' + p(r('Busan')) + '</w:tc></w:tr></w:tbl>' +
+    p('<w:r><w:drawing><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId6"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></w:drawing></w:r>') +
+    p('<w:del><w:r><w:delText>removed text</w:delText></w:r></w:del>' + r('# not a heading')) +
+    '</w:body></w:document>';
+  const rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId5" Type="hyperlink" Target="https://example.test/trains" TargetMode="External"/>' +
+    '<Relationship Id="rId6" Type="image" Target="media/image1.png"/></Relationships>';
+  const numberingXml = '<w:numbering ' + w + '><w:abstractNum w:abstractNumId="10"><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/></w:lvl><w:lvl w:ilvl="1"><w:numFmt w:val="bullet"/></w:lvl></w:abstractNum>' +
+    '<w:abstractNum w:abstractNumId="11"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/></w:lvl></w:abstractNum>' +
+    '<w:num w:numId="1"><w:abstractNumId w:val="10"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="11"/></w:num></w:numbering>';
+  const docx = await zipBytes(new Map([
+    ['word/document.xml', bytes(documentXml)], ['word/_rels/document.xml.rels', bytes(rels)], ['word/numbering.xml', bytes(numberingXml)],
+    ['word/media/image1.png', bytes('png bytes')], ['docProps/core.xml', bytes('<cp:coreProperties><dc:title>Weekend trip</dc:title></cp:coreProperties>')],
+  ]));
+  await importIntoVault(vault, new Map([['Trip.docx', docx]]));
+  const [note] = vault.list('');
+  assert.equal(note.title, 'Weekend trip');
+  const image = note.attachments[0];
+  assert.equal(note.body, [
+    '# Trip plan',
+    'We leave **Friday** and stay *two* nights & more.',
+    '- Camera\n  - Charger\n1. Book train',
+    '[Timetable](https://example.test/trains)',
+    '| Day | Place |\n| --- | --- |\n| Fri | Busan |',
+    '![image1.png](attachment:' + image.hash + ')',
+    '\\# not a heading',
+  ].join('\n\n'));
+  assert.equal(new TextDecoder().decode(await vault.readFile(image.hash)), 'png bytes');
+});
+
+test('Word in other languages: headings and lists found through styles.xml', async () => {
+  const {vault} = await memoryVault();
+  const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc = '<w:document ' + w + '><w:body>' +
+    '<w:p><w:pPr><w:pStyle w:val="1"/></w:pPr><w:r><w:t>회의록</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:pStyle w:val="a5"/></w:pPr><w:r><w:t>첫째</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:pStyle w:val="a5"/></w:pPr><w:r><w:t>둘째</w:t></w:r></w:p>' +
+    '<w:p><w:r><w:t>끝</w:t></w:r></w:p></w:body></w:document>';
+  const stylesXml = '<w:styles ' + w + '><w:style w:type="paragraph" w:styleId="1"><w:name w:val="heading 1"/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="a5"><w:name w:val="List Bullet"/><w:pPr><w:numPr><w:numId w:val="3"/></w:numPr></w:pPr></w:style></w:styles>';
+  const docx = await zipBytes(new Map([['word/document.xml', bytes(doc)], ['word/styles.xml', bytes(stylesXml)]]));
+  await importIntoVault(vault, new Map([['회의.docx', docx]]));
+  const [note] = vault.list('');
+  assert.equal(note.title, '회의록');
+  assert.equal(note.body, '# 회의록\n\n- 첫째\n- 둘째\n\n끝');
+});

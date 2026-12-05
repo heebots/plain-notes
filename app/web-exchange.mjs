@@ -1,7 +1,7 @@
 // Import and export for the on-device backend (parsing in app/exchange-shared.mjs,
 // rendering in app/export-render.mjs).
 import { decode, encode, folderName, problem, sha256Hex } from './note-format.mjs';
-import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks } from './exchange-shared.mjs';
+import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks, isKeepNote, keepNote, docxNote } from './exchange-shared.mjs';
 import { types, zipType, namePart, renderNote } from './export-render.mjs';
 import { unzip, zipBuilder, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
 import { md5Hex } from './md5.mjs';
@@ -81,6 +81,14 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
     }
   };
   await append(uploads);
+  // Google Keep (Takeout): each note's .json says more than the .html beside it, so read the
+  // JSON and skip that .html.
+  const keep = new Map();
+  for (const [name, bytes] of entries) {
+    if (extension(name) !== '.json' || bytes.length > 6_500_000) continue;
+    try { const json = JSON.parse(text(bytes)); if (isKeepNote(json)) keep.set(name, json); } catch { /* Not JSON we know. */ }
+  }
+  const keepStems = new Set([...keep.keys()].map(name => name.slice(0, -'.json'.length)));
   for (const [name, bytes] of entries) {
     const marker = name.match(folderMarker);
     if (marker) { folders.add(folderRecord(bytes, marker[1])); continue; }
@@ -92,6 +100,20 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
       notes.push(...imported);
       continue;
     }
+    if (ext === '.json') {
+      const json = keep.get(name);
+      const note = json && keepNote(json, name, entries, add);
+      if (note) notes.push(note);
+      continue;
+    }
+    if (ext === '.docx') {
+      if (bytes.length > MAX_ARCHIVE) throw problem(413, 'Word file exceeds the import limit');
+      const note = docxNote(await unzip(bytes), titleOf(name), add);
+      if (dirname(name) !== '.') note.folder = dirname(name);
+      notes.push(note);
+      continue;
+    }
+    if ((ext === '.html' || ext === '.htm') && keepStems.has(name.slice(0, -ext.length))) continue;
     if (!['.md', '.markdown', '.txt', '.html', '.htm'].includes(ext)) continue;
     if (name.startsWith('__MACOSX/') || basename(name).startsWith('._')) continue;
     if (bytes.length > 6_500_000) throw problem(413, 'Imported note exceeds size limit');
