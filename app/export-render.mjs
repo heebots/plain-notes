@@ -1,5 +1,4 @@
-// Rendering notes for export as Markdown, plain text or HTML, shared by the computer app
-// (src/portable-export.mjs) and the browser and Android apps (app/web-exchange.mjs).
+// Rendering notes for export as Markdown, plain text or HTML (used by app/web-exchange.mjs).
 import { decodeTableCell, readTableBlock } from './table-format.mjs';
 import { cleanRichMarkup, richPlainText, richPrefix } from './rich-format.mjs';
 

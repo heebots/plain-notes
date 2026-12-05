@@ -5,52 +5,39 @@ import { webLink } from './rich-format.mjs';
 /**
  * @typedef {{
  * title: HTMLInputElement, folder: HTMLInputElement, search: HTMLInputElement,
- * tagInput: HTMLInputElement, vaultPath: HTMLInputElement,
+ * tagInput: HTMLInputElement,
  * displayName: HTMLInputElement, welcomeName: HTMLInputElement, folderName: HTMLInputElement,
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * exportSelected: HTMLButtonElement,
  * recover: HTMLButtonElement, setVault: HTMLButtonElement, source: HTMLAnchorElement,
- * settingsDialog: HTMLDialogElement, cloudDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, cloudPath: HTMLInputElement, emptyTrash: HTMLButtonElement,
+ * settingsDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, emptyTrash: HTMLButtonElement,
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
- * historyDialog: HTMLDialogElement, revisionList: HTMLSelectElement, restoreRevisionCopy: HTMLButtonElement,
- * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, quitDialog: HTMLDialogElement, folderDialog: HTMLDialogElement,
+ * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, folderDialog: HTMLDialogElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
- * remoteOrigin: HTMLInputElement, remoteEnabled: HTMLInputElement, remotePair: HTMLButtonElement, remoteSave: HTMLButtonElement,
- * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteCloud: HTMLInputElement
+ * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement
  * }} Controls
  */
 /** @template {string} Id @param {Id} id @returns {Id extends keyof Controls ? Controls[Id] : HTMLElement} */
 const $ = id => /** @type {Id extends keyof Controls ? Controls[Id] : HTMLElement} */ (document.getElementById(id));
-let token = document.querySelector('meta[name="plain-notes-session"]').getAttribute('content');
 let attachmentTarget = null;
 let selectedImage = null;
-let vaultEpoch = '';
-let vaultIdentity = '';
-let cloudProvider = '';
-let cloudReturn = null;
 let checkingCloud = false;
 let browserDraft = '';
-let connectionNotice = '';
 const dark = matchMedia('(prefers-color-scheme: dark)');
-// Preferences are stored by the local app (see settings.mjs) and delivered with the page,
-// so they survive a different port or browser.
+// Preferences live in the on-device backend and are handed to the page at start-up.
 const serverPreferences = (() => {
   try { return JSON.parse(document.querySelector('meta[name="plain-notes-preferences"]')?.getAttribute('content') || '{}') || {}; }
   catch { return {}; }
 })();
-// local: the computer running Plain Notes. remote: a paired device using that computer.
-// device: the Android app, which keeps its own copy and syncs through Google Drive.
-const appMode = (mode => ['remote', 'device'].includes(mode) ? mode : 'local')(document.querySelector('meta[name="plain-notes-mode"]')?.getAttribute('content'));
-document.documentElement.dataset.appMode = appMode;
 function preference(key, value) {
   if (value === undefined) return typeof serverPreferences[key] === 'string' ? serverPreferences[key] : null;
   serverPreferences[key] = value;
-  void fetch('/api/preferences', {method: 'POST', headers: {'X-Plain-Notes': token, 'Content-Type': 'application/json'}, body: JSON.stringify({[key]: value})})
+  void fetch('/api/preferences', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({[key]: value})})
     .then(response => response.body?.cancel()).catch(() => {});
 }
 const savedLanguage = preference('language');
@@ -61,19 +48,6 @@ const savedEditorSize = preference('editorSize');
 let editorSize = ['small', 'medium', 'large'].includes(savedEditorSize) ? savedEditorSize : 'small';
 let displayName = (preference('displayName') || '').trim().slice(0, 40);
 let welcomed = preference('welcomeCompleted') === '1';
-// Tell the local app this window is open, and that it closed: the app on the computer stops
-// on its own a few seconds after its last window closes (a reload keeps it running).
-const windowId = crypto.randomUUID();
-const heartbeat = () => void fetch('/api/heartbeat', {method: 'POST', headers: {'X-Plain-Notes': token, 'Content-Type': 'application/json'},
-  body: JSON.stringify({window: windowId})}).then(response => response.body?.cancel()).catch(() => {});
-if (appMode === 'local') {
-  heartbeat();
-  window.addEventListener('pagehide', () => {
-    navigator.sendBeacon('/api/closing', new Blob([JSON.stringify({token, window: windowId})], {type: 'text/plain'}));
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted) heartbeat(); });
-}
-setInterval(heartbeat, 30_000);
 let view = {kind: 'all', value: ''};
 let active = null;
 let collection = [];
@@ -144,77 +118,24 @@ function applyPreferences() {
   $('workspaceScroll').setAttribute('aria-label', t('scrollNote'));
   updateCreatedDate();
   updateExportDialog();
-  if (connectionNotice) $('connectionMessage').textContent = t(connectionNotice);
   $('language').value = language;
   status(statusKey);
   updateEditorActions();
 }
 /** @param {string} path @param {{method?: string, data?: unknown, raw?: BodyInit, headers?: Record<string,string>}} [options] */
 async function api(path, {method = 'GET', data, raw, headers = {}} = {}) {
+  // Requests go to the on-device backend (app/device-backend.mjs), never to a server.
   const response = await fetch('/api/' + path, {
     method,
     body: raw ?? (data !== undefined ? JSON.stringify(data) : undefined),
-    headers: {'X-Plain-Notes': token, ...(vaultEpoch ? {'X-Plain-Vault': vaultEpoch} : {}), ...(data !== undefined ? {'Content-Type': 'application/json'} : {}), ...headers},
-  }).catch(error => {
-    showConnectionNotice('connectionLost');
-    throw error;
+    headers: {...(data !== undefined ? {'Content-Type': 'application/json'} : {}), ...headers},
   });
   if (!response.ok) {
-    // A removed device lands on the pairing page.
-    if (response.status === 401 && appMode === 'remote') location.reload();
     const error = await response.json().catch(() => ({}));
-    if (response.status === 403 && error.error === 'Invalid local session') showConnectionNotice('connectionLost');
     throw Object.assign(new Error(error.error || response.statusText), {status: response.status});
   }
-  if (!vaultEpoch || (path === 'settings' && method === 'POST')) vaultEpoch = response.headers.get('X-Plain-Vault') || '';
-  if (!vaultIdentity || (path === 'settings' && method === 'POST')) vaultIdentity = response.headers.get('X-Plain-Vault-Id') || '';
   if (response.headers.get('Content-Type')?.startsWith('application/json')) return response.json();
   return response.blob();
-}
-function showConnectionNotice(key) {
-  connectionNotice = key;
-  $('connectionNotice').hidden = !key;
-  $('connectionMessage').textContent = key ? t(key) : '';
-}
-async function requestNewSessionPage() {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await fetch('/', {cache: 'no-store', signal: AbortSignal.timeout(1500)}).catch(() => null);
-    if (response?.ok) return response;
-    await response?.body?.cancel();
-    if (response && response.status !== 503) break;
-    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 180));
-  }
-  throw new Error(t('connectionLost'));
-}
-async function reconnect() {
-  await run(async () => {
-    const response = await requestNewSessionPage();
-    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const nextToken = page.querySelector('meta[name="plain-notes-session"]')?.getAttribute('content');
-    if (!/^[a-f0-9]{64}$/.test(nextToken)) throw new Error(t('connectionLost'));
-    const check = await fetch('/api/notes', {headers: {'X-Plain-Notes': nextToken}, signal: AbortSignal.timeout(5000)});
-    const identity = check.headers.get('X-Plain-Vault-Id');
-    await check.body?.cancel();
-    if (!check.ok || !identity) throw new Error(t('connectionLost'));
-    if (identity !== vaultIdentity) {
-      if (dirty || conflict) {
-        showConnectionNotice('connectionDifferent');
-        return;
-      }
-      display(null);
-      checkedNotes.clear();
-      selectionAnchor = '';
-      view = {kind: 'all', value: ''};
-      $('search').value = '';
-    }
-    token = nextToken;
-    vaultIdentity = identity;
-    vaultEpoch = check.headers.get('X-Plain-Vault') || '';
-    showConnectionNotice('');
-    $('message').textContent = '';
-    if (dirty && !conflict) await flush();
-    await refresh();
-  }, false);
 }
 function makeButton(label, click, className = '') {
   const element = document.createElement('button');
@@ -224,7 +145,12 @@ function makeButton(label, click, className = '') {
   return element;
 }
 function navigationButton(icon, label, click, className) {
-  const button = makeButton(label, click, className);
+  const button = makeButton('', click, className);
+  const text = document.createElement('span');
+  text.className = 'nav-label';
+  text.textContent = label;
+  button.append(text);
+  button.title = label;
   const glyph = document.createElement('span');
   glyph.className = 'nav-icon';
   glyph.setAttribute('aria-hidden', 'true');
@@ -240,9 +166,9 @@ function message(container, label) {
 }
 function tags() { return $('tagInput').value.split(',').map(value => value.trim()).filter(Boolean); }
 function fields() { return {title: $('title').value, folder: $('folder').value, tags: tags(), body: draftBody}; }
-function draftKey() { return 'plain-notes-pending:' + vaultIdentity; }
+function draftKey() { return 'plain-notes-pending:device'; }
 function storeDraft() {
-  if (!active || !vaultIdentity || active.deleted || active.fileConflict) return;
+  if (!active || active.deleted || active.fileConflict) return;
   try {
     const record = JSON.stringify({id: active.id, revision: active.revision, patch: fields()});
     localStorage.setItem(draftKey(), record);
@@ -256,7 +182,6 @@ function clearDraft() {
   browserDraft = '';
 }
 async function restoreDraft() {
-  if (!vaultIdentity) return;
   let record;
   let pending;
   try {
@@ -321,7 +246,6 @@ function updateEditorActions() {
   $('deleteForever').hidden = !active.deleted && !active.fileConflict;
   $('deleteForever').disabled = active.fileConflict ? locked : $('trash').disabled;
   $('trashRetention').hidden = !active.deleted;
-  $('noteHistory').toggleAttribute('disabled', locked || Boolean(active.fileConflict));
   $('recover').disabled = locked;
 }
 function display(note) {
@@ -341,6 +265,7 @@ function display(note) {
   $('emptyNew').hidden = view.kind === 'trash';
   $('emptyImport').hidden = view.kind === 'trash';
   if (!note) {
+    $('trashRetention').hidden = true;
     releaseEditorImages();
     return;
   }
@@ -592,6 +517,12 @@ function renderList(notes, issues, savedFolders) {
   }));
   for (const [name, choices, kind, empty] of /** @type {const} */ ([['folders', folderNames, 'folder', 'noFolders'], ['tags', tagNames, 'tag', 'noTags']])) {
     const target = $(name);
+    // Long lists fold away: closed by default past 12 entries, or as the user left them.
+    const saved = preference(name + 'Group');
+    const open = saved ? saved === 'open' : choices.length <= 12;
+    target.hidden = !open;
+    $(name + 'Toggle').setAttribute('aria-expanded', String(open));
+    $(name + 'Count').textContent = choices.length ? String(choices.length) : '';
     if (!choices.length) message(target, t(empty));
     else target.replaceChildren(...choices.map(value => {
       const button = navigationButton(kind === 'tag' ? '#' : '›', value, () => void navigate(kind, value), 'facet');
@@ -696,8 +627,8 @@ async function refresh() {
   return all;
 }
 async function checkCloudUpdates(force = false) {
-  if ((!cloudProvider && !force) || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
-      document.hidden || connectionNotice || document.querySelector('dialog[open]')) return;
+  if (!force || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
+      document.hidden || document.querySelector('dialog[open]')) return;
   checkingCloud = true;
   try {
     const current = active;
@@ -760,17 +691,6 @@ async function downloadAttachment(file) {
   try { download(await api('files/' + file.hash), file.name); } catch (error) { failed(error); }
 }
 function download(blob, name) {
-  // Inside the Android app a WebView cannot save blob: links; hand the bytes to the app instead.
-  const android = /** @type {any} */ (window).PlainNotesAndroid;
-  if (android?.saveFile) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const data = String(reader.result).split(',', 2)[1] || '';
-      if (!android.saveFile(name, blob.type, data)) explain('failed');
-    };
-    reader.readAsDataURL(blob);
-    return;
-  }
   const href = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = href;
@@ -1029,8 +949,13 @@ function packageFiles(files) {
   new DataView(header.buffer).setUint32(0, manifest.length, true);
   return new Blob([header, manifest, ...files]);
 }
+// Wait for an action in progress, so a chosen file is never silently ignored.
+async function idle() {
+  for (let i = 0; locked && i < 600; i++) await new Promise(resolve => setTimeout(resolve, 50));
+}
 async function importSelection(files, isFolder = false) {
   if (!files.length) return;
+  await idle();
   await run(async () => {
     explain('importing');
     const notebooks = files.filter(file => /\.enex$/i.test(file.name));
@@ -1047,7 +972,7 @@ async function importSelection(files, isFolder = false) {
         folders += output.folders || 0;
       } catch (error) {
         errors.push((batch.length === 1 ? batch[0].name : t('otherImportFiles')) + ' — ' + error.message);
-        if (error.status === 412 || error.status === 403 || connectionNotice) break;
+        if (error.status === 412 || error.status === 403) break;
       }
     }
     view = {kind: 'all', value: ''};
@@ -1061,17 +986,6 @@ async function importSelection(files, isFolder = false) {
 $('new').onclick = $('emptyNew').onclick = $('mobileNew').onclick = () => void newNote();
 $('mobileMenu').onclick = () => { mobilePane('menu'); $('mobileMenuBack').focus(); };
 $('mobileMenuBack').onclick = () => { mobilePane('list'); $('mobileMenu').focus(); };
-// The Android app's back button: close an open note or the menu before leaving the app.
-/** @type {any} */ (window).plainNotesBack = () => {
-  const pane = /** @type {HTMLElement} */ (document.querySelector('.shell')).dataset.mobilePane;
-  if (document.querySelector('dialog[open]')) {
-    /** @type {HTMLDialogElement} */ (document.querySelector('dialog[open]')).close();
-    return true;
-  }
-  if (pane === 'editor') { $('mobileNoteBack').click(); return true; }
-  if (pane === 'menu') { $('mobileMenuBack').click(); return true; }
-  return false;
-};
 $('mobileNoteBack').onclick = () => {
   mobilePane('list');
   const row = Array.from($('list').querySelectorAll('button')).find(button => button.dataset.id === active?.id);
@@ -1087,6 +1001,31 @@ $('home').onclick = () => void run(async () => {
   $('workspace').scrollTop = 0;
   await refresh();
 });
+for (const name of ['folders', 'tags']) {
+  $(name + 'Toggle').onclick = () => {
+    const open = $(name + 'Toggle').getAttribute('aria-expanded') !== 'true';
+    preference(name + 'Group', open ? 'open' : 'closed');
+    $(name).hidden = !open;
+    $(name + 'Toggle').setAttribute('aria-expanded', String(open));
+  };
+}
+// The menu can shrink to an icon rail and the note list to a thin strip.
+function applyPanes() {
+  const shell = /** @type {HTMLElement} */ (document.querySelector('.shell'));
+  const rail = preference('sidebarPane') === 'rail', listRail = preference('listPane') === 'rail';
+  if (rail) shell.dataset.sidebar = 'rail'; else delete shell.dataset.sidebar;
+  if (listRail) shell.dataset.list = 'rail'; else delete shell.dataset.list;
+  /** @type {[string, boolean, string, string][]} */
+  const toggles = [['toggleSidebar', rail, 'collapseSidebar', 'expandSidebar'], ['toggleList', listRail, 'collapseList', 'expandList']];
+  for (const [id, collapsed, collapse, expand] of toggles) {
+    $(id).setAttribute('aria-pressed', String(collapsed));
+    $(id).dataset.label = collapsed ? expand : collapse;
+    $(id).title = t($(id).dataset.label);
+    $(id).setAttribute('aria-label', $(id).title);
+  }
+}
+$('toggleSidebar').onclick = () => { preference('sidebarPane', preference('sidebarPane') === 'rail' ? 'full' : 'rail'); applyPanes(); };
+$('toggleList').onclick = () => { preference('listPane', preference('listPane') === 'rail' ? 'full' : 'rail'); applyPanes(); };
 $('addFolder').onclick = () => {
   $('folderForm').reset();
   $('folderDialog').showModal();
@@ -1329,50 +1268,6 @@ $('format').addEventListener('click', event => {
   closeToolMenus();
 });
 $('favorite').onclick = () => void run(() => patchActive({favorite: !active.favorite}));
-let revisionRequest = 0;
-async function previewRevision() {
-  const sequence = ++revisionRequest;
-  const revision = $('revisionList').value;
-  $('restoreRevisionCopy').disabled = true;
-  $('revisionPreview').textContent = '';
-  if (!revision) return;
-  try {
-    const preview = await api('notes/' + active.id + '/history/' + revision);
-    if (sequence !== revisionRequest || !$('historyDialog').open) return;
-    $('revisionPreview').textContent = preview.body;
-    $('restoreRevisionCopy').disabled = false;
-  } catch (error) {
-    if (sequence === revisionRequest) failed(error);
-  }
-}
-$('noteHistory').onclick = () => void run(async () => {
-  const {revisions} = await api('notes/' + active.id + '/history');
-  const times = new Intl.DateTimeFormat(language, {dateStyle:'medium', timeStyle:'medium'});
-  $('revisionList').replaceChildren(...revisions.map(item => new Option(
-    times.format(new Date(item.updated)) + ' · ' + item.revision.slice(0, 7) +
-      (item.current ? ' · ' + t('currentRevision') : '') + (item.alternate ? ' · ' + t('alternateRevision') : ''), item.revision,
-  )));
-  if (!revisions.length) $('revisionList').append(new Option(t('noRevisions'), ''));
-  const previous = revisions.find(item => item.alternate) || revisions.find(item => !item.current);
-  if (previous) $('revisionList').value = previous.revision;
-  $('revisionCurrent').textContent = draftBody;
-  $('historyDialog').showModal();
-  await previewRevision();
-});
-$('revisionList').onchange = () => void previewRevision();
-$('historyDialog').addEventListener('close', () => {
-  revisionRequest++;
-  $('revisionCurrent').textContent = '';
-  $('revisionPreview').textContent = '';
-});
-$('restoreRevisionCopy').onclick = () => void run(async () => {
-  const note = await api('notes/' + active.id + '/history/' + $('revisionList').value, {method:'POST'});
-  $('historyDialog').close();
-  view = {kind:'all', value:''};
-  $('search').value = '';
-  displayCreatedNote(note);
-  await refresh();
-});
 $('trash').onclick = () => void run(async () => {
   const deleted = !active.deleted;
   await patchActive({deleted});
@@ -1509,22 +1404,11 @@ $('exportForm').onsubmit = event => {
   const format = $('exportFormat').value;
   void run(async () => {
     explain('preparingExport');
-    if (appMode === 'device') {
-      // The browser and Android apps build the export themselves and save it as a file.
-      const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format})});
-      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || response.statusText);
-      download(await response.blob(), decodeURIComponent(response.headers.get('X-Filename') || 'Plain-Notes.zip'));
-      preference('lastBackup', new Date().toISOString());
-      $('exportDialog').close();
-      explain('downloaded');
-      return;
-    }
-    // A one-time link lets the browser save the export straight to disk, however large.
-    const {url} = await api('export-ticket', {method: 'POST', data: {ids, format}});
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = '';
-    anchor.click();
+    // The export is built on this device and saved as a file.
+    const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format})});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || response.statusText);
+    download(await response.blob(), decodeURIComponent(response.headers.get('X-Filename') || 'Plain-Notes.zip'));
+    preference('lastBackup', new Date().toISOString());
     $('exportDialog').close();
     explain('downloaded');
   });
@@ -1534,90 +1418,15 @@ $('exportSelected').onclick = () => {
   if (checkedNotes.size) openExport([...checkedNotes]);
 };
 $('settings').onclick = () => void run(async () => {
-  const config = await api('settings');
-  $('vaultPath').defaultValue = config.path;
-  $('vaultPath').value = config.path;
-  $('vaultPath').disabled = config.fixed;
-  $('settingsCloud').toggleAttribute('disabled', config.fixed);
-  $('settingsLocal').hidden = config.fixed || !config.provider;
-  $('settingsLocalHelp').hidden = $('settingsLocal').hidden;
   $('displayName').value = displayName;
-  if (appMode !== 'local') $('vaultPath').disabled = true;
-  else await showRemote(await api('remote'));
-  if (appMode !== 'remote') showDrive(await api('sync'));
-  if (appMode === 'device') $('deviceStorageText').textContent = t(document.documentElement.dataset.platform === 'web' ? 'storageBrowser' : 'storagePhone');
+  showDrive(await api('sync'));
   showInstall();
   $('settingsDialog').showModal();
 });
-// Other devices: remote access through the user's own HTTPS reverse proxy.
-function showRemote(state) {
-  $('remoteOrigin').value = state.origin || '';
-  $('remoteEnabled').checked = state.enabled;
-  $('remoteStatus').textContent = state.error || (state.enabled && state.port ? t('remoteListening', state.port).replace(/(\d),(\d)/g, '$1$2') : t('remoteOff'));
-  $('remotePair').disabled = !(state.enabled && state.origin);
-  const list = $('remoteDevices');
-  list.replaceChildren(...state.devices.map(device => {
-    const item = document.createElement('li');
-    const label = document.createElement('span');
-    label.textContent = device.name + ' · ' + new Intl.DateTimeFormat(language, {dateStyle: 'medium'}).format(new Date(device.lastSeen));
-    const remove = makeButton(t('removeDevice'), () => void run(async () => showRemote(await api('remote/devices/' + device.id, {method: 'DELETE'}))));
-    remove.type = 'button';
-    item.append(label, remove);
-    return item;
-  }));
-  if (!state.devices.length) {
-    const empty = document.createElement('li');
-    empty.className = 'muted';
-    empty.textContent = t('noDevices');
-    list.append(empty);
-  }
-}
-$('remoteSave').onclick = () => void run(async () => {
-  $('pairingCode').hidden = true;
-  showRemote(await api('remote', {method: 'POST', data: {origin: $('remoteOrigin').value.trim(), enabled: $('remoteEnabled').checked}}));
-});
-$('remotePair').onclick = () => void run(async () => {
-  const {code} = await api('remote/pairing', {method: 'POST', data: {}});
-  $('pairingCode').textContent = code;
-  $('pairingCode').hidden = false;
-  explain('pairingCodeHint');
-});
-if (appMode !== 'local') $('quit').hidden = true;
-$('quit').onclick = () => void run(async () => {
-  if (!await flush()) return;
-  await api('quit', {method: 'POST', data: {}});
-  window.close();
-  $('quitDialog').showModal();
-});
-$('quitDialog').addEventListener('cancel', event => event.preventDefault());
-$('reconnect').onclick = () => void reconnect();
 $('settingsForm').onsubmit = event => {
   event.preventDefault();
-  void run(async () => {
-    const field = $('vaultPath');
-    const path = field.value.trim();
-    if (field.disabled || path === field.defaultValue) {
-      $('settingsDialog').close();
-      return;
-    }
-    const config = await api('settings', {method: 'POST', data: {path, provider: ''}});
-    await showSettingsVault(config.provider);
-  });
-};
-$('settingsLocal').onclick = () => void run(async () => {
-  const config = await api('settings', {method: 'POST', data: {mode: 'local'}});
-  await showSettingsVault(config.provider);
-});
-async function showSettingsVault(provider) {
-  cloudProvider = provider;
-  checkedNotes.clear();
-  selectionAnchor = '';
   $('settingsDialog').close();
-  display(null);
-  view = {kind: 'all', value: ''};
-  $('search').value = '';
-  await refresh();
-}
+};
 function saveDisplayName(value) {
   displayName = value.trim().slice(0, 40);
   preference('displayName', displayName);
@@ -1670,6 +1479,9 @@ function showSyncBadge(state) {
   const badge = $('syncBadge');
   const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
   badge.hidden = !state?.connected && !expired;
+  // Status bar: always where the notes are saved, plus the online copy when synced.
+  const suffix = !state?.connected ? '' : state.syncing ? t('syncingSuffix') : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
+  $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
   if (badge.hidden) return;
   const problem = expired || (Boolean(state.lastError) && !state.syncing);
   badge.classList.toggle('busy', Boolean(state.syncing));
@@ -1686,7 +1498,10 @@ function showDrive(state) {
   const problem = (Boolean(state.lastError) && !state.syncing) || !state.configured;
   for (const id of ['driveStatus', 'driveSettingsStatus']) {
     $(id).textContent = text;
-    $(id).classList.toggle('attention', problem);
+    const line = $(id).parentElement;
+    line.classList.toggle('on', connected && !state.syncing && !problem);
+    line.classList.toggle('busy', connected && Boolean(state.syncing));
+    line.classList.toggle('problem', problem && (connected || Boolean(state.lastError)));
   }
   $('settingsAccountCloud').textContent = t(connected ? 'driveManage' : 'driveConnect');
   $('driveConnect').hidden = connected;
@@ -1694,7 +1509,7 @@ function showDrive(state) {
   $('driveSyncNow').hidden = !connected;
   $('driveSyncNow').disabled = Boolean(state.syncing);
   $('driveDisconnect').hidden = !connected;
-  $('driveDeleteRow').hidden = !connected;
+  $('driveDeleteSynced').hidden = !connected;
   showSyncBadge(state);
   // While a sync runs and the dialog is open, keep following it until it finishes.
   clearTimeout(driveFollow);
@@ -1703,7 +1518,6 @@ function showDrive(state) {
   }
 }
 async function pollDrive() {
-  if (appMode === 'remote') return null;
   const before = driveState;
   const state = await api('sync').catch(() => null);
   if (!state) return null;
@@ -1715,7 +1529,6 @@ async function pollDrive() {
   return state;
 }
 async function openDrive(parent) {
-  if (appMode === 'remote') return;
   parent?.close();
   const state = await api('sync');
   $('cloudAccountDialog').showModal();
@@ -1729,8 +1542,6 @@ $('settingsAccountCloud').onclick = () => void run(() => openDrive($('settingsDi
 $('syncBadge').onclick = () => void run(() => openDrive(null));
 $('driveConnect').onclick = () => void run(async () => {
   const {url} = await api('sync/connect', {method: 'POST', data: {}});
-  // On the computer, Google sign-in opens in a browser window; the Android app signs in natively.
-  if (url) window.open(url, '_blank', 'noopener');
   $('driveStatus').textContent = t('driveWaiting');
   $('driveStatus').classList.remove('attention');
   clearInterval(driveWatch);
@@ -1751,14 +1562,16 @@ $('driveSyncNow').onclick = () => void run(async () => {
   await refresh();
 });
 $('driveDisconnect').onclick = () => {
-  const deleteCloud = $('driveDeleteCloud').checked;
   if (!window.confirm(t('driveConfirmDisconnect'))) return;
-  if (deleteCloud && !window.confirm(t('driveConfirmDelete'))) return;
-  void run(async () => {
-    showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud}}));
-    $('driveDeleteCloud').checked = false;
-  });
+  void run(async () => showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud: false}})));
 };
+// Deleting the Drive copy asks once more, in its own window, with what it means.
+$('driveDeleteSynced').onclick = () => $('driveDeleteDialog').showModal();
+$('driveDeleteConfirm').onclick = () => void run(async () => {
+  $('driveDeleteDialog').close();
+  showDrive(await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}}));
+  explain('driveDeleted');
+});
 $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
 
 // Installing the browser app: Chrome and Edge offer an install prompt; Safari on iPhone and
@@ -1766,7 +1579,6 @@ $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWat
 let installPrompt = null;
 const installed = () => matchMedia('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone === true;
 function showInstall() {
-  if (document.documentElement.dataset.platform !== 'web') return;
   $('installSettings').hidden = false;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('installApp').hidden = installed();
@@ -1793,43 +1605,6 @@ $('welcomeStorage').addEventListener('cancel', event => {
   returnToWelcomeName();
 });
 $('welcomeDialog').addEventListener('cancel', event => event.preventDefault());
-function openCloudDialog(parent) {
-  void run(async () => {
-    const config = await api('settings');
-    if (config.fixed) return;
-    cloudReturn = parent;
-    $('cloudPath').value = config.provider ? config.path : '';
-    parent.close();
-    $('cloudDialog').showModal();
-  });
-}
-$('settingsCloud').onclick = () => openCloudDialog($('settingsDialog'));
-$('cloudDialog').addEventListener('close', () => {
-  if (cloudReturn) {
-    const dialog = cloudReturn;
-    cloudReturn = null;
-    dialog.showModal();
-  }
-});
-$('cloudForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const button = event.submitter;
-  void run(async () => {
-    const {provider} = await api('settings', {method: 'POST', data: {
-      path: $('cloudPath').value.trim(), provider: 'google',
-      mode: button instanceof HTMLButtonElement ? button.value : 'open',
-    }});
-    cloudProvider = provider;
-    cloudReturn = null;
-    $('cloudDialog').close();
-    display(null);
-    checkedNotes.clear();
-    selectionAnchor = '';
-    view = {kind: 'all', value: ''};
-    $('search').value = '';
-    await refresh();
-  });
-});
 $('language').onchange = () => {
   language = $('language').value;
   preference('language', language);
@@ -1837,7 +1612,6 @@ $('language').onchange = () => {
   if (active) { renderEditor(); updateEditorActions(); }
   // Texts filled in from state follow the new language too.
   if (driveState) showDrive(driveState);
-  if (appMode === 'device') $('deviceStorageText').textContent = t(document.documentElement.dataset.platform === 'web' ? 'storageBrowser' : 'storagePhone');
   if (!$('installSettings').hidden) showInstall();
   void refresh().catch(failed);
 };
@@ -1889,6 +1663,19 @@ document.addEventListener('plain-notes-capture', event => {
   awaitingCapture = {title: title.trim().slice(0, 300) || new URL(url).hostname, source: url, body: text, shortened: shortened === true};
   showSelectionCapture();
 });
+// Android: text shared to Plain Notes from another app (for example an AI chat app)
+// arrives as share-title, share-text and share-url in the address.
+function takeSharedText() {
+  const params = new URLSearchParams(location.search);
+  const text = (params.get('share-text') || '').trim();
+  const sharedUrl = (params.get('share-url') || '').trim() || text.match(/https?:\/\/\S+/)?.[0] || '';
+  if (!text && !sharedUrl) return;
+  history.replaceState(null, '', location.pathname);
+  const source = sharedUrl && webLink(sharedUrl) || '';
+  const title = (params.get('share-title') || '').trim().slice(0, 300) || (source ? new URL(source).hostname : t('sharedNote'));
+  awaitingCapture = {title, source, body: text || sharedUrl, shortened: false};
+  showSelectionCapture();
+}
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', () => queueMicrotask(showSelectionCapture));
 $('selectionCaptureDialog').addEventListener('close', () => {
   document.dispatchEvent(new Event('plain-notes-capture-accepted'));
@@ -1915,16 +1702,16 @@ window.addEventListener('beforeunload', event => {
     event.returnValue = '';
   }
 });
-// The Android app's background sync changed notes: show them.
+// A background sync changed notes: show them.
 window.addEventListener('plain-notes-synced', event => {
   const detail = /** @type {CustomEvent} */ (event).detail || {};
   if (detail.downloaded || detail.deletedHere || detail.conflicts) void checkCloudUpdates(true);
   void pollDrive();
 });
 window.addEventListener('focus', () => {
-  if (!locked && !draggedNotes.length && !connectionNotice) void refresh().catch(failed);
+  if (!locked && !draggedNotes.length) void refresh().catch(failed);
   // Coming back to the window: catch up with other devices now rather than at the next minute.
-  if (appMode === 'local' && driveState?.connected && !driveState.syncing &&
+  if (driveState?.connected && !driveState.syncing &&
       (!driveState.lastSync || Date.now() - Date.parse(driveState.lastSync) > 15_000)) {
     void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
     window.setTimeout(() => void pollDrive(), 500);
@@ -1946,34 +1733,28 @@ export async function start() {
     return option;
   }));
   applyPreferences();
+  applyPanes();
   await refresh();
-  const config = await api('settings');
-  cloudProvider = config.provider;
-  // Google Drive sync is offered on every device that keeps its own notes.
-  $('welcomeCloud').toggleAttribute('hidden', appMode === 'remote');
-  if (appMode === 'device') {
-    const welcomeHint = $('welcomeStorage').querySelector('.hint');
-    welcomeHint?.setAttribute('data-text', document.documentElement.dataset.platform === 'web' ? 'cloudWelcomeWeb' : 'cloudWelcomePhone');
-    if (welcomeHint) welcomeHint.textContent = t(welcomeHint.getAttribute('data-text'));
-  }
-  $('welcomeStorage').querySelector('.hint')?.toggleAttribute('hidden', appMode === 'remote');
+  // No Plain Notes account: notes live on this device; Google Drive sync is optional.
+  const welcomeHint = $('welcomeStorage').querySelector('.hint');
+  welcomeHint?.setAttribute('data-text', 'cloudWelcomeWeb');
+  if (welcomeHint) welcomeHint.textContent = t('cloudWelcomeWeb');
   await restoreDraft();
   $('startup').hidden = true;
   document.querySelector('.shell').toggleAttribute('hidden', false);
   const scrollObserver = new ResizeObserver(syncWorkspaceScroll);
-  for (const id of ['workspace', 'editor', 'empty', 'statusBar', 'connectionNotice']) scrollObserver.observe($(id));
+  for (const id of ['workspace', 'editor', 'empty', 'statusBar']) scrollObserver.observe($(id));
   $('workspace').addEventListener('scroll', syncWorkspaceScroll, {passive: true});
   $('workspaceScroll').addEventListener('input', () => { $('workspace').scrollTop = $('workspaceScroll').valueAsNumber; });
   if (!welcomed) $('welcomeDialog').showModal();
   document.documentElement.dataset.captureReady = 'true';
+  takeSharedText();
   setInterval(() => void checkCloudUpdates(), 5000);
-  if (appMode !== 'remote') {
-    await pollDrive();
-    setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);
-  }
+  await pollDrive();
+  setInterval(() => { if (!document.hidden) void pollDrive(); }, 5000);
   // In the browser app, notes without sync live only in this browser: remind about backups.
   const lastBackup = Date.parse(preference('lastBackup') || '') || 0;
-  if (document.documentElement.dataset.platform === 'web' && !driveState?.connected && collection.length && Date.now() - lastBackup > 14 * 86_400_000) {
+  if (!driveState?.connected && collection.length && Date.now() - lastBackup > 14 * 86_400_000) {
     explain('backupReminder');
   }
 }

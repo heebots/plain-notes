@@ -1,11 +1,9 @@
 node_modules/
-dist/
+_site/
 coverage/
 *.log
 *.tmp
 .env
-vault/
-settings.json
 
 *.jks
 *.keystore
@@ -13,10 +11,3 @@ settings.json
 *.p12
 *.pem
 *.key
-android/.gradle/
-android/app/build/
-remote.json
-preferences.json
-android/app/src/main/assets/www/
-src/google-client.json
-_site/

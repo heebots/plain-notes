@@ -1,7 +1,0 @@
-[
-  "src", "app", "scripts", "browser-extension",
-  "Start Plain Notes.cmd", "Start Plain Notes - Recovery.cmd",
-  "README.md", "RELEASE-READINESS.md",
-  "THIRD-PARTY-NOTICES.md", "LICENSE", "SECURITY.md", "ARCHITECTURE.md",
-  "DECISIONS.md", "CONTRIBUTING.md", "ROADMAP.md", "CHANGELOG.md"
-]

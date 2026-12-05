@@ -1,26 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { Vault } from '../src/vault.mjs';
-import { importFiles, enmlToMarkdown } from '../src/exchange.mjs';
+import { importIntoVault } from '../app/web-exchange.mjs';
+import { enmlToMarkdown } from '../app/exchange-shared.mjs';
 import { readTableBlock } from '../app/table-format.mjs';
+import { memoryVault } from './helpers.mjs';
 
-const enex = content => Buffer.from(`<?xml version="1.0"?><en-export><note><title>T</title><content><![CDATA[<en-note>${content}</en-note>]]></content></note></en-export>`);
-const importOne = content => {
-  const vault = new Vault(mkdtempSync(join(tmpdir(), 'plain-notes-import-')));
-  importFiles(vault, new Map([['n.enex', enex(content)]]));
+const enex = content => new TextEncoder().encode(`<?xml version="1.0"?><en-export><note><title>T</title><content><![CDATA[<en-note>${content}</en-note>]]></content></note></en-export>`);
+const importOne = async content => {
+  const {vault} = await memoryVault();
+  await importIntoVault(vault, new Map([['n.enex', enex(content)]]));
   return vault.list('')[0].body;
 };
 
-test('Evernote checkboxes become one checklist', () => {
-  const body = importOne('<div><en-todo checked="true"/>Done item</div><div><en-todo checked="false"/>Open item</div><div><en-todo/>Third</div>');
+test('Evernote checkboxes become one checklist', async () => {
+  const body = await importOne('<div><en-todo checked="true"/>Done item</div><div><en-todo checked="false"/>Open item</div><div><en-todo/>Third</div>');
   assert.equal(body, '- [x] Done item\n- [ ] Open item\n- [ ] Third');
 });
 
-test('Evernote tables keep rows and columns', () => {
-  const body = importOne('<p>Before</p><table><tr><td>Name</td><td>Qty</td></tr><tr><td>A &amp; B</td><td><div>1</div><div>2</div></td></tr><tr><td>C | D</td></tr></table><p>After</p>');
+test('Evernote tables keep rows and columns', async () => {
+  const body = await importOne('<p>Before</p><table><tr><td>Name</td><td>Qty</td></tr><tr><td>A &amp; B</td><td><div>1</div><div>2</div></td></tr><tr><td>C | D</td></tr></table><p>After</p>');
   const lines = body.split('\n');
   const start = lines.findIndex(line => line.startsWith('|'));
   const table = readTableBlock(lines, start);

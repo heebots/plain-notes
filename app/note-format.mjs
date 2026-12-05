@@ -1,5 +1,5 @@
-// The Plain Notes file format, shared by the desktop app (Node), the Android app
-// (WebView) and the sync engine. Pure JavaScript: no Node or browser APIs.
+// The Plain Notes file format, used by the on-device backend and the sync engine.
+// Pure JavaScript: no Node or browser APIs.
 
 export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const hashPattern = /^[a-f0-9]{64}$/;
@@ -17,8 +17,7 @@ const K = new Uint32Array([
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ]);
 /**
- * SHA-256 as lowercase hex. Synchronous so the same revision logic runs everywhere;
- * the desktop app passes Node's native implementation where speed matters.
+ * SHA-256 as lowercase hex, synchronous so revisions and sync hashes stay simple.
  * @param {string | Uint8Array} value
  */
 export function sha256Hex(value) {

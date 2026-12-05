@@ -1,7 +1,7 @@
-// The Plain Notes "server" for the Android app. Notes live on the phone in IndexedDB,
-// in the same file format as the desktop vault, and the web interface talks to this
-// module through the same /api routes it uses on the computer. Google Drive sync keeps
-// the phone and the user's other devices equal; the computer does not need to be on.
+// The Plain Notes backend, running inside the page. Notes live in this browser's storage
+// on this device (IndexedDB) as Markdown files in Plain Notes' vault format, and the
+// interface talks to this module through /api routes intercepted from fetch. Optional
+// Google Drive sync keeps the user's devices equal; there is no Plain Notes server.
 
 import { uuid, hashPattern, problem, safeName, normalize, encode, decode, folderName, sha256Hex } from './note-format.mjs';
 import { richPlainText, richPrefix } from './rich-format.mjs';
@@ -169,8 +169,8 @@ export async function deviceVault(storage) {
       for (const note of items) await removeForever(note);
       return {deleted: items.map(note => note.id), remaining: 0};
     },
-    async purgeExpiredTrash() {
-      for (const note of list('', true)) if (Date.parse(note.deletedAt) <= Date.now() - TRASH_LIFETIME) await removeForever(note);
+    async purgeExpiredTrash(at = Date.now()) {
+      for (const note of list('', true)) if (Date.parse(note.deletedAt) <= at - TRASH_LIFETIME) await removeForever(note);
     },
     async createFolder(value) {
       const name = folderName(value);
@@ -207,51 +207,9 @@ export async function deviceVault(storage) {
   };
 }
 
-/**
- * Token access for Google Drive through the Android app (Google Identity Services).
- * The app answers through window.__plainNotesAuthResult.
- */
-function androidTokens(bridge) {
-  let next = 1;
-  const waiting = new Map();
-  /** @type {any} */ (window).__plainNotesAuthResult = (id, token, error) => {
-    const entry = waiting.get(id);
-    if (!entry) return;
-    waiting.delete(id);
-    if (token) entry.resolve(token);
-    else entry.reject(Object.assign(new Error(error || 'Google sign-in was cancelled.'), {status: 401}));
-  };
+/** The vault as the sync engine sees it (app/sync-core.mjs): files by path, plus sync state. */
+export function vaultSyncStore(storage, vault) {
   return {
-    request(interactive) {
-      return new Promise((resolve, reject) => {
-        const id = next++;
-        waiting.set(id, {resolve, reject});
-        bridge.authorize(id, interactive);
-      });
-    },
-    signOut() { bridge.signOut?.(); },
-  };
-}
-
-/**
- * Start the on-device backend and route the web app's /api requests to it.
- * @param {{storage?: any, tokens?: {request(interactive: boolean): Promise<string>, signOut(): void} | null, driveBase?: string, device?: string}} [options]
- */
-export async function startDeviceBackend({storage, tokens, driveBase, device = 'android'} = {}) {
-  storage = storage || await deviceStorage();
-  const vault = await deviceVault(storage);
-  const bridge = /** @type {any} */ (window).PlainNotesAndroid;
-  tokens = tokens || (bridge?.authorize ? androidTokens(bridge) : null);
-  let accessToken = '';
-  let running = null;
-  let again = false;
-  let settle = 0;
-  let status = {lastSync: '', lastError: '', summary: null};
-  let progress = null;
-  let preferenceWrites = Promise.resolve({});
-  const connected = async () => Boolean(await storage.meta('driveConnected'));
-
-  const syncStore = {
     async list() {
       const result = new Map();
       for (const [path, record] of await storage.all()) result.set(path, record.hash);
@@ -263,6 +221,27 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     loadState: () => storage.meta('syncState'),
     saveState: state => storage.meta('syncState', state),
   };
+}
+
+/**
+ * Start the on-device backend and route the interface's /api requests to it.
+ * @param {{storage?: any, tokens?: {request(interactive: boolean): Promise<string>, signOut(): void} | null, driveBase?: string, device?: string}} [options]
+ */
+export async function startDeviceBackend({storage, tokens, driveBase, device = 'browser'} = {}) {
+  storage = storage || await deviceStorage();
+  const vault = await deviceVault(storage);
+  tokens = tokens || null;
+  let accessToken = '';
+  let running = null;
+  let again = false;
+  let settle = 0;
+  let status = {lastSync: '', lastError: '', summary: null};
+  let progress = null;
+  let preferenceWrites = Promise.resolve({});
+  const connected = async () => Boolean(await storage.meta('driveConnected'));
+
+  const syncStore = vaultSyncStore(storage, vault);
+
   const drive = () => driveClient({
     ...(driveBase ? {base: driveBase} : {}),
     token: async force => {

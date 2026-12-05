@@ -1,5 +1,5 @@
-// Import and export for the browser and Android apps, using the same parsing and
-// rendering as the computer app (app/exchange-shared.mjs, app/export-render.mjs).
+// Import and export for the on-device backend (parsing in app/exchange-shared.mjs,
+// rendering in app/export-render.mjs).
 import { decode, encode, folderName, problem, sha256Hex } from './note-format.mjs';
 import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks } from './exchange-shared.mjs';
 import { types, zipType, namePart, renderNote } from './export-render.mjs';
@@ -48,7 +48,7 @@ function folderRecord(bytes, key) {
 }
 
 /**
- * Import files into the on-device vault. Mirrors importFiles in src/exchange.mjs.
+ * Import files into the on-device vault.
  * @param {any} vault deviceVault
  * @param {Map<string, Uint8Array>} uploads
  */
@@ -133,7 +133,7 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
 }
 
 /**
- * Export notes from the on-device vault. Mirrors streamNotes in src/portable-export.mjs.
+ * Export notes from the on-device vault.
  * @returns {Promise<{blob: Blob, name: string}>}
  */
 export async function exportFromVault(vault, ids, format = 'zip') {

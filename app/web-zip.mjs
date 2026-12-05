@@ -1,5 +1,5 @@
-// ZIP reading and writing for the browser and Android apps, mirroring src/zip.mjs:
-// the same limits and checks, with DecompressionStream in place of Node's zlib.
+// ZIP reading and writing in the browser, with strict checks and size limits
+// (DecompressionStream for deflate).
 import { problem } from './note-format.mjs';
 
 export const MAX_ARCHIVE = 160 * 1024 * 1024;
@@ -88,7 +88,7 @@ export async function unzip(bytes) {
   } catch { throw invalid(); }
 }
 
-/** Stored (uncompressed) ZIP, like src/zip.mjs. @param {[string, Uint8Array][]} entries */
+/** Stored (uncompressed) ZIP. @param {[string, Uint8Array][]} entries */
 export function zip(entries) {
   if (entries.length > 65535) throw problem(413, 'Too many files for one ZIP');
   const parts = [];

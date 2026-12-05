@@ -89,7 +89,7 @@ for (const [locale, value] of Object.entries(workspaceLabels)) {
 export const strings = {
   ...translations,
   ko: {
-    textStyles: '글자 서식', paragraphTools: '문단과 목록', insertTools: '삽입 도구', customColor: '사용자 지정 색',
+    textStyles: '글자 서식', paragraphTools: '문단과 목록', customColor: '사용자 지정 색',
     colorGray: '회색', colorTeal: '청록', colorBrown: '갈색', colorOrange: '주황', colorGold: '금색', colorPink: '분홍', colorIndigo: '남색',
     taskType:'유형', taskDetails:'상세 내용', gridTable:'일반 표', addRow:'행 추가', removeRow:'행 삭제', addColumn:'열 추가', removeColumn:'마지막 열 삭제', removeTable:'표 삭제', columnLabel:'열 {n}', cellLabel:'셀 {n}',
     highlightColor:'형광펜 색상', insertMenu:'삽입', tableFormat:'표 편집', insertImage:'이미지 삽입', otherImportFiles:'그 외 가져오기 파일',
@@ -99,62 +99,62 @@ export const strings = {
     todo: '투두 목록', taskDone: '완료', task: '할 일', addTask: '할 일 추가', removeTask: '할 일 제거', createdDate: '만든 날',
     home: '모든 노트 기본 화면으로', exportFormat: '파일 형식', formatZip: 'Plain Notes 백업 (.zip)', formatText: '일반 텍스트 (.txt)', downloadExport: '다운로드',
     exportBackupHelp: '노트, 첨부파일, 노트의 속성을 보존합니다. 전체 내보내기에서는 휴지통 노트와 빈 폴더를 제외합니다.',
-    deleteForever: '영구 삭제', confirmDeleteForever: '이 노트와 편집 기록을 영구 삭제할까요? Google Drive 동기화를 쓰는 경우 다른 기기와 Drive에서도 삭제되며, 복원할 수 없습니다.', deletedForever: '노트를 영구 삭제했습니다.', trashRetention: '휴지통에서 30일 뒤 자동 삭제',
-    emptyTrash: '휴지통 비우기', confirmEmptyTrash: '휴지통의 노트 {n}개와 편집 기록을 영구 삭제할까요? 검색 결과에 표시되지 않은 노트도 포함되며, Google Drive 동기화를 쓰는 경우 다른 기기와 Drive에서도 삭제됩니다.', trashEmptied: '휴지통을 비웠습니다.', trashRemaining: '삭제하지 못한 노트 {n}개가 휴지통에 남아 있습니다.',
+    deleteForever: '영구 삭제', confirmDeleteForever: '이 노트를 영구 삭제할까요? Google Drive 동기화를 쓰는 경우 다른 기기와 Drive에서도 삭제되며, 복원할 수 없습니다.', deletedForever: '노트를 영구 삭제했습니다.', trashRetention: '휴지통에서 30일 뒤 자동 삭제',
+    emptyTrash: '휴지통 비우기', confirmEmptyTrash: '휴지통의 노트 {n}개를 영구 삭제할까요? 검색 결과에 표시되지 않은 노트도 포함되며, Google Drive 동기화를 쓰는 경우 다른 기기와 Drive에서도 삭제됩니다.', trashEmptied: '휴지통을 비웠습니다.', trashRemaining: '삭제하지 못한 노트 {n}개가 휴지통에 남아 있습니다.',
     exportPortableHelp: '노트가 여러 개이거나 첨부파일이 있으면 선택한 형식의 파일을 ZIP으로 묶습니다.',
     preparingExport: '내보내기 파일을 준비하는 중…', downloaded: '내보내기 파일을 다운로드했습니다.',
     importExisting: '기존 노트 가져오기', scrollNote: '노트 스크롤 위치', mobileMenu: '메뉴', draftRecovered: '이 브라우저에서 저장 대기 중이던 편집을 복구했습니다.',
-    connectCloud:'Google Drive 동기화', deviceOnly:'이 기기에서만 사용', cloudWelcome:'Plain Notes 계정은 필요 없습니다. 노트는 이 컴퓨터에 저장됩니다. 휴대폰이나 다른 컴퓨터에서도 같은 노트를 쓰려면 내 Google Drive를 연결하세요.', cloudDesktopHelp:'데스크톱 Google Drive 앱에 로그인한 뒤, 오프라인에서도 사용할 수 있는 비공개 보관함 폴더 경로를 입력하세요.', createCloudVault:'새 보관함 만들기', openCloudVault:'기존 보관함 열기',
+    connectCloud:'Google Drive 동기화', deviceOnly:'이 기기에서만 사용', cloudWelcome:'Plain Notes 계정은 필요 없습니다. 노트는 이 컴퓨터에 저장됩니다. 휴대폰이나 다른 컴퓨터에서도 같은 노트를 쓰려면 내 Google Drive를 연결하세요.', 
     reviewCapture:'가져올 텍스트 확인', captureTitle:'노트 제목', captureSource:'원본 주소', captureText:'선택한 텍스트', captureShortened:'선택 내용 중 처음 100,000자만 가져왔습니다.', saveCapture:'새 노트로 저장',
-    revisionHistory:'편집 이력', revisionHelp:'최근 저장본 최대 200개를 비교하고, 선택한 버전을 새 노트로 복구할 수 있습니다.', revisionDate:'저장 버전', currentRevision:'현재 본문', selectedRevision:'선택한 버전의 본문', recoverRevision:'새 노트로 복구', alternateRevision:'다른 기기 편집 가능성', noRevisions:'저장된 이력이 없습니다.',
-    retryConnection: '다시 연결', quitApp: 'Plain Notes 종료', appClosed: 'Plain Notes를 종료했습니다. 이 탭을 닫아도 됩니다.', backToNotes: '노트로 돌아가기',
+    
+    backToNotes: '노트로 돌아가기',
     welcomeStorage: '노트를 어디에 저장할까요?',
-    desktopSyncFolder: 'Google Drive 데스크톱 앱 폴더 사용 (고급)',
-    cloudAccountUnavailable: 'Google 계정 로그인은 아직 이 버전에서 사용할 수 없습니다.',
+    
+    
     driveFolderHelp: '내 Google Drive를 연결하면 다른 기기에서도 같은 노트를 쓸 수 있습니다. 노트는 Drive의 "Plain Notes" 폴더에 보관되고, Plain Notes는 그 폴더 외에는 볼 수 없습니다. 연결 후에는 동기화가 저절로 진행됩니다.',
     driveHelpFolder: '노트는 내 Google Drive의 "Plain Notes" 폴더에 보관됩니다.',
     driveHelpPrivacy: 'Plain Notes는 그 폴더만 볼 수 있고, Drive의 다른 파일은 볼 수 없습니다.',
     driveHelpAuto: '동기화는 저절로 됩니다. 편집하면 몇 초 안에, 그 외에는 1분마다.',
     driveHelpOffline: '기기마다 전체 사본이 있어 인터넷 없이도 쓸 수 있고, 같은 노트를 두 곳에서 고치면 두 버전을 모두 남깁니다.',
-    driveHelpSignIn: 'Google 로그인 중 "Google에서 확인하지 않은 앱" 화면이 보이면 [고급] → [계속]을 누르세요.',
+    
     driveConnect: 'Google Drive 연결', driveManage: '동기화 관리', driveSyncNow: '지금 동기화', driveDisconnect: '연결 해제',
-    driveDeleteCloud: 'Google Drive에 보관된 노트(Plain Notes 폴더)도 삭제합니다. 다른 기기의 동기화가 멈추고, 이 기기의 노트는 그대로 남습니다.',
-    statusLabel: '상태', emptyStorageWeb: '로그인 없이 쓰는 노트입니다. 노트는 이 기기(이 브라우저의 저장 공간)에만 저장됩니다. 다른 기기와 동기화하려면 설정에서 Google Drive를 연결하세요.', driveProgress: '동기화 중… 파일 {n}', installAdd: '바로가기 추가', cloudWelcomeWeb: 'Plain Notes 로그인은 필요 없습니다. 지금 보이는 노트는 이 기기(이 브라우저의 저장 공간)에 저장된 것뿐이고, 어디에도 전송되지 않습니다. 다른 기기와 함께 쓰려면 내 Google Drive를 연결하세요.', cloudWelcomePhone: 'Plain Notes 계정은 필요 없습니다. 노트는 이 휴대폰에 저장됩니다. 다른 기기와 함께 쓰려면 내 Google Drive를 연결하세요.', storageWhereLabel: '노트 저장 위치', storageBrowser: '이 기기(이 브라우저의 저장 공간 안). 인터넷이나 Plain Notes로 전송되는 것은 없고, Plain Notes 계정도 없습니다.', storagePhone: '이 휴대폰의 앱 전용 저장 공간.', driveNotConnected: '꺼짐 — 노트는 이 기기에만 있습니다.', installApp: '바탕화면 바로가기', installHelp: '앱처럼 자체 창으로 열리고, 바탕화면(휴대폰은 홈 화면)에 아이콘이 생깁니다. 다운로드할 파일은 없습니다.', installHelpIos: 'iPhone·iPad: Safari에서 공유 버튼 → [홈 화면에 추가]를 누르세요.', installHelpManual: 'Chrome: 메뉴 ⋮ → [전송, 저장, 공유] → [페이지를 앱으로 설치]. Edge: 메뉴 … → [앱] → [이 사이트를 앱으로 설치]. Android: 메뉴 ⋮ → [홈 화면에 추가].', installDone: '이 기기에 앱으로 설치되어 있습니다.', backupReminder: '이 기기에만 저장된 노트입니다. Google Drive 동기화를 켜거나 [모든 노트 내보내기]로 백업해 두세요.', driveExpired: 'Google 로그인이 만료되었습니다. [Google Drive 연결]을 눌러 다시 연결하세요. 노트는 그대로 있습니다.', driveFirstSync: '연결됨. 첫 동기화 중 — 노트가 많으면 시간이 걸립니다.',
+    
+    driveDeleteSynced: '동기화된 노트 삭제', driveDeleteHeading: 'Google Drive의 동기화된 노트를 삭제할까요?', driveDeleteWhat: '내 Google Drive의 "Plain Notes" 폴더를 영구 삭제합니다. 기기들이 서로 노트를 주고받는 데 쓰는 사본입니다. Drive 휴지통에도 남지 않습니다.', driveDeleteHere: '이 기기에 저장된 노트는 지워지지 않고 그대로 남습니다. 이 기기의 동기화는 해제됩니다.', driveDeleteOthers: '다른 기기에 이미 있는 노트도 남지만, 그 기기들은 동기화가 멈춥니다. 다시 연결하면 그 기기의 노트로 새 폴더가 만들어집니다.', driveDeleteFinal: 'Drive의 사본은 되돌릴 수 없습니다. 필요하면 먼저 [모든 노트 내보내기]로 백업하세요.', driveDeleteConfirm: '삭제', driveDeleted: 'Google Drive의 동기화된 노트를 삭제했습니다. 이 기기의 노트는 그대로 있습니다.', cancel: '취소', collapseSidebar: '메뉴 접기', expandSidebar: '메뉴 펼치기', collapseList: '노트 목록 접기', expandList: '노트 목록 펼치기', syncedSuffix: 'Google Drive에 동기화됨', syncingSuffix: '동기화 중…', syncProblemSuffix: '동기화 확인 필요', sharedNote: '공유된 내용', statusLabel: '상태', emptyStorageWeb: '로그인이 필요 없습니다. 노트는 이 기기에만 저장됩니다. 다른 기기와 동기화하려면 설정에서 Google Drive를 연결하세요.', driveProgress: '동기화 중… 파일 {n}', installAdd: '바로가기 만들기', cloudWelcomeWeb: 'Plain Notes 로그인은 필요 없습니다. 지금 보이는 노트는 이 기기(이 브라우저의 저장 공간)에 저장된 것뿐이고, 어디에도 전송되지 않습니다. 다른 기기와 함께 쓰려면 내 Google Drive를 연결하세요.', storageWhereLabel: '노트 저장 위치', storageBrowser: '이 기기(이 브라우저의 저장 공간 안). 데이터는 사용자 소유입니다.', driveNotConnected: '꺼짐 — 노트는 이 기기에만 있습니다.', installApp: '앱처럼 사용하기', installHelp: '자체 창으로 열리고, 바탕화면(휴대폰은 홈 화면)에 아이콘이 생깁니다.', installHelpIos: 'iPhone·iPad: Safari에서 공유 버튼 → [홈 화면에 추가]를 누르세요.', installHelpManual: 'Chrome: 메뉴 ⋮ → [전송, 저장, 공유] → [페이지를 앱으로 설치]. Edge: 메뉴 … → [앱] → [이 사이트를 앱으로 설치]. Android: 메뉴 ⋮ → [홈 화면에 추가].', installDone: '이 기기에 앱으로 설치되어 있습니다.', backupReminder: '이 기기에만 저장된 노트입니다. Google Drive 동기화를 켜거나 [모든 노트 내보내기]로 백업해 두세요.', driveExpired: 'Google 로그인이 만료되었습니다. [Google Drive 연결]을 눌러 다시 연결하세요. 노트는 그대로 있습니다.', driveFirstSync: '연결됨. 첫 동기화 중 — 노트가 많으면 시간이 걸립니다.',
     driveAuto: '켜짐 · 마지막 동기화 {n}', driveProblem: '동기화 문제: {n} 잠시 뒤 자동으로 다시 시도합니다.',
     timeJustNow: '방금', timeMinutes: '{n}분 전', syncBadgeOn: '동기화됨 · {n}', syncBadgeBusy: '동기화 중…', syncBadgeProblem: '동기화 확인 필요', driveNotConfigured: '이 빌드에는 Google 연결 정보가 없습니다. docs/GOOGLE-DRIVE-SETUP.md를 참고하세요.',
     driveWaiting: '열린 Google 로그인 창에서 계정을 고르고 허용하세요. 끝나면 이 창에서 자동으로 이어집니다…', driveSyncing: '동기화 중…', driveNever: '아직 동기화하지 않았습니다.',
     driveConfirmDisconnect: '이 기기의 Google Drive 연결을 해제할까요? 이 기기의 노트는 그대로 남습니다.',
-    driveConfirmDelete: 'Google Drive의 Plain Notes 폴더를 영구 삭제합니다. 다른 기기는 더 이상 동기화되지 않고, 되돌릴 수 없습니다. 계속할까요?',
-    disconnectCloud: '연결 해제하고 이 기기에서만 사용', disconnectCloudHelp: '이 기기의 기본 보관함을 엽니다. 클라우드 폴더의 노트와 첨부파일은 그곳에 남습니다.',
-    connectionLost: '로컬 앱에 연결할 수 없습니다. Start Plain Notes.cmd를 실행하고 다시 연결하세요.',
-    connectionDifferent: '다른 저장 폴더가 열렸습니다. 편집 내용을 먼저 복사한 뒤 새로고침하세요.',
+    
+    
+    
+    
     transfer: '가져오기 / 내보내기', exportSelected: '선택한 노트 내보내기', exportAll: '모든 노트 내보내기',
     selectedCount: '{n}개 선택됨', clearSelection: '선택 해제',
     batchUpdated: '{n}개 노트에 적용했습니다.', batchSkipped: '{n}개 노트를 건너뛰었습니다.',
     createFolder: '새 폴더', folderName: '폴더 이름', create: '만들기', importedFolders: '{n}개 폴더를 가져왔습니다.',
-    displayName: '표시 이름', notetakerDisplayName: '노트 작성자 표시 이름', displayNameHint: '이름 입력', personalBrand: '{name}의 노트', welcome: '안녕하세요! 이름이 무엇인가요?', skip: '건너뛰기', continue: '계속',
+    displayName: '표시 이름', notetakerDisplayName: '노트 작성자 표시 이름', displayNameHint: '이름 입력', personalBrand: '{name}의 노트', welcome: '안녕하세요! 이름이 무엇인가요?', continue: '계속',
     addFile: '파일 추가', editorSize: '편집기 글자 크기', sizeSmall: '작게', sizeMedium: '보통', sizeLarge: '크게', emptyTags: '태그 추가',
     newNote: '새 노트', all: '모든 노트', favorites: '즐겨찾기', trash: '휴지통', folders: '폴더', tags: '태그', settings: '설정', capture: 'AI 대화 저장', search: '노트 검색',
-    import: '가져오기', folderImport: '폴더 가져오기', empty: '새 노트에서 시작하세요', emptyHelp: '생각을 적거나, 글이나 대화에서 복사한 내용을 붙여넣거나, 기존 노트를 가져오세요.', untitled: '제목 없는 노트',
+    import: '가져오기', folderImport: '폴더 가져오기', empty: '새 노트에서 시작하세요', untitled: '제목 없는 노트',
     title: '제목', bold: '굵게', italic: '기울임', heading: '제목 서식', bullet: '목록', quote: '인용', code: '코드',
     attachments: '첨부 파일', folder: '폴더', noFolder: '미분류', bodyHint: '여기에 노트를 작성하세요…', original: '원본 대화 링크',
-    local: '로컬 저장소', storedInBrowser: '이 기기에 저장됨', saving: '저장 중…', saved: '저장됨', unsaved: '저장 대기', conflict: '외부 파일 변경 감지. 사본으로 저장하세요.', copyOnDisk: '동기화 사본 · 읽기 전용',
+    storedInBrowser: '이 기기에 저장됨', saving: '저장 중…', saved: '저장됨', unsaved: '저장 대기', conflict: '외부 파일 변경 감지. 사본으로 저장하세요.', copyOnDisk: '동기화 사본 · 읽기 전용',
     keepCopy: '사본으로 저장', restored: '노트를 복원했습니다.', trashed: '휴지통으로 이동했습니다.', restore: '복원', remove: '삭제', star: '즐겨찾기 추가', unstar: '즐겨찾기 해제', pinned: '★', notPinned: '☆', unattach: '첨부 제거',
     vaultChanged: '다른 창에서 저장 폴더를 바꿨습니다. 본문을 복사한 뒤 새로고침하세요.',
-    language: '언어', appearance: '모양', system: '시스템', light: '라이트', dark: '다크', storage: '저장 폴더 경로', close: '닫기', switchVault: '저장 폴더 열기',
-    vaultHelp: '새 경로를 열면 해당 폴더의 노트를 사용합니다. 기존 노트를 옮기려면 앱을 닫고 저장 폴더를 복사하세요. 위의 Google Drive 동기화를 쓰면 이 설정은 바꿀 필요가 없습니다.',
-    captureHelp: '사용 중인 AI에서 받은 요약과 원본 대화 링크를 붙여넣으세요. 발췌 저장에는 선택한 원문도 붙여넣으세요.',
-    captureType: '저장 범위', excerpt: '선택한 부분', thread: '전체 대화 요약', summary: '요약', optional: '선택 사항', saveNote: '노트 저장',
+    language: '언어', appearance: '모양', system: '시스템', light: '라이트', dark: '다크', storage: '저장 폴더 경로', close: '닫기', 
+    
+    
+    summary: '요약', optional: '선택 사항', 
     noResults: '표시할 노트가 없습니다.', noFolders: '아직 폴더가 없습니다.', noTags: '노트에 태그를 추가해 보세요.', count: '{n}개 노트',
-    importing: '가져오는 중…', imported: '{n}개 노트를 가져왔습니다.', exporting: 'ZIP 만드는 중…', exported: 'ZIP을 다운로드했습니다.', busy: '처리 중…',
-    otherDevices: '다른 기기', otherDevicesHelp: '휴대폰이나 다른 컴퓨터에서 이 컴퓨터의 노트를 사용합니다. Tailscale Serve 같은 HTTPS 리버스 프록시가 필요합니다. 자세한 방법은 README의 "다른 기기에서 사용하기"를 참고하세요.',
-    remoteAddress: '외부 접속 주소 (https://)', remoteEnabled: '다른 기기에서 접속 허용', remoteSave: '저장', pairDevice: '기기 연결',
-    remoteListening: '리버스 프록시를 http://127.0.0.1:{n} 으로 연결하세요.', remoteOff: '다른 기기 접속이 꺼져 있습니다.',
-    pairingCodeHint: '10분 안에 다른 기기에서 이 코드를 입력하세요.', removeDevice: '연결 해제', noDevices: '연결된 기기가 없습니다.',
+    importing: '가져오는 중…', imported: '{n}개 노트를 가져왔습니다.', busy: '처리 중…',
+    
+    
+    
+    
     failed: '작업 실패', saveFailed: '저장 실패. 내용을 복사하거나 다시 편집하여 저장을 재시도하세요.', issues: '읽을 수 없는 파일 {n}개. 원본을 확인하세요.', missingImage: '이미지를 열 수 없습니다.',
   },
   en: {
-    textStyles: 'Text styles', paragraphTools: 'Paragraphs and lists', insertTools: 'Insert tools', customColor: 'Custom color',
+    textStyles: 'Text styles', paragraphTools: 'Paragraphs and lists', customColor: 'Custom color',
     colorGray: 'Gray', colorTeal: 'Teal', colorBrown: 'Brown', colorOrange: 'Orange', colorGold: 'Gold', colorPink: 'Pink', colorIndigo: 'Indigo',
     taskType:'Type', taskDetails:'Details', gridTable:'Table', addRow:'Add row', removeRow:'Remove row', addColumn:'Add column', removeColumn:'Remove last column', removeTable:'Remove table', columnLabel:'Column {n}', cellLabel:'Cell {n}',
     highlightColor:'Highlight color', insertMenu:'Insert', tableFormat:'Table tools', insertImage:'Insert image', otherImportFiles:'Other import files',
@@ -164,58 +164,58 @@ export const strings = {
     todo: 'To-do list', taskDone: 'Done', task: 'Task', addTask: 'Add task', removeTask: 'Remove task', createdDate: 'Created',
     home: 'Return to the All notes home screen', exportFormat: 'File format', formatZip: 'Plain Notes backup (.zip)', formatText: 'Plain text (.txt)', downloadExport: 'Download',
     exportBackupHelp: 'Keeps notes, attachments and note properties. Exporting all excludes notes in Trash and empty folders.',
-    deleteForever: 'Delete forever', confirmDeleteForever: 'Permanently delete this note and its revision history? With Google Drive sync it is also deleted from your other devices and from Drive. This cannot be undone.', deletedForever: 'Note permanently deleted.', trashRetention: 'Automatically deleted after 30 days in Trash',
-    emptyTrash: 'Empty Trash', confirmEmptyTrash: 'Permanently delete all {n} notes in Trash and their revision histories? This includes notes hidden by search and, with Google Drive sync, the copies on your other devices and in Drive.', trashEmptied: 'Trash emptied.', trashRemaining: '{n} notes could not be deleted and remain in Trash.',
+    deleteForever: 'Delete forever', confirmDeleteForever: 'Permanently delete this note? With Google Drive sync it is also deleted from your other devices and from Drive. This cannot be undone.', deletedForever: 'Note permanently deleted.', trashRetention: 'Automatically deleted after 30 days in Trash',
+    emptyTrash: 'Empty Trash', confirmEmptyTrash: 'Permanently delete all {n} notes in Trash? This includes notes hidden by search and, with Google Drive sync, the copies on your other devices and in Drive.', trashEmptied: 'Trash emptied.', trashRemaining: '{n} notes could not be deleted and remain in Trash.',
     exportPortableHelp: 'Multiple notes or notes with attachments are packaged in a ZIP with files in this format.',
     preparingExport: 'Preparing export…', downloaded: 'Export downloaded.',
     importExisting: 'Import existing note', scrollNote: 'Note scroll position', mobileMenu: 'Menu', draftRecovered: 'Recovered a pending edit from this browser.',
-    connectCloud:'Sync with Google Drive', deviceOnly:'Use this device only', cloudWelcome:'No Plain Notes account is needed. Notes are saved on this computer. To use the same notes on your phone or another computer, connect your own Google Drive.', cloudDesktopHelp:'Sign in to the desktop Google Drive app, then enter the path to a private vault folder available offline.', createCloudVault:'Create new vault', openCloudVault:'Open existing vault',
+    connectCloud:'Sync with Google Drive', deviceOnly:'Use this device only', cloudWelcome:'No Plain Notes account is needed. Notes are saved on this computer. To use the same notes on your phone or another computer, connect your own Google Drive.', 
     reviewCapture:'Review captured text', captureTitle:'Note title', captureSource:'Source URL', captureText:'Selected text', captureShortened:'Only the first 100,000 characters of the selection were captured.', saveCapture:'Save as new note',
-    revisionHistory:'History', revisionHelp:'Compare up to 200 saved versions and recover the selected version as a new note.', revisionDate:'Saved revision', currentRevision:'Current body', selectedRevision:'Selected body', recoverRevision:'Recover as new note', alternateRevision:'Possible parallel edit', noRevisions:'No saved revisions.',
-    retryConnection: 'Reconnect', quitApp: 'Quit Plain Notes', appClosed: 'Plain Notes has quit. You can close this tab.', backToNotes: 'Back to notes',
+    
+    backToNotes: 'Back to notes',
     welcomeStorage: 'Where would you like to store your notes?',
-    desktopSyncFolder: 'Use a Google Drive desktop app folder (advanced)',
+    
     driveFolderHelp: 'Connect your own Google Drive to use the same notes on your other devices. They are kept in a "Plain Notes" folder there, and Plain Notes cannot see anything else in your Drive. Sync then runs on its own.',
     driveHelpFolder: 'Your notes are kept in a "Plain Notes" folder in your Google Drive.',
     driveHelpPrivacy: 'Plain Notes can see only that folder, nothing else in your Drive.',
     driveHelpAuto: 'Sync runs on its own: a few seconds after you edit, and every minute.',
     driveHelpOffline: 'Each device keeps a full copy and works offline. If a note is edited in two places, both versions are kept.',
-    driveHelpSignIn: 'If Google shows "Google hasn\'t verified this app" while signing in, choose Advanced → Continue.',
+    
     driveConnect: 'Connect Google Drive', driveManage: 'Manage sync', driveSyncNow: 'Sync now', driveDisconnect: 'Disconnect',
-    driveDeleteCloud: 'Also delete the notes kept in Google Drive (the Plain Notes folder). Your other devices stop syncing; the notes on this device stay.',
-    statusLabel: 'Status', emptyStorageWeb: 'No sign-in needed. Notes are saved only on this device, in this browser\'s storage. To sync with your other devices, connect Google Drive in Settings.', driveProgress: 'Syncing… {n} files', installAdd: 'Add shortcut', cloudWelcomeWeb: 'No Plain Notes sign-in is needed. The notes you see are saved only on this device, in this browser\'s storage, and are not sent anywhere. To use them on your other devices, connect your own Google Drive.', cloudWelcomePhone: 'No Plain Notes account is needed. Notes are saved on this phone. To use them on your other devices, connect your own Google Drive.', storageWhereLabel: 'Where your notes are', storageBrowser: 'On this device, inside this browser\'s storage. Nothing is sent to the internet or to Plain Notes, and there is no Plain Notes account.', storagePhone: 'On this phone, in the app\'s private storage.', driveNotConnected: 'Off — notes stay on this device only.', installApp: 'Desktop shortcut', installHelp: 'Opens Plain Notes in its own window like an app, with an icon on your desktop (or home screen). Nothing to download.', installHelpIos: 'On iPhone and iPad: in Safari, tap Share, then Add to Home Screen.', installHelpManual: 'Chrome: menu ⋮ → Cast, save and share → Install page as app. Edge: menu … → Apps → Install this site as an app. Android: menu ⋮ → Add to Home screen.', installDone: 'Plain Notes is installed as an app on this device.', backupReminder: 'These notes are saved only on this device. Turn on Google Drive sync or back them up with Export all notes.', driveExpired: 'Your Google sign-in expired. Choose Connect Google Drive to reconnect; your notes are unchanged.', driveFirstSync: 'Connected. First sync in progress — this can take a while with many notes.',
+    
+    driveDeleteSynced: 'Delete synced notes', driveDeleteHeading: 'Delete the synced notes in Google Drive?', driveDeleteWhat: 'This permanently deletes the "Plain Notes" folder in your Google Drive, the copy your devices use to exchange notes. It does not go to Drive\'s trash.', driveDeleteHere: 'The notes saved on this device are not deleted; they stay here. Sync is turned off on this device.', driveDeleteOthers: 'Notes already on your other devices stay there too, but those devices stop syncing. Connecting again starts a new folder from that device\'s notes.', driveDeleteFinal: 'The Drive copy cannot be restored. If you want, first back up with Export all notes.', driveDeleteConfirm: 'Delete', driveDeleted: 'Deleted the synced notes in Google Drive. The notes on this device are unchanged.', cancel: 'Cancel', collapseSidebar: 'Collapse menu', expandSidebar: 'Expand menu', collapseList: 'Collapse note list', expandList: 'Expand note list', syncedSuffix: 'Synced to Google Drive', syncingSuffix: 'Syncing…', syncProblemSuffix: 'Check sync', sharedNote: 'Shared text', statusLabel: 'Status', emptyStorageWeb: 'No sign-in needed. Notes are saved only on this device. To sync with your other devices, connect Google Drive in Settings.', driveProgress: 'Syncing… {n} files', installAdd: 'Create shortcut', cloudWelcomeWeb: 'No Plain Notes sign-in is needed. The notes you see are saved only on this device, in this browser\'s storage, and are not sent anywhere. To use them on your other devices, connect your own Google Drive.', storageWhereLabel: 'Where your notes are', storageBrowser: 'On this device, inside this browser\'s storage. You own the data.', driveNotConnected: 'Off — notes stay on this device only.', installApp: 'Use it as an app', installHelp: 'Opens Plain Notes in its own window, with an icon on your desktop or home screen.', installHelpIos: 'On iPhone and iPad: in Safari, tap Share, then Add to Home Screen.', installHelpManual: 'Chrome: menu ⋮ → Cast, save and share → Install page as app. Edge: menu … → Apps → Install this site as an app. Android: menu ⋮ → Add to Home screen.', installDone: 'Plain Notes is installed as an app on this device.', backupReminder: 'These notes are saved only on this device. Turn on Google Drive sync or back them up with Export all notes.', driveExpired: 'Your Google sign-in expired. Choose Connect Google Drive to reconnect; your notes are unchanged.', driveFirstSync: 'Connected. First sync in progress — this can take a while with many notes.',
     driveAuto: 'On · last synced {n}', driveProblem: 'Sync problem: {n} It will try again shortly on its own.',
     timeJustNow: 'just now', timeMinutes: '{n} min ago', syncBadgeOn: 'Synced · {n}', syncBadgeBusy: 'Syncing…', syncBadgeProblem: 'Check sync', driveNotConfigured: 'This build has no Google client configured. See docs/GOOGLE-DRIVE-SETUP.md.',
     driveWaiting: 'Choose your account and allow access in the Google window that opened. This window continues on its own afterwards…', driveSyncing: 'Syncing…', driveNever: 'Not synced yet.',
     driveConfirmDisconnect: 'Disconnect Google Drive on this device? The notes on this device stay.',
-    driveConfirmDelete: 'This permanently deletes the Plain Notes folder in your Google Drive. Other devices stop syncing, and this cannot be undone. Continue?',
-    cloudAccountUnavailable: 'Google account sign-in is unavailable in this build.',
-    disconnectCloud: 'Disconnect and use this device only', disconnectCloudHelp: 'Opens the default vault on this device. Notes and attachments stay in the cloud folder.',
-    connectionLost: 'The local app is disconnected. Run Start Plain Notes.cmd, then reconnect.',
-    connectionDifferent: 'A different vault is open. Copy editing changes before reloading.',
+    
+    
+    
+    
+    
     transfer: 'Import / Export', exportSelected: 'Export selected notes', exportAll: 'Export all notes',
     selectedCount: '{n} selected', clearSelection: 'Clear selection',
     batchUpdated: 'Updated {n} notes.', batchSkipped: 'Skipped {n} notes.',
     createFolder: 'New folder', folderName: 'Folder name', create: 'Create', importedFolders: 'Imported {n} folders.',
-    displayName: 'Display name', notetakerDisplayName: "Notetaker's display name", displayNameHint: 'Enter your name', personalBrand: '{name}’s Notes', welcome: 'Hi, notetaker! What’s your name?', skip: 'Skip', continue: 'Continue',
+    displayName: 'Display name', notetakerDisplayName: "Notetaker's display name", displayNameHint: 'Enter your name', personalBrand: '{name}’s Notes', welcome: 'Hi, notetaker! What’s your name?', continue: 'Continue',
     addFile: 'Add file', editorSize: 'Editor text size', sizeSmall: 'Small', sizeMedium: 'Medium', sizeLarge: 'Large', emptyTags: 'Add tags',
     newNote: 'New note', all: 'All notes', favorites: 'Favorites', trash: 'Trash', folders: 'Folders', tags: 'Tags', settings: 'Settings', capture: 'Save AI conversation', search: 'Search notes',
-    import: 'Import', folderImport: 'Import folder', empty: 'Start with a note', emptyHelp: 'Write down your thoughts, paste text from articles or conversations, or import existing notes.', untitled: 'Untitled note',
+    import: 'Import', folderImport: 'Import folder', empty: 'Start with a note', untitled: 'Untitled note',
     title: 'Title', bold: 'Bold', italic: 'Italic', heading: 'Heading', bullet: 'List', quote: 'Quote', code: 'Code',
     attachments: 'Attachments', folder: 'Folder', noFolder: 'Unfiled', bodyHint: 'Write your note here…', original: 'Original conversation',
-    local: 'Local vault', storedInBrowser: 'Saved on this device', saving: 'Saving…', saved: 'Saved', unsaved: 'Waiting to save', conflict: 'File changed on disk. Save your edits to a copy.', copyOnDisk: 'Sync copy · Read-only',
+    storedInBrowser: 'Saved on this device', saving: 'Saving…', saved: 'Saved', unsaved: 'Waiting to save', conflict: 'File changed on disk. Save your edits to a copy.', copyOnDisk: 'Sync copy · Read-only',
     keepCopy: 'Save as copy', restored: 'Note restored.', trashed: 'Moved to trash.', restore: 'Restore', remove: 'Delete', star: 'Add favorite', unstar: 'Remove favorite', pinned: '★', notPinned: '☆', unattach: 'Remove attachment',
     vaultChanged: 'Another window changed the vault. Copy your edits, then reload.',
-    language: 'Language', appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', storage: 'Vault folder path', close: 'Close', switchVault: 'Open vault folder',
-    vaultHelp: 'Opening a new path uses the notes in that folder. To move existing notes, close the app and copy the vault. With Google Drive sync above you do not need to change this.',
-    captureHelp: 'Paste a summary from your AI tool and the original conversation link. Include the selected text when saving an excerpt.',
-    captureType: 'Capture scope', excerpt: 'Selected excerpt', thread: 'Entire thread summary', summary: 'Summary', optional: 'Optional', saveNote: 'Save note',
+    language: 'Language', appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', storage: 'Vault folder path', close: 'Close', 
+    
+    
+    summary: 'Summary', optional: 'Optional', 
     noResults: 'No notes to display.', noFolders: 'No folders yet.', noTags: 'Add tags to your notes.', count: '{n} notes',
-    importing: 'Importing…', imported: 'Imported {n} notes.', exporting: 'Preparing ZIP…', exported: 'ZIP downloaded.', busy: 'Working…',
-    otherDevices: 'Other devices', otherDevicesHelp: 'Use the notes on this computer from your phone or another computer. Requires an HTTPS reverse proxy such as Tailscale Serve. See "Use from other devices" in the README.',
-    remoteAddress: 'Public address (https://)', remoteEnabled: 'Allow access from other devices', remoteSave: 'Save', pairDevice: 'Pair a device',
-    remoteListening: 'Point your reverse proxy at http://127.0.0.1:{n}.', remoteOff: 'Access from other devices is off.',
-    pairingCodeHint: 'Enter this code on the other device within 10 minutes.', removeDevice: 'Remove', noDevices: 'No paired devices.',
+    importing: 'Importing…', imported: 'Imported {n} notes.', busy: 'Working…',
+    
+    
+    
+    
     failed: 'Operation failed', saveFailed: 'Save failed. Copy your text or edit again to retry.', issues: '{n} unreadable note files. Check the source files.', missingImage: 'Image unavailable.',
   },
 };

@@ -42,7 +42,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
     const url = new URL(req.url, 'http://drive.test');
-    // Like Google's APIs, allow calls from a web page (the Android app's WebView).
+    // Like Google's APIs, allow calls from a web page (the Plain Notes web app).
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Expose-Headers', 'Location');
     if (req.method === 'OPTIONS') {

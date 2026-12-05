@@ -19,8 +19,6 @@ jobs:
         include:
           - language: javascript-typescript
             build-mode: none
-          - language: java-kotlin
-            build-mode: none
           - language: actions
             build-mode: none
     steps:

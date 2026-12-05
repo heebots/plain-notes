@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.0-alpha.1
+
+- **Plain Notes is one web app.** The Windows app (local server, installer, launcher), the Android APK and the MCP server are removed. The app at heebots.github.io/plain-notes/app works on every device, and **Settings → Use it as an app → Create shortcut** gives it its own window and icon.
+- **Saving from Chrome and AI apps.**
+  - The Chrome extension now hands selections to the web app, and it needs no access to any website.
+  - On Android, Plain Notes appears in other apps' **Share** menu after you create the shortcut, so text from AI chat apps opens as a note to review.
+- **Clearer status.**
+  - The status bar shows both states ("Saved on this device · Synced to Google Drive").
+  - The sync window shows a coloured status dot and a plain status line, with buttons in the order **Sync now**, **Disconnect**, **Delete synced notes**, **Close**.
+  - **Delete synced notes** asks first and explains that only the Drive copy is deleted.
+- **Tidier screens.**
+  - Tighter line spacing in the editor.
+  - The empty view says exactly what happens to your notes.
+  - Settings shows "Where your notes are: On this device, inside this browser's storage. You own the data."
+- **Room to write.** On a computer, the menu folds to an icon rail and the note list to a thin strip. Folders and Tags fold away when there are many.
+- **Fixes.**
+  - An import chosen while another action was finishing could be ignored.
+  - The "deleted after 30 days" notice stayed visible after leaving Trash.
+- **Tests and docs.**
+  - New end-to-end tests cover the published app (editor, panes, Trash, import, export, Drive sync and deletion, sharing, offline, phone layout) and the extension.
+  - CI runs on Ubuntu only.
+  - All documentation is rewritten for the web app.
+
 ## 0.4.0-alpha.2
 
 - **Faster, visible sync for large vaults.** Sync works on four files at once, retries Google's rate limits with backoff, saves its progress every 15 seconds (an interrupted first sync continues instead of starting over), and shows progress ("Syncing… 340 / 2,697 files", and a percentage in the sidebar). Closing the Windows app's window waits for a running sync to finish. Browser sign-in requests can no longer hang.

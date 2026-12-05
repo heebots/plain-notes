@@ -12,6 +12,3 @@ updates:
     schedule: {interval: weekly}
     groups:
       actions: {patterns: ["*"]}
-  - package-ecosystem: gradle
-    directory: /android
-    schedule: {interval: monthly}
