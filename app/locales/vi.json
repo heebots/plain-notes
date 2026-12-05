@@ -230,5 +230,8 @@
  "folderMoved": "Ghi chú của bạn giờ đã ở “{name}”. Plain Notes đã xóa các bản sao trong thư mục cũ.",
  "folderMoveLeft": "Không thể chuyển {n} tệp; chúng vẫn ở thư mục cũ.",
  "folderNested": "Hãy chọn thư mục không nằm trong thư mục ghi chú hiện tại và cũng không chứa nó.",
- "driveDeletedKept": "Đã xóa các ghi chú đồng bộ mà Plain Notes lưu trên Google Drive. Thư mục “Plain Notes” vẫn còn trên Drive vì có cả tệp không do Plain Notes tạo; hãy xóa chúng trên Google Drive nếu không cần. Ghi chú trên thiết bị này không thay đổi."
+ "driveDeletedKept": "Đã xóa các ghi chú đồng bộ mà Plain Notes lưu trên Google Drive. Thư mục “Plain Notes” vẫn còn trên Drive vì có cả tệp không do Plain Notes tạo; hãy xóa chúng trên Google Drive nếu không cần. Ghi chú trên thiết bị này không thay đổi.",
+ "driveDeleting": "Đang xóa các ghi chú đồng bộ khỏi Google Drive… Có thể mất vài phút; hãy giữ cửa sổ này mở.",
+ "driveDeletingDownload": "Trước tiên đang tải các tệp đính kèm chỉ có trên Google Drive… {n}. Hãy giữ cửa sổ này mở.",
+ "driveDeletingFiles": "Đang xóa khỏi Google Drive… {n} tệp. Hãy giữ cửa sổ này mở."
 }

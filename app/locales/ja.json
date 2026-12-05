@@ -230,5 +230,8 @@
  "folderMoved": "ノートは「{name}」に移動しました。古いフォルダのコピーは削除しました。",
  "folderMoveLeft": "{n} 件のファイルを移動できず、古いフォルダに残っています。",
  "folderNested": "現在のノートフォルダの中にあるフォルダや、それを含むフォルダは選べません。別のフォルダを選んでください。",
- "driveDeletedKept": "Plain Notes が Google ドライブに保存した同期ノートを削除しました。「Plain Notes」フォルダには Plain Notes が作成していないファイルもあるため、フォルダはドライブに残っています。不要であれば Google ドライブで削除してください。このデバイスのノートはそのままです。"
+ "driveDeletedKept": "Plain Notes が Google ドライブに保存した同期ノートを削除しました。「Plain Notes」フォルダには Plain Notes が作成していないファイルもあるため、フォルダはドライブに残っています。不要であれば Google ドライブで削除してください。このデバイスのノートはそのままです。",
+ "driveDeleting": "Google ドライブから同期ノートを削除しています… 数分かかることがあります。このウィンドウを閉じないでください。",
+ "driveDeletingDownload": "まず Google ドライブにしかない添付ファイルをダウンロードしています… {n}。このウィンドウを閉じないでください。",
+ "driveDeletingFiles": "Google ドライブから削除しています… ファイル {n}。このウィンドウを閉じないでください。"
 }

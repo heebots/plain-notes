@@ -230,5 +230,8 @@
  "folderMoved": "أصبحت ملاحظاتك الآن في «{name}». حذف Plain Notes نسخه من المجلد القديم.",
  "folderMoveLeft": "تعذّر نقل {n} من الملفات، وما زالت في المجلد القديم.",
  "folderNested": "اختر مجلدًا ليس داخل مجلد ملاحظاتك الحالي ولا يحتويه.",
- "driveDeletedKept": "حذف Plain Notes الملاحظات المتزامنة التي وضعها في Google Drive. ما زال مجلد «Plain Notes» في Drive لأنه يحتوي أيضًا على ملفات لم ينشئها Plain Notes؛ احذفها من Google Drive إن لم تعد تحتاجها. لم تتغير الملاحظات على هذا الجهاز."
+ "driveDeletedKept": "حذف Plain Notes الملاحظات المتزامنة التي وضعها في Google Drive. ما زال مجلد «Plain Notes» في Drive لأنه يحتوي أيضًا على ملفات لم ينشئها Plain Notes؛ احذفها من Google Drive إن لم تعد تحتاجها. لم تتغير الملاحظات على هذا الجهاز.",
+ "driveDeleting": "جارٍ حذف الملاحظات المتزامنة من Google Drive… قد يستغرق ذلك بضع دقائق؛ أبقِ هذه النافذة مفتوحة.",
+ "driveDeletingDownload": "جارٍ أولًا تنزيل المرفقات الموجودة في Google Drive فقط… {n}. أبقِ هذه النافذة مفتوحة.",
+ "driveDeletingFiles": "جارٍ الحذف من Google Drive… {n} ملف. أبقِ هذه النافذة مفتوحة."
 }

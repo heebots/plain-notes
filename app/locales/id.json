@@ -230,5 +230,8 @@
  "folderMoved": "Catatan Anda kini ada di “{name}”. Plain Notes telah menghapus salinannya dari folder lama.",
  "folderMoveLeft": "{n} file tidak dapat dipindahkan dan masih ada di folder lama.",
  "folderNested": "Pilih folder yang tidak berada di dalam folder catatan saat ini dan tidak memuatnya.",
- "driveDeletedKept": "Catatan tersinkron yang disimpan Plain Notes di Google Drive telah dihapus. Folder “Plain Notes” masih ada di Drive karena juga berisi file yang tidak dibuat oleh Plain Notes; hapus di Google Drive jika tidak diperlukan. Catatan di perangkat ini tidak berubah."
+ "driveDeletedKept": "Catatan tersinkron yang disimpan Plain Notes di Google Drive telah dihapus. Folder “Plain Notes” masih ada di Drive karena juga berisi file yang tidak dibuat oleh Plain Notes; hapus di Google Drive jika tidak diperlukan. Catatan di perangkat ini tidak berubah.",
+ "driveDeleting": "Menghapus catatan tersinkron dari Google Drive… Ini bisa memakan beberapa menit; biarkan jendela ini terbuka.",
+ "driveDeletingDownload": "Mengunduh dulu lampiran yang hanya ada di Google Drive… {n}. Biarkan jendela ini terbuka.",
+ "driveDeletingFiles": "Menghapus dari Google Drive… {n} file. Biarkan jendela ini terbuka."
 }

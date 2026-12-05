@@ -535,3 +535,42 @@ test('deleting the synced notes removes Plain Notes files one by one and keeps f
     assert.equal(drive.files.size, 0);
   } finally { await drive.close(); }
 });
+
+test('when Drive loses many notes at once, they are put back instead of deleted on this device', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc');
+    for (let i = 0; i < 30; i++) await pc.vault.create({title: 'Note ' + i, body: 'text ' + i});
+    await pc.sync();
+    // Most of the Drive copy disappears (a delete that stopped halfway, or a mistake in Drive).
+    const noteFiles = [...drive.files.values()].filter(file => file.name.startsWith('Note '));
+    for (const file of noteFiles.slice(0, 25)) await pc.drive.remove(file.id);
+    const summary = await pc.sync();
+    assert.equal(pc.list().length, 30, 'nothing deleted on this device');
+    assert.equal(summary.restoredThere, 25);
+    assert.equal([...drive.files.values()].filter(file => file.name.startsWith('Note ')).length, 30, 'put back in Drive');
+    // An ordinary deletion of a couple of notes elsewhere still reaches this device.
+    for (const file of [...drive.files.values()].filter(file => file.name.startsWith('Note ')).slice(0, 2)) await pc.drive.trash(file.id);
+    await pc.sync();
+    assert.equal(pc.list().length, 28);
+  } finally { await drive.close(); }
+});
+
+test('disconnect and connect again: notes are matched with Drive, not uploaded twice', async () => {
+  const drive = await fakeDrive();
+  try {
+    const pc = await device(drive, 'pc');
+    const photo = await pc.vault.addFile('photo.png', bytes('png'));
+    for (let i = 0; i < 5; i++) await pc.vault.create({title: 'Note ' + i, body: 'text ' + i, attachments: i ? [] : [photo]});
+    await pc.sync();
+    const before = drive.files.size;
+    // Disconnect forgets what was synced, as the app does.
+    await pc.storage.meta('syncState', null);
+    await pc.storage.clearSync();
+    const summary = await pc.sync();
+    assert.equal(drive.files.size, before, 'no second copies in Drive');
+    assert.equal(summary.uploaded, 0);
+    assert.equal(summary.conflicts, 0);
+    assert.equal(pc.list().length, 5, 'no copies on this device');
+  } finally { await drive.close(); }
+});

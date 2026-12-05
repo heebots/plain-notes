@@ -230,5 +230,8 @@
  "folderMoved": "笔记现已位于“{name}”。Plain Notes 已删除旧文件夹中的副本。",
  "folderMoveLeft": "有 {n} 个文件无法移动，仍在旧文件夹中。",
  "folderNested": "请选择一个不在当前笔记文件夹内、也不包含它的文件夹。",
- "driveDeletedKept": "已删除 Plain Notes 存放在 Google 云端硬盘中的同步笔记。“Plain Notes”文件夹仍在云端硬盘中，因为其中还有不是 Plain Notes 创建的文件；如不需要，请在 Google 云端硬盘中删除。此设备上的笔记保持不变。"
+ "driveDeletedKept": "已删除 Plain Notes 存放在 Google 云端硬盘中的同步笔记。“Plain Notes”文件夹仍在云端硬盘中，因为其中还有不是 Plain Notes 创建的文件；如不需要，请在 Google 云端硬盘中删除。此设备上的笔记保持不变。",
+ "driveDeleting": "正在从 Google 云端硬盘删除同步笔记… 可能需要几分钟，请不要关闭此窗口。",
+ "driveDeletingDownload": "正在先下载只存在于 Google 云端硬盘中的附件… {n}。请不要关闭此窗口。",
+ "driveDeletingFiles": "正在从 Google 云端硬盘删除… {n} 个文件。请不要关闭此窗口。"
 }

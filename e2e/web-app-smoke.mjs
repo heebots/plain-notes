@@ -315,6 +315,8 @@ try {
   await page.locator('#driveDeleteConfirm').click();
   await wait('#driveStatus', 'Off');
   assert.equal([...drive.files.values()].filter(file => file.data).length, 0, 'Drive copy deleted');
+  assert.equal(drive.files.size, 0, 'folders too');
+  await wait('#message', 'Deleted the synced notes');
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#list', 'Browser note');
 

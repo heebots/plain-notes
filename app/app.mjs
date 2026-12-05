@@ -1812,14 +1812,39 @@ $('releaseSpace').onclick = () => void run(async () => {
 });
 // Deleting the Drive copy asks once more, in its own window, with what it means.
 $('driveDeleteSynced').onclick = () => $('driveDeleteDialog').showModal();
-$('driveDeleteConfirm').onclick = () => void run(async () => {
+// It runs on its own, not under the app's lock, so the rest of the app (Settings included)
+// stays usable for the minutes it can take.
+let deletingDrive = false;
+$('driveDeleteConfirm').onclick = async () => {
   $('driveDeleteDialog').close();
-  const result = await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}});
-  showDrive(result);
-  // Files Plain Notes did not create keep their folder in Drive: say so.
-  if (result.kept) $('message').textContent = t('driveDeletedKept');
-  else explain('driveDeleted');
-});
+  if (deletingDrive) return;
+  deletingDrive = true;
+  $('driveDeleteSynced').disabled = true;
+  // Show what is happening, and warn before the window closes, which would stop it halfway.
+  $('message').textContent = t('driveDeleting');
+  const number = n => n.toLocaleString(language);
+  const watch = setInterval(async () => {
+    const step = (await api('sync').catch(() => null))?.deleting;
+    if (!step) return;
+    const count = step.total ? number(step.done) + ' / ' + number(step.total) : '';
+    $('message').textContent = step.phase === 'download' ? t('driveDeletingDownload', count) : count ? t('driveDeletingFiles', count) : t('driveDeleting');
+  }, 1000);
+  const stay = event => { event.preventDefault(); event.returnValue = ''; };
+  addEventListener('beforeunload', stay);
+  try {
+    const result = await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}});
+    showDrive(result);
+    // Files Plain Notes did not create keep their folder in Drive: say so.
+    if (result.kept) $('message').textContent = t('driveDeletedKept');
+    else explain('driveDeleted');
+  } catch (error) { failed(error); void pollDrive(); }
+  finally {
+    clearInterval(watch);
+    removeEventListener('beforeunload', stay);
+    deletingDrive = false;
+    $('driveDeleteSynced').disabled = false;
+  }
+};
 $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWatch); clearTimeout(driveFollow); });
 
 // Installing the browser app: Chrome and Edge offer an install prompt; Safari on iPhone and
