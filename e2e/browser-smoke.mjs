@@ -517,6 +517,8 @@ try {
   await page.locator('.note').filter({hasText: 'Nested'}).waitFor();
   await page.locator('#search').fill('no matching note');
   await page.locator('.note').filter({hasText: 'Nested'}).waitFor({state:'hidden'});
+  // The Trash count refreshes after the search; wait until Empty Trash is ready.
+  await page.waitForFunction(() => !document.querySelector('#emptyTrash').disabled);
   const canceledConfirmation = page.waitForEvent('dialog').then(async dialog => {
     const message = dialog.message();
     await dialog.dismiss();
