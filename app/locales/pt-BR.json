@@ -129,7 +129,7 @@
  "updateLater": "Mais tarde",
  "emptyStorageWeb": "Não é preciso entrar. As notas ficam salvas só neste dispositivo. Para sincronizar com seus outros dispositivos, conecte o Google Drive nas Configurações.",
  "driveProgress": "Sincronizando… {n} arquivos",
- "installAdd": "Criar atalho",
+ "installAdd": "Instalar como app",
  "cloudWelcomeWeb": "Não é preciso entrar no Plain Notes. As notas que você vê ficam salvas só neste dispositivo, no armazenamento deste navegador, e não são enviadas para lugar nenhum. Para usá-las nos seus outros dispositivos, conecte seu próprio Google Drive.",
  "storageWhereLabel": "Onde estão suas notas",
  "storageBrowser": "Neste dispositivo, no armazenamento deste navegador. Os dados são seus.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "O Plain Notes mantém esta pasta atualizada. Edições, renomeações ou mudanças de lugar feitas nos arquivos fora do Plain Notes não são lidas de volta; faça as mudanças no Plain Notes.",
  "browserStorageWarning": "As notas são salvas no armazenamento deste navegador neste dispositivo. Elas podem ser apagadas se você limpar o histórico e os dados de sites deste navegador, se o dispositivo ficar quase sem espaço ou, no Safari, se o Plain Notes não estiver na Tela de Início e ficar algumas semanas sem uso. Ative a sincronização com o Google Drive para manter uma cópia segura.",
  "usageFolder": "{size} na pasta",
- "welcomeNoSignIn": "Não é preciso entrar no Plain Notes, e suas notas não são enviadas para lugar nenhum."
+ "welcomeNoSignIn": "Não é preciso entrar no Plain Notes, e suas notas não são enviadas para lugar nenhum.",
+ "welcomeFolderTitle": "Salvar suas notas em uma pasta deste computador?"
 }

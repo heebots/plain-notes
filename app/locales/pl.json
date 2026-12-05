@@ -129,7 +129,7 @@
  "updateLater": "Później",
  "emptyStorageWeb": "Logowanie nie jest potrzebne. Notatki są zapisywane tylko na tym urządzeniu. Aby synchronizować je z innymi urządzeniami, połącz Dysk Google w Ustawieniach.",
  "driveProgress": "Synchronizowanie… {n} plików",
- "installAdd": "Utwórz skrót",
+ "installAdd": "Zainstaluj jako aplikację",
  "cloudWelcomeWeb": "Logowanie do Plain Notes nie jest potrzebne. Widoczne notatki są zapisane tylko na tym urządzeniu, w pamięci tej przeglądarki, i nigdzie nie są wysyłane. Aby używać ich na innych urządzeniach, połącz własny Dysk Google.",
  "storageWhereLabel": "Gdzie są Twoje notatki",
  "storageBrowser": "Na tym urządzeniu, w pamięci tej przeglądarki. Dane należą do Ciebie.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes aktualizuje ten folder. Zmiany, zmiany nazw ani przeniesienia plików poza Plain Notes nie są odczytywane z powrotem, więc zmieniaj notatki w Plain Notes.",
  "browserStorageWarning": "Notatki są zapisywane w pamięci tej przeglądarki na tym urządzeniu. Mogą zniknąć, jeśli wyczyścisz historię i dane witryn tej przeglądarki, jeśli na urządzeniu zabraknie miejsca albo, w Safari, jeśli Plain Notes nie jest na ekranie początkowym i nie jest używane przez kilka tygodni. Włącz synchronizację z Dyskiem Google, aby mieć bezpieczną kopię.",
  "usageFolder": "w folderze: {size}",
- "welcomeNoSignIn": "Logowanie do Plain Notes nie jest potrzebne, a notatki nigdzie nie są wysyłane."
+ "welcomeNoSignIn": "Logowanie do Plain Notes nie jest potrzebne, a notatki nigdzie nie są wysyłane.",
+ "welcomeFolderTitle": "Zapisywać notatki w folderze na tym komputerze?"
 }

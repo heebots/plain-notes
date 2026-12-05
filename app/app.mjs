@@ -11,7 +11,7 @@ import { webLink } from './rich-format.mjs';
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
  * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
- * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
+ * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLInputElement, welcomeFolderStep: HTMLDialogElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * confirmExport: HTMLButtonElement, welcomeFolder: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
  * recover: HTMLButtonElement, setVault: HTMLButtonElement, source: HTMLAnchorElement,
@@ -44,8 +44,10 @@ const savedLanguage = preference('language');
 let language = languages.some(([code]) => code === savedLanguage) ? savedLanguage : 'en';
 const savedTheme = preference('theme');
 let theme = ['system', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'light';
+// Editor text size in pixels, 12 to 22. Earlier versions saved small, medium or large.
 const savedEditorSize = preference('editorSize');
-let editorSize = ['small', 'medium', 'large'].includes(savedEditorSize) ? savedEditorSize : 'small';
+const namedSizes = {small: 14, medium: 15.5, large: 17.5};
+let editorSize = Math.min(22, Math.max(12, Number(namedSizes[savedEditorSize] ?? savedEditorSize) || 14));
 let displayName = (preference('displayName') || '').trim().slice(0, 40);
 let welcomed = preference('welcomeCompleted') === '1';
 let view = {kind: 'all', value: ''};
@@ -110,7 +112,8 @@ function applyPreferences() {
   document.documentElement.lang = language;
   document.documentElement.dir = ['ar', 'fa', 'he'].includes(language) ? 'rtl' : 'ltr';
   document.documentElement.dataset.theme = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme;
-  document.documentElement.dataset.editorSize = editorSize;
+  document.documentElement.style.setProperty('--editor-body-size', editorSize + 'px');
+  document.documentElement.style.setProperty('--editor-title-size', 'clamp(' + (editorSize * 1.5).toFixed(1) + 'px, ' + (editorSize * 0.15).toFixed(2) + 'vw, ' + (editorSize * 2).toFixed(1) + 'px)');
   for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.getAttribute('data-text'));
   const placeholders = /** @type {NodeListOf<HTMLInputElement | HTMLTextAreaElement>} */ (document.querySelectorAll('[data-placeholder]'));
   for (const input of placeholders) {
@@ -124,7 +127,8 @@ function applyPreferences() {
   for (const element of document.querySelectorAll('[data-aria]')) element.setAttribute('aria-label', t(element.getAttribute('data-aria')));
   renderColorPalette();
   $('theme').value = theme;
-  $('editorSize').value = editorSize;
+  $('editorSize').value = String(Math.round(editorSize));
+  showEditorSize();
   updateBrand();
   $('body').setAttribute('aria-label', t('bodyHint'));
   $('body').dataset.placeholder = t('bodyHint');
@@ -1487,6 +1491,7 @@ $('settings').onclick = () => void run(async () => {
   void showUsage();
   $('settingsDialog').showModal();
 });
+$('settingsClose').onclick = () => $('settingsDialog').close();
 $('settingsForm').onsubmit = event => {
   event.preventDefault();
   $('settingsDialog').close();
@@ -1509,19 +1514,30 @@ function finishWelcome(value) {
   saveDisplayName(value);
   $('welcomeStorage').close();
 }
+// First run: name, then (on a computer) the notes folder, then sync or this device only.
 $('welcomeForm').onsubmit = event => {
   event.preventDefault();
   $('welcomeDialog').close();
-  // On a computer, saving to a folder comes first; elsewhere, say plainly what browser storage means.
-  $('welcomeFolderBlock').hidden = !folderSupported;
-  // The general text says notes stay in the browser; on a computer the folder replaces that.
-  const hint = $('welcomeStorage').querySelector('.hint');
-  if (hint) { hint.setAttribute('data-text', folderSupported ? 'welcomeNoSignIn' : 'cloudWelcomeWeb'); hint.textContent = t(hint.getAttribute('data-text') || ''); }
-  $('welcomeFolder').hidden = !folderSupported;
-  $('welcomeCloud').classList.toggle('primary', !folderSupported);
-  $('welcomeBrowserWarning').hidden = folderSupported;
-  $('welcomeStorage').showModal();
+  if (folderSupported) $('welcomeFolderStep').showModal();
+  else showWelcomeStorage();
 };
+function showWelcomeStorage() {
+  const folder = folderApi?.status?.() || {chosen: false};
+  const hint = $('welcomeStorage').querySelector('.hint');
+  if (hint) {
+    if (folder.chosen) { hint.removeAttribute('data-text'); hint.textContent = t('folderChosen').replace('{name}', folder.name) + ' ' + t('welcomeNoSignIn'); }
+    else { hint.setAttribute('data-text', 'cloudWelcomeWeb'); hint.textContent = t('cloudWelcomeWeb'); }
+  }
+  // Notes kept only in the browser: say plainly when that storage can be erased.
+  $('welcomeBrowserWarning').hidden = folder.chosen;
+  $('welcomeStorage').showModal();
+}
+$('welcomeFolderLater').onclick = () => { $('welcomeFolderStep').close(); showWelcomeStorage(); };
+$('welcomeFolderStep').addEventListener('cancel', event => {
+  event.preventDefault();
+  $('welcomeFolderStep').close();
+  $('welcomeDialog').showModal();
+});
 $('skipWelcome').onclick = () => finishWelcome($('welcomeName').value.trim());
 
 // The notes folder (computers with Chrome or Edge): notes saved as ordinary files in a folder
@@ -1550,19 +1566,17 @@ async function useFolder(handle) {
   showFolderNotice();
   if ($('settingsDialog').open) void showUsage();
 }
+// Settings → Where your notes are: the folder and its buttons, or browser storage with its
+// warning and (on a computer) the button to start using a folder.
 function showStorageWhere() {
   const state = folderApi?.status?.() || {chosen: false};
-  const where = $('storageWhereText');
-  if (state.chosen) {
-    where.removeAttribute('data-text');
-    where.textContent = t('storageFolder').replace('{name}', state.name);
-  } else {
-    where.setAttribute('data-text', 'storageBrowser');
-    where.textContent = t('storageBrowser');
-  }
-  $('folderSettings').hidden = !state.chosen;
-  $('folderChoose').hidden = state.chosen || !folderSupported;
+  $('storageWhereText').hidden = !state.chosen;
+  if (state.chosen) $('storageWhereText').textContent = t('storageFolder').replace('{name}', state.name);
   $('browserWarning').hidden = state.chosen;
+  $('folderDontEdit').hidden = !state.chosen;
+  $('folderChoose').hidden = state.chosen || !folderSupported;
+  $('folderChange').hidden = !state.chosen;
+  $('folderStop').hidden = !state.chosen;
 }
 function showFolderNotice() {
   const state = folderApi?.status?.() || {chosen: false};
@@ -1574,7 +1588,8 @@ $('welcomeFolder').onclick = async () => {
   if (!handle) return;
   void run(async () => {
     await useFolder(handle);
-    finishWelcome($('welcomeName').value.trim());
+    $('welcomeFolderStep').close();
+    showWelcomeStorage();
   });
 };
 for (const id of ['folderChoose', 'folderChange']) $(id).onclick = async () => {
@@ -1665,8 +1680,13 @@ async function showUsage() {
   try {
     const usage = await api('usage');
     const files = t('usageFiles', usage.attachments) + (usage.driveOnly ? ' (' + t('usageDriveOnly', usage.driveOnly) + ')' : '');
+    // Notes in a folder: how much the folder holds. Notes in the browser: its space and promises.
+    if (usage.folder) {
+      line.textContent = [t('usageNotes', usage.notes), files, t('usageFolder').replace('{size}', size(usage.folderBytes + usage.bytes))].join(' · ') + '.';
+      line.classList.remove('low');
+      return;
+    }
     const parts = [t('usageNotes', usage.notes), files, t('usageSize').replace('{size}', size(usage.bytes))];
-    if (usage.folder) parts.push(t('usageFolder').replace('{size}', size(usage.folderBytes)));
     const estimate = await navigator.storage?.estimate?.().catch(() => null);
     const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
     if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
@@ -1771,7 +1791,8 @@ $('installApp').onclick = () => void run(async () => {
 });
 function returnToWelcomeName() {
   $('welcomeStorage').close();
-  $('welcomeDialog').showModal();
+  if (folderSupported) $('welcomeFolderStep').showModal();
+  else $('welcomeDialog').showModal();
 }
 $('welcomeStorage').addEventListener('cancel', event => {
   event.preventDefault();
@@ -1796,11 +1817,18 @@ $('theme').onchange = () => {
   preference('theme', theme);
   applyPreferences();
 };
-$('editorSize').onchange = () => {
-  editorSize = $('editorSize').value;
-  preference('editorSize', editorSize);
+function showEditorSize() {
+  const value = Number($('editorSize').value);
+  $('editorSizeValue').textContent = String(value);
+  $('editorSize').style.setProperty('--fill', ((value - 12) / 10 * 100) + '%');
+}
+// The note text follows the slider as it moves; the choice is saved when it is let go.
+$('editorSize').oninput = () => {
+  editorSize = Number($('editorSize').value);
+  showEditorSize();
   applyPreferences();
 };
+$('editorSize').onchange = () => preference('editorSize', String(editorSize));
 dark.addEventListener('change', applyPreferences);
 $('emptyTrash').onclick = () => void run(async () => {
   const {count, revision} = await api('trash');

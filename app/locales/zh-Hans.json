@@ -129,7 +129,7 @@
  "updateLater": "稍后",
  "emptyStorageWeb": "无需登录。笔记只保存在此设备上。要与其他设备同步，请在设置中连接 Google 云端硬盘。",
  "driveProgress": "正在同步… {n} 个文件",
- "installAdd": "创建快捷方式",
+ "installAdd": "安装为应用",
  "cloudWelcomeWeb": "无需登录 Plain Notes。你看到的笔记只保存在此设备上此浏览器的存储空间中，不会发送到任何地方。要在其他设备上使用，请连接你自己的 Google 云端硬盘。",
  "storageWhereLabel": "笔记保存位置",
  "storageBrowser": "此设备上，此浏览器的存储空间中。数据归你所有。",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes 会让这个文件夹保持最新。在 Plain Notes 之外对文件所做的编辑、重命名或移动不会被读回，所以请在 Plain Notes 中修改笔记。",
  "browserStorageWarning": "笔记保存在这台设备上这个浏览器的存储空间中。如果清除浏览器的历史记录和网站数据、设备空间严重不足，或在 Safari 中没有把 Plain Notes 添加到主屏幕且几周未使用，笔记可能会被清除。开启 Google 云端硬盘同步即可保留一份安全的副本。",
  "usageFolder": "文件夹中 {size}",
- "welcomeNoSignIn": "无需登录 Plain Notes，你的笔记不会被发送到任何地方。"
+ "welcomeNoSignIn": "无需登录 Plain Notes，你的笔记不会被发送到任何地方。",
+ "welcomeFolderTitle": "把笔记保存到这台电脑的文件夹中？"
 }

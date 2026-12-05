@@ -129,7 +129,7 @@
  "updateLater": "Later",
  "emptyStorageWeb": "Inloggen is niet nodig. Notities worden alleen op dit apparaat bewaard. Koppel Google Drive in Instellingen om met je andere apparaten te synchroniseren.",
  "driveProgress": "Synchroniseren… {n} bestanden",
- "installAdd": "Snelkoppeling maken",
+ "installAdd": "Installeren als app",
  "cloudWelcomeWeb": "Inloggen bij Plain Notes is niet nodig. De notities die je ziet staan alleen op dit apparaat, in de opslag van deze browser, en worden nergens heen gestuurd. Koppel je eigen Google Drive om ze op je andere apparaten te gebruiken.",
  "storageWhereLabel": "Waar je notities staan",
  "storageBrowser": "Op dit apparaat, in de opslag van deze browser. De gegevens zijn van jou.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes houdt deze map bij. Wijzigingen, nieuwe namen of verplaatsingen van bestanden buiten Plain Notes worden niet teruggelezen; wijzig je notities dus in Plain Notes.",
  "browserStorageWarning": "Notities worden opgeslagen in de opslag van deze browser op dit apparaat. Ze kunnen verdwijnen als je de geschiedenis en sitegegevens van deze browser wist, als het apparaat bijna vol is of, in Safari, als Plain Notes niet op het beginscherm staat en een paar weken niet wordt gebruikt. Zet Google Drive-synchronisatie aan voor een veilige kopie.",
  "usageFolder": "{size} in de map",
- "welcomeNoSignIn": "Inloggen bij Plain Notes is niet nodig, en je notities worden nergens heen gestuurd."
+ "welcomeNoSignIn": "Inloggen bij Plain Notes is niet nodig, en je notities worden nergens heen gestuurd.",
+ "welcomeFolderTitle": "Je notities opslaan in een map op deze computer?"
 }

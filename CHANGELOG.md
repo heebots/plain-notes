@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0-alpha.8
+
+- **First run in three steps on a computer.** Your name, then **Choose a folder for my notes** (or Later), then Sync with Google Drive or Use this device only. Phones go from the name straight to the last step, with the browser-storage warning.
+- **Clearer Settings.**
+  - **Where your notes are** is its own section:
+    - With a folder, it shows the folder, what it holds, and Change folder / Stop using the folder.
+    - Without one, it shows what this browser holds and when its storage can be erased, with **Save notes in a folder on this computer** as the main button.
+  - A **×** closes Settings.
+  - Window scrollbars use the same soft blue as the note scrollbar.
+- **Text size on a slider.** Editor text size goes from small to large on a scale (12 to 22), and the note follows as you drag.
+- The install button in **Use it as an app** is now **Install as an app**.
+
 ## 0.5.0-alpha.7
 
 - **Notes in a folder on your computer.**

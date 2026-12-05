@@ -129,7 +129,7 @@
  "updateLater": "Sonra",
  "emptyStorageWeb": "Oturum açmak gerekmez. Notlar yalnızca bu cihazda saklanır. Diğer cihazlarınızla eşitlemek için Ayarlar'dan Google Drive'ı bağlayın.",
  "driveProgress": "Eşitleniyor… {n} dosya",
- "installAdd": "Kısayol oluştur",
+ "installAdd": "Uygulama olarak yükle",
  "cloudWelcomeWeb": "Plain Notes'ta oturum açmak gerekmez. Gördüğünüz notlar yalnızca bu cihazda, bu tarayıcının depolama alanında saklanır ve hiçbir yere gönderilmez. Diğer cihazlarınızda kullanmak için kendi Google Drive'ınızı bağlayın.",
  "storageWhereLabel": "Notlarınız nerede",
  "storageBrowser": "Bu cihazda, bu tarayıcının depolama alanında. Veriler sizindir.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes bu klasörü güncel tutar. Dosyalarda Plain Notes dışında yapılan düzenlemeler, ad değişiklikleri veya taşımalar geri okunmaz; değişiklikleri Plain Notes'ta yapın.",
  "browserStorageWarning": "Notlar bu cihazda bu tarayıcının depolama alanında saklanır. Tarayıcının geçmişini ve site verilerini silerseniz, cihazda yer çok azalırsa veya Safari'de Plain Notes ana ekrana eklenmeden birkaç hafta kullanılmazsa silinebilirler. Güvenli bir kopya için Google Drive eşitlemesini açın.",
  "usageFolder": "klasörde {size}",
- "welcomeNoSignIn": "Plain Notes'ta oturum açmak gerekmez ve notlarınız hiçbir yere gönderilmez."
+ "welcomeNoSignIn": "Plain Notes'ta oturum açmak gerekmez ve notlarınız hiçbir yere gönderilmez.",
+ "welcomeFolderTitle": "Notlarınız bu bilgisayardaki bir klasöre kaydedilsin mi?"
 }

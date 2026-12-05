@@ -129,7 +129,7 @@
  "updateLater": "稍後",
  "emptyStorageWeb": "不需要登入。筆記只儲存在這個裝置上。若要與其他裝置同步，請在設定中連結 Google 雲端硬碟。",
  "driveProgress": "正在同步… {n} 個檔案",
- "installAdd": "建立捷徑",
+ "installAdd": "安裝為應用程式",
  "cloudWelcomeWeb": "不需要登入 Plain Notes。你看到的筆記只儲存在這個裝置上這個瀏覽器的儲存空間中，不會傳送到任何地方。若要在其他裝置上使用，請連結你自己的 Google 雲端硬碟。",
  "storageWhereLabel": "筆記存放位置",
  "storageBrowser": "這個裝置上，這個瀏覽器的儲存空間中。資料屬於你。",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes 會讓這個資料夾保持最新。在 Plain Notes 之外對檔案所做的編輯、重新命名或移動不會被讀回，所以請在 Plain Notes 中修改筆記。",
  "browserStorageWarning": "筆記存放在這個裝置上這個瀏覽器的儲存空間中。如果清除瀏覽器的瀏覽紀錄和網站資料、裝置空間嚴重不足，或在 Safari 中沒有把 Plain Notes 加入主畫面且數週未使用，筆記可能會被清除。開啟 Google 雲端硬碟同步即可保留一份安全的副本。",
  "usageFolder": "資料夾中 {size}",
- "welcomeNoSignIn": "不需要登入 Plain Notes，你的筆記不會被傳送到任何地方。"
+ "welcomeNoSignIn": "不需要登入 Plain Notes，你的筆記不會被傳送到任何地方。",
+ "welcomeFolderTitle": "把筆記存放到這台電腦的資料夾中？"
 }

@@ -129,7 +129,7 @@
  "updateLater": "Plus tard",
  "emptyStorageWeb": "Aucune connexion nécessaire. Les notes sont enregistrées uniquement sur cet appareil. Pour les synchroniser avec vos autres appareils, connectez Google Drive dans les Paramètres.",
  "driveProgress": "Synchronisation… {n} fichiers",
- "installAdd": "Créer un raccourci",
+ "installAdd": "Installer comme application",
  "cloudWelcomeWeb": "Aucune connexion à Plain Notes n’est nécessaire. Les notes que vous voyez sont enregistrées uniquement sur cet appareil, dans le stockage de ce navigateur, et ne sont envoyées nulle part. Pour les utiliser sur vos autres appareils, connectez votre propre Google Drive.",
  "storageWhereLabel": "Où sont vos notes",
  "storageBrowser": "Sur cet appareil, dans le stockage de ce navigateur. Les données vous appartiennent.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes tient ce dossier à jour. Les modifications, renommages ou déplacements de fichiers faits en dehors de Plain Notes ne sont pas relus : modifiez vos notes dans Plain Notes.",
  "browserStorageWarning": "Les notes sont enregistrées dans le stockage de ce navigateur sur cet appareil. Elles peuvent être effacées si vous effacez l’historique et les données de sites de ce navigateur, si l’appareil manque fortement d’espace ou, dans Safari, si Plain Notes n’est pas sur l’écran d’accueil et reste inutilisé quelques semaines. Activez la synchronisation Google Drive pour garder une copie sûre.",
  "usageFolder": "{size} dans le dossier",
- "welcomeNoSignIn": "Aucune connexion à Plain Notes n’est nécessaire, et vos notes ne sont envoyées nulle part."
+ "welcomeNoSignIn": "Aucune connexion à Plain Notes n’est nécessaire, et vos notes ne sont envoyées nulle part.",
+ "welcomeFolderTitle": "Enregistrer vos notes dans un dossier de cet ordinateur ?"
 }

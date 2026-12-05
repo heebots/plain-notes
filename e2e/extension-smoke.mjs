@@ -31,6 +31,7 @@ try {
   const [initial] = context.pages();
   await initial.goto(appUrl);
   await initial.locator('#welcomeContinue').click();
+  if (await initial.locator('#welcomeFolderStep').isVisible()) await initial.locator('#welcomeFolderLater').click();
   await initial.locator('#skipWelcome').click();
   await initial.locator('.shell').waitFor({state:'visible'});
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
