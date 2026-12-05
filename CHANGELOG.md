@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0-alpha.2
+
+- **Faster, visible sync for large vaults.** Sync works on four files at once, retries Google's rate limits with backoff, saves its progress every 15 seconds (an interrupted first sync continues instead of starting over), and shows progress ("Syncing… 340 / 2,697 files", and a percentage in the sidebar). Closing the Windows app's window waits for a running sync to finish. Browser sign-in requests can no longer hang.
+- **Clearer screens.** The first-run screen and the empty notes view say that no Plain Notes sign-in is needed and that notes are stored in this browser; Settings shows where your notes are; sync status lines are labelled "Status"; the Drive deletion option says plainly what it deletes. "Install app" became "Desktop shortcut" with a button that always works (install prompt, or the steps for your browser).
+
 ## 0.4.0-alpha.1
 
 - **The Plain Notes app runs in your browser.** Open heebots.github.io/plain-notes/app and choose Install app: its own window and icon on Windows, Mac, Linux, Android and iPhone, offline, self-updating, nothing to download and nothing for Smart App Control to block. Notes are stored in the browser on that device; Google Drive sync (Google Identity Services, `drive.file` only) connects it with your other devices. A reminder suggests a backup when notes live only in the browser.

@@ -67,7 +67,9 @@ try {
   await page.locator('#welcomeContinue').click();
   await page.locator('#welcomeStorage').waitFor({state: 'visible'});
   assert.equal(await page.locator('#welcomeCloud').isVisible(), true);
+  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed');
   await page.locator('#skipWelcome').click();
+  await wait('#empty', 'No sign-in needed');
   await page.locator('#new').click();
   await page.locator('#body[contenteditable="true"]').waitFor();
   await page.locator('#title').fill('Browser note');
@@ -99,10 +101,15 @@ try {
 
   // Google Drive sync, then everything survives a reload.
   await page.locator('#settings').click();
+  await wait('#deviceStorageText', 'In this browser on this device');
+  await wait('#driveSettingsStatus', 'Off');
+  assert.equal(await page.locator('#installApp').isVisible(), true);
+  await page.locator('#installApp').click();
+  await wait('#installHint', 'Install page as app');
   await page.locator('#settingsAccountCloud').click();
   await page.locator('#cloudAccountDialog').waitFor({state: 'visible'});
   await page.locator('#driveConnect').click();
-  await wait('#driveStatus', 'Automatic sync is on');
+  await wait('#driveStatus', 'On · last synced');
   assert.equal(drive.byName('Plain Notes').length, 1);
   assert.ok([...drive.files.values()].filter(file => file.data && file.name.endsWith('.md')).length >= 3);
   await page.keyboard.press('Escape');

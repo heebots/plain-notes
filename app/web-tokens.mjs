@@ -25,7 +25,10 @@ export function webTokens(clientId) {
     async request(interactive) {
       if (current.token && current.expires - Date.now() > 60_000 && !interactive) return current.token;
       const google = await loadLibrary();
-      return new Promise((resolve, reject) => {
+      // Never wait forever: a sign-in window that never answers ends the attempt.
+      let timer;
+      const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Google sign-in did not answer. Choose Sync now to try again.'), {status: 401})), interactive ? 180_000 : 30_000); });
+      return Promise.race([limit, new Promise((resolve, reject) => {
         const client = google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: SCOPE,
@@ -43,7 +46,7 @@ export function webTokens(clientId) {
             : 'Google needs you to confirm sign-in. Choose Sync now.'), {status: 401})),
         });
         client.requestAccessToken();
-      });
+      })]).finally(() => clearTimeout(timer));
     },
     signOut() {
       const token = current.token;

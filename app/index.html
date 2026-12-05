@@ -78,6 +78,7 @@
             <button id="emptyNew" class="primary" data-text="newNote"></button>
             <button id="emptyImport" type="button" data-text="importExisting"></button>
           </div>
+          <p class="hint web-only empty-note" data-text="emptyStorageWeb"></p>
         </div>
         <article id="editor" hidden>
           <header class="editor-head">
@@ -211,14 +212,15 @@
         <label><span data-text="appearance"></span><select id="theme"><option value="system" data-text="system"></option><option value="light" data-text="light"></option><option value="dark" data-text="dark"></option></select></label>
       </div>
       <label><span data-text="editorSize"></span><select id="editorSize"><option value="small" data-text="sizeSmall"></option><option value="medium" data-text="sizeMedium"></option><option value="large" data-text="sizeLarge"></option></select></label>
+      <p id="deviceStorage" class="device-only storage-where"><strong data-text="storageWhereLabel"></strong> <span id="deviceStorageText"></span></p>
       <fieldset id="installSettings" class="drive-settings web-only" hidden>
         <legend data-text="installApp"></legend>
         <p class="hint" id="installHint" data-text="installHelp"></p>
-        <div><button id="installApp" type="button" class="primary" data-text="installApp" hidden></button></div>
+        <div><button id="installApp" type="button" class="primary" data-text="installAdd"></button></div>
       </fieldset>
       <fieldset id="driveSettings" class="drive-settings remote-hidden">
         <legend data-text="connectCloud"></legend>
-        <p id="driveSettingsStatus" class="drive-status" role="status"></p>
+        <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span id="driveSettingsStatus" role="status"></span></p>
         <p class="hint" data-text="driveFolderHelp"></p>
         <div><button id="settingsAccountCloud" type="button" class="primary" data-text="driveConnect"></button></div>
       </fieldset>
@@ -263,14 +265,13 @@
   </dialog>
   <dialog id="cloudAccountDialog" aria-labelledby="cloudAccountHeading">
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
-    <p id="driveStatus" class="drive-status" role="status"></p>
+    <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span id="driveStatus" role="status"></span></p>
     <ul class="drive-help hint">
       <li data-text="driveHelpFolder"></li>
       <li data-text="driveHelpPrivacy"></li>
       <li data-text="driveHelpAuto"></li>
       <li data-text="driveHelpOffline"></li>
     </ul>
-    <p id="driveSignInHint" class="hint" data-text="driveHelpSignIn"></p>
     <label class="check" id="driveDeleteRow" hidden><input id="driveDeleteCloud" type="checkbox"> <span data-text="driveDeleteCloud"></span></label>
     <div class="dialog-actions">
       <button type="button" data-close data-text="close"></button>

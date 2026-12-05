@@ -328,6 +328,11 @@ dialog input, dialog select, dialog textarea { width: 100%; border: 1px solid va
 fieldset.remote { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
 fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
 .drive-status { margin: 0; font-weight: 600; }
+.status-label { font-weight: 500; color: var(--muted); }
+.status-label::after { content: ':'; }
+.storage-where { margin: 0; }
+.empty-note { max-width: 32rem; margin: 1.2rem auto 0; text-align: center; }
+:root:not([data-app-mode="device"]) .device-only { display: none !important; }
 .drive-help { margin: .2rem 0 .4rem; padding-inline-start: 1.1rem; display: grid; gap: .3rem; }
 .sync-badge { display: flex !important; align-items: center; gap: .45rem; color: var(--muted); }
 .sync-badge[hidden] { display: none !important; }

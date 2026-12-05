@@ -247,6 +247,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   let again = false;
   let settle = 0;
   let status = {lastSync: '', lastError: '', summary: null};
+  let progress = null;
   let preferenceWrites = Promise.resolve({});
   const connected = async () => Boolean(await storage.meta('driveConnected'));
 
@@ -274,7 +275,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (running) { again = true; return running; }
     running = (async () => {
       try {
-        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device})};
+        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, progress: (done, total) => { progress = {done, total}; }})};
         /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
       } catch (error) {
         status = {...status, lastError: error.message};
@@ -342,7 +343,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return new Response(bytes, {headers: {'Content-Type': imageType(bytes) || 'application/octet-stream'}});
     }
     if (p === '/api/sync' && method === 'GET') {
-      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status});
+      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, progress: running ? progress : null});
     }
     if (p === '/api/sync/connect' && method === 'POST') {
       if (!tokens) throw problem(409, 'Google sign-in is not available in this build.');
