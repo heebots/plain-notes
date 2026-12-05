@@ -88,41 +88,61 @@ export async function unzip(bytes) {
   } catch { throw invalid(); }
 }
 
+/**
+ * Build a stored (uncompressed) ZIP one file at a time. Each file's bytes are handed to a Blob
+ * as soon as it is added, so the browser can keep them out of the page's memory, and a large
+ * export does not need all its attachments in memory at once.
+ */
+export function zipBuilder() {
+  /** @type {BlobPart[]} */
+  const parts = [];
+  /** @type {Uint8Array[]} */
+  const central = [];
+  let offset = 0, count = 0;
+  return {
+    /** @param {string} name @param {Uint8Array} data */
+    add(name, data) {
+      if (count >= 65535) throw problem(413, 'Too many files for one ZIP. Export one folder at a time.');
+      // Classic ZIP stops at 4 GB.
+      if (offset + data.length + 1024 > 0xffffffff) throw problem(413, 'This export is larger than 4 GB. Export one folder at a time.');
+      const filename = encoder.encode(archivePath(name));
+      const local = new Uint8Array(30);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x800, true);
+      lv.setUint16(12, 33, true);
+      lv.setUint32(14, crc32(data), true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, filename.length, true);
+      const entry = new Uint8Array(46);
+      const ev = new DataView(entry.buffer);
+      ev.setUint32(0, 0x02014b50, true);
+      ev.setUint16(4, 20, true);
+      entry.set(local.subarray(4, 30), 6);
+      ev.setUint32(42, offset, true);
+      parts.push(new Blob([local, filename, /** @type {BlobPart} */ (data)]));
+      central.push(entry, filename);
+      offset += 30 + filename.length + data.length;
+      count++;
+    },
+    finish() {
+      const directorySize = central.reduce((sum, part) => sum + part.length, 0);
+      const endRecord = new Uint8Array(22);
+      const dv = new DataView(endRecord.buffer);
+      dv.setUint32(0, 0x06054b50, true);
+      dv.setUint16(8, count, true);
+      dv.setUint16(10, count, true);
+      dv.setUint32(12, directorySize, true);
+      dv.setUint32(16, offset, true);
+      return new Blob([...parts, .../** @type {BlobPart[]} */ (central), endRecord], {type: 'application/zip'});
+    },
+  };
+}
 /** Stored (uncompressed) ZIP. @param {[string, Uint8Array][]} entries */
 export function zip(entries) {
-  if (entries.length > 65535) throw problem(413, 'Too many files for one ZIP');
-  const parts = [];
-  const central = [];
-  let offset = 0;
-  for (const [name, data] of entries) {
-    const filename = encoder.encode(archivePath(name));
-    const local = new Uint8Array(30);
-    const lv = new DataView(local.buffer);
-    lv.setUint32(0, 0x04034b50, true);
-    lv.setUint16(4, 20, true);
-    lv.setUint16(6, 0x800, true);
-    lv.setUint16(12, 33, true);
-    lv.setUint32(14, crc32(data), true);
-    lv.setUint32(18, data.length, true);
-    lv.setUint32(22, data.length, true);
-    lv.setUint16(26, filename.length, true);
-    const entry = new Uint8Array(46);
-    const ev = new DataView(entry.buffer);
-    ev.setUint32(0, 0x02014b50, true);
-    ev.setUint16(4, 20, true);
-    entry.set(local.subarray(4, 30), 6);
-    ev.setUint32(42, offset, true);
-    parts.push(local, filename, data);
-    central.push(entry, filename);
-    offset += 30 + filename.length + data.length;
-  }
-  const directorySize = central.reduce((sum, part) => sum + part.length, 0);
-  const endRecord = new Uint8Array(22);
-  const dv = new DataView(endRecord.buffer);
-  dv.setUint32(0, 0x06054b50, true);
-  dv.setUint16(8, entries.length, true);
-  dv.setUint16(10, entries.length, true);
-  dv.setUint32(12, directorySize, true);
-  dv.setUint32(16, offset, true);
-  return new Blob(/** @type {BlobPart[]} */ ([...parts, ...central, endRecord]), {type: 'application/zip'});
+  const builder = zipBuilder();
+  for (const [name, data] of entries) builder.add(name, data);
+  return builder.finish();
 }

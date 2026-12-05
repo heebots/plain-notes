@@ -192,5 +192,13 @@
  "releaseDone": "{n} anexos baixados ({size}) foram removidos deste dispositivo. Eles continuam no Google Drive e são baixados de novo ao abrir.",
  "usageDriveOnly": "{n} só no Drive",
  "driveDeleteAttachments": "Anexos que um dispositivo nunca abriu existem só no Drive; excluir faz com que sumam para esse dispositivo. Este dispositivo baixa antes os que faltam.",
- "disconnectStubs": "Anexos que estão só no Google Drive não podem ser abertos neste dispositivo até você conectar de novo."
+ "disconnectStubs": "Anexos que estão só no Google Drive não podem ser abertos neste dispositivo até você conectar de novo.",
+ "exportNotes": "Exportar…",
+ "exportHeading": "Exportar notas",
+ "exportWhat": "O que exportar",
+ "exportScopeSelected": "Notas selecionadas ({n})",
+ "exportScopeFolder": "Uma pasta",
+ "exportScopeAll": "Todas as notas",
+ "exportDriveOn": "Seu backup completo já está no Google Drive: a pasta “Plain Notes” guarda cada nota e anexo como arquivos e se mantém atualizada sozinha. Exporte quando quiser uma cópia em outro lugar ou um único arquivo.",
+ "exportDriveOff": "Dica: ative a sincronização com o Google Drive nas Configurações e um backup completo fica guardado automaticamente no seu próprio Drive, como arquivos que você abre em qualquer lugar."
 }

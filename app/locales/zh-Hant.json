@@ -192,5 +192,13 @@
  "releaseDone": "已從這個裝置移除 {n} 個已下載的附件（{size}）。它們仍在 Google 雲端硬碟中，開啟時會重新下載。",
  "usageDriveOnly": "{n} 個僅在雲端硬碟中",
  "driveDeleteAttachments": "某個裝置從未開啟過的附件只存在於雲端硬碟中，刪除後該裝置就會失去它們。這個裝置會先下載自己缺少的附件。",
- "disconnectStubs": "僅在 Google 雲端硬碟中的附件，在重新連結之前無法在這個裝置上開啟。"
+ "disconnectStubs": "僅在 Google 雲端硬碟中的附件，在重新連結之前無法在這個裝置上開啟。",
+ "exportNotes": "匯出…",
+ "exportHeading": "匯出筆記",
+ "exportWhat": "匯出範圍",
+ "exportScopeSelected": "選取的筆記（{n} 則）",
+ "exportScopeFolder": "一個資料夾",
+ "exportScopeAll": "所有筆記",
+ "exportDriveOn": "你的完整備份已經在 Google 雲端硬碟中：「Plain Notes」資料夾以檔案形式保存每則筆記和附件，並會自動保持最新。想在別處放一份副本或打包成單一檔案時再匯出。",
+ "exportDriveOff": "提示：在設定中開啟 Google 雲端硬碟同步，完整備份就會以隨處可開啟的檔案形式自動保存在你自己的雲端硬碟中。"
 }

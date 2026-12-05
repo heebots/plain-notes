@@ -192,5 +192,13 @@
  "releaseDone": "{n} pièces jointes téléchargées ({size}) retirées de cet appareil. Elles restent dans Google Drive et seront retéléchargées à l’ouverture.",
  "usageDriveOnly": "{n} uniquement dans Drive",
  "driveDeleteAttachments": "Les pièces jointes qu’un appareil n’a jamais ouvertes n’existent que dans Drive ; la suppression les fait disparaître pour cet appareil. Cet appareil télécharge d’abord celles qui lui manquent.",
- "disconnectStubs": "Les pièces jointes présentes uniquement dans Google Drive ne pourront pas être ouvertes sur cet appareil avant une nouvelle connexion."
+ "disconnectStubs": "Les pièces jointes présentes uniquement dans Google Drive ne pourront pas être ouvertes sur cet appareil avant une nouvelle connexion.",
+ "exportNotes": "Exporter…",
+ "exportHeading": "Exporter des notes",
+ "exportWhat": "Que faut-il exporter",
+ "exportScopeSelected": "Notes sélectionnées ({n})",
+ "exportScopeFolder": "Un dossier",
+ "exportScopeAll": "Toutes les notes",
+ "exportDriveOn": "Votre sauvegarde complète est déjà dans Google Drive : le dossier « Plain Notes » contient chaque note et pièce jointe sous forme de fichiers et reste à jour tout seul. Exportez si vous voulez une copie ailleurs ou un seul fichier.",
+ "exportDriveOff": "Astuce : activez la synchronisation avec Google Drive dans les Paramètres, et une sauvegarde complète est conservée automatiquement dans votre propre Drive, sous forme de fichiers ouvrables partout."
 }

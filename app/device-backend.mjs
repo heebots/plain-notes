@@ -409,10 +409,12 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return accessToken;
     },
   });
-  async function sync() {
+  /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
+  async function sync(afterEdit = false) {
     if (!tokens || !(await connected())) return status;
-    if (running) { again = true; return running; }
+    if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
+      /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
       try {
         const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on';
         status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
@@ -421,13 +423,13 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
         status = {...status, lastError: error.message};
       } finally {
         running = null;
-        if (again) { again = false; void sync(); }
+        if (again) { again = false; void sync(true); }
       }
       return status;
     })();
     return running;
   }
-  const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(), 4000); };
+  const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(true), 4000); };
   setInterval(() => { if (document.visibilityState === 'visible') void sync(); }, SYNC_INTERVAL);
   // Notes kept in Trash past the retention period are removed while the app stays open too,
   // not only at start-up; the removal then reaches the other devices through Drive.
@@ -468,7 +470,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (/^\/api\/notes\/[a-f0-9-]{36}\/history/.test(p)) return method === 'GET' ? json({revisions: []}) : json({error: 'History is available on the computer.'}, 404);
     const id = p.match(/^\/api\/notes\/([a-f0-9-]{36}|copy-[a-f0-9]{32})$/)?.[1];
     if (id && method === 'GET') return json(vault.get(id));
-    if (id && method === 'PATCH') { const {revision, patch} = await body(); const note = await vault.update(id, patch, revision); touch(); return json(note); }
+    if (id && method === 'PATCH') { const {revision, patch} = await body(); const note = await vault.update(id, patch, revision); touch(); return json({...note, summary: summarize(note).summary}); }
     if (id && method === 'DELETE') { await vault.deleteForever(id, (await body()).revision); touch(); return json({deleted: true}); }
     if (p === '/api/files' && method === 'POST') {
       const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());

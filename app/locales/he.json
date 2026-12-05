@@ -192,5 +192,13 @@
  "releaseDone": "הוסרו מהמכשיר {n} קבצים מצורפים שהורדו ({size}). הם נשארים ב-Google Drive ויורדו שוב כשתפתחו אותם.",
  "usageDriveOnly": "{n} רק ב-Drive",
  "driveDeleteAttachments": "קבצים מצורפים שמכשיר מסוים מעולם לא פתח קיימים רק ב-Drive; מחיקה תעלים אותם עבורו. המכשיר הזה מוריד קודם את הקבצים החסרים לו.",
- "disconnectStubs": "קבצים מצורפים שנמצאים רק ב-Google Drive לא ייפתחו במכשיר הזה עד שתתחברו שוב."
+ "disconnectStubs": "קבצים מצורפים שנמצאים רק ב-Google Drive לא ייפתחו במכשיר הזה עד שתתחברו שוב.",
+ "exportNotes": "ייצוא…",
+ "exportHeading": "ייצוא פתקים",
+ "exportWhat": "מה לייצא",
+ "exportScopeSelected": "הפתקים שנבחרו ({n})",
+ "exportScopeFolder": "תיקייה אחת",
+ "exportScopeAll": "כל הפתקים",
+ "exportDriveOn": "הגיבוי המלא שלכם כבר נמצא ב-Google Drive: התיקייה „Plain Notes” מכילה כל פתק וקובץ מצורף כקבצים ומתעדכנת לבד. ייצאו כשתרצו עותק במקום אחר או קובץ אחד.",
+ "exportDriveOff": "טיפ: הפעילו בהגדרות סנכרון עם Google Drive, וגיבוי מלא יישמר אוטומטית ב-Drive שלכם, כקבצים שאפשר לפתוח בכל מקום."
 }

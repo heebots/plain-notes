@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0-alpha.5
+
+- **One Export window.**
+  - **Import / Export → Export…** lets you choose the selected notes, one folder, or all notes, then the format.
+  - It starts from what you're looking at: your selection or the open folder.
+  - It explains that with Google Drive sync on, the full backup is already in your Drive as files. Without sync, it suggests turning it on.
+- **Large exports use less memory.** Files are added to the ZIP one at a time instead of all being held at once. An export past the ZIP limit of 4 GB stops with a clear message to export one folder at a time.
+- **Typing no longer redraws the note list.** Each autosave (about once a second while typing) used to rebuild the summaries of all notes and redraw the whole list. Now only the edited note's line is updated.
+- **Quieter background work.**
+  - The sync status is followed closely only while a sync runs. Otherwise it updates when a sync starts or ends, instead of every 5 seconds.
+  - A timer that did nothing every 5 seconds is gone.
+  - Returning to the window no longer starts a second sync right after the first.
+
 ## 0.5.0-alpha.4
 
 A check for anything that used more data or storage than needed:
