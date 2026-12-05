@@ -258,6 +258,20 @@ export async function syncOnce(store, drive, options = {}) {
   // Attachments, then folders, then notes, so a note never arrives before its files.
   for (const group of [0, 1, 2]) await inParallel(paths.filter(path => order(path) === group), syncPath);
   deletions.sort((a, b) => order(b[1]) - order(a[1]));
+  // Safety: Drive missing many files that are still here (its copy being deleted, or a folder
+  // emptied by mistake) must never empty this device. Upload them again instead of deleting.
+  const goneThere = deletions.filter(([side]) => side === 'local');
+  const notesHere = [...local.keys()].filter(path => path.startsWith('notes/')).length;
+  const notesGone = goneThere.filter(([, path]) => path.startsWith('notes/')).length;
+  if (goneThere.length > 20 && (notesGone > notesHere * 0.25 || goneThere.length > local.size * 0.25)) {
+    deletions.splice(0, deletions.length, ...deletions.filter(([side]) => side !== 'local'));
+    for (const [, path] of goneThere) delete base[path];
+    await inParallel(goneThere.map(([, path]) => path), async path => {
+      try { await upload(path); } catch (error) { if (error.retry) throw error; log('Could not upload ' + path + ': ' + error.message); }
+    });
+    summary.restoredThere = goneThere.length;
+    log('Google Drive no longer had ' + goneThere.length + ' files that are still on this device. They were not deleted here; they were put back in Drive.');
+  }
   await saving;
   for (const [side, path, id] of deletions) {
     try {

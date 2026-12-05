@@ -2,9 +2,11 @@
 
 ## 0.5.0-alpha.16
 
-- **Delete synced notes shows its progress.** With many notes it takes minutes: the message line now says what is happening (downloading attachments that are only in Drive, then "Deleting from Google Drive… 120 / 3,200 files"), and the result when it is done. Closing the window meanwhile asks first, since that would stop it halfway.
-- **No sync while the Drive copy is being deleted.** The every-minute sync (in this tab or another open one) could upload notes again during a long delete. Sync now waits, and the delete holds the sync lock shared by tabs.
-- Attachments that are only in Drive are downloaded four at a time before the delete.
+- **Sync never empties this device because Drive lost files.** If Drive suddenly no longer has many notes that are still here (more than 20, and over a quarter of them), sync no longer deletes them on this device: it puts them back in Drive and says so. Before, a Drive copy deleted halfway (or a folder emptied by mistake in Drive) could make sync delete the same notes here, and then on other devices.
+- **Delete synced notes disconnects first, then deletes.** Once attachments that are only in Drive are downloaded, this device stops syncing before anything in Drive is touched, so a delete that stops halfway (window closed, connection lost) cannot remove notes here. While it runs, sync in this tab and in other open tabs waits.
+- **Delete synced notes is much faster.** Each Drive folder is deleted in one request, contents and all; only a folder Drive refuses (because it holds files Plain Notes did not create) is opened and emptied file by file. Drive-only attachments download six at a time first.
+- **It shows its progress and leaves the app usable.** The message line says what is happening (downloading attachments, then "Deleting from Google Drive… n / m"), and the result at the end. Settings and the rest of the app keep working meanwhile; closing the window asks first.
+- Tested: disconnecting and connecting again matches notes with the Drive copy by content; nothing is uploaded twice.
 
 ## 0.5.0-alpha.15
 
