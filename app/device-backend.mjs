@@ -422,7 +422,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return accessToken;
     },
   });
-  /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
+  /** One sync pass, run by whichever tab holds the sync lock. */
   async function syncPass() {
     /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
     try {
