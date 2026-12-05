@@ -132,7 +132,6 @@
  "installAdd": "安装为应用",
  "cloudWelcomeWeb": "无需登录 Plain Notes。你看到的笔记只保存在此设备上此浏览器的存储空间中，不会发送到任何地方。要在其他设备上使用，请连接你自己的 Google 云端硬盘。",
  "storageWhereLabel": "笔记保存位置",
- "storageBrowser": "此设备上，此浏览器的存储空间中。数据归你所有。",
  "driveNotConnected": "关闭 — 笔记只保存在此设备上。",
  "installApp": "像应用一样使用",
  "installHelp": "在独立窗口中打开 Plain Notes，并在桌面或主屏幕上放一个图标。",

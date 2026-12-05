@@ -94,6 +94,11 @@ try {
   await page.locator('#body').press('Enter');
   await page.locator('#body').pressSequentially('**bold** words');
   await wait('#body strong', 'bold');
+  // Text typed after the shortcut is plain again, and a list still starts on the next line.
+  assert.equal(await page.locator('#body strong').textContent(), 'bold');
+  await page.locator('#body').press('Enter');
+  await page.locator('#body').pressSequentially('- item');
+  await wait('#body li', 'item');
   await saved();
   // Autosave updates only this note's line in the list, in place.
   const line = await page.locator('#list .note').first().elementHandle();

@@ -4,8 +4,8 @@ const tags = new Set('p div span strong b em i u s strike del mark br hr h1 h2 h
 const voidTags = new Set(['br', 'hr', 'img', 'input']);
 const attachment = /^attachment:([a-f0-9]{64})$/;
 const fonts = ['sans-serif', 'serif', 'monospace', 'Arial', 'Georgia', 'Verdana'];
-export const escapeHtml = value => value.replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
-export function decodeHtml(value) {
+const escapeHtml = value => value.replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+function decodeHtml(value) {
   return value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#\d{1,7}|#x[0-9a-f]{1,6});/gi, token => {
     if (token[1] !== '#') return ({amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' '})[token.slice(1, -1).toLowerCase()] || token;
     const hex = token[2].toLowerCase() === 'x';

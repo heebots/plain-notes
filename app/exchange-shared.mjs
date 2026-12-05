@@ -30,7 +30,7 @@ export function normalize(path) {
   return (absolute ? '/' : '') + output.join('/') || (absolute ? '/' : '.');
 }
 export const join = (...parts) => normalize(parts.filter(Boolean).join('/'));
-export function base64Bytes(value) {
+function base64Bytes(value) {
   const binary = atob(value);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);

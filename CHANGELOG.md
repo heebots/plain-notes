@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0-alpha.12
+
+Fixes from a full code and behaviour review.
+
+- **Typing after bold, italic or code made with a shortcut stays plain.** After `**bold**`, the next words (and the next line) kept coming out bold, and a list typed on the next line did not start.
+- **Attachments keep their names in the notes folder.** When sync brought an attachment before the note that uses it, the file could be saved in the folder under its checksum, without its name or extension. It now waits for the note.
+- **Every device uses the same Plain Notes folder in Drive.** If two devices made one at the same moment on their first sync, each could keep using its own; all now use the oldest.
+- **Lists of stored files are read in one step.** A write from another tab could fall between reading the paths and reading their contents.
+- Adding a tag to several notes ignores surrounding spaces and refuses an empty tag.
+- Unused interface texts, styles and exports removed. The website deploy retries once when GitHub Pages reports a temporary failure.
+
 ## 0.5.0-alpha.11
 
 - **Print or save a note as PDF.** **Print / PDF** at the top of a note opens the browser's print window, where you can print or choose Save as PDF. The page holds only the note: its title, text, pictures and tables, without the app around it. On a phone the button is a printer icon.

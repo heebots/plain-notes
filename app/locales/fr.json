@@ -132,7 +132,6 @@
  "installAdd": "Installer comme application",
  "cloudWelcomeWeb": "Aucune connexion à Plain Notes n’est nécessaire. Les notes que vous voyez sont enregistrées uniquement sur cet appareil, dans le stockage de ce navigateur, et ne sont envoyées nulle part. Pour les utiliser sur vos autres appareils, connectez votre propre Google Drive.",
  "storageWhereLabel": "Où sont vos notes",
- "storageBrowser": "Sur cet appareil, dans le stockage de ce navigateur. Les données vous appartiennent.",
  "driveNotConnected": "Désactivée — les notes restent uniquement sur cet appareil.",
  "installApp": "L’utiliser comme une app",
  "installHelp": "Ouvre Plain Notes dans sa propre fenêtre, avec une icône sur le bureau ou l’écran d’accueil.",

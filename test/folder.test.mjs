@@ -92,3 +92,16 @@ test('sync reads attachments kept in the folder and never treats them as Drive p
   assert.deepEqual(await store.stubs(), []);
   assert.equal(text(await store.read('files/' + file.hash)), 'bytes');
 });
+
+test('an attachment that arrives before its note waits for the note, so it keeps its name', async () => {
+  const folder = fakeFolder();
+  const pc = await computer(folder);
+  const photo = await pc.vault.addFile('beach.jpg', bytes('a photo'));
+  await pc.mirror.settle();
+  assert.ok(!folder.tree().some(path => path.startsWith('Attachments/') && path !== 'Attachments/'), 'not saved under its hash');
+  await pc.vault.create({title: 'Trip', body: '![p](attachment:' + photo.hash + ')', attachments: [photo]});
+  await pc.mirror.settle();
+  await pc.mirror.settle();
+  assert.ok(folder.tree().includes('Attachments/beach.jpg'), folder.tree().join());
+  assert.equal(text(await pc.vault.readFile(photo.hash)), 'a photo');
+});

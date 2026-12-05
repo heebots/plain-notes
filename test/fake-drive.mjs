@@ -72,7 +72,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       if (!session) return send(404, {});
       sessions.delete(url.pathname.split('/').pop());
       stats.uploads++;
-      const file = session.id ? files.get(session.id) : {id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: session.meta.appProperties || {}};
+      const file = session.id ? files.get(session.id) : {created: next, id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: session.meta.appProperties || {}};
       file.data = body;
       files.set(file.id, file);
       logChange(file.id);
@@ -94,14 +94,15 @@ export async function fakeDrive({pageSize = 3} = {}) {
     if (url.pathname === '/drive/v3/files' && req.method === 'GET') {
       stats.lists = (stats.lists || 0) + 1;
       const q = url.searchParams.get('q') || '';
-      const all = [...files.values()].filter(file => matches(file, q)).sort((a, b) => a.id.localeCompare(b.id));
+      const all = [...files.values()].filter(file => matches(file, q))
+        .sort((a, b) => url.searchParams.get('orderBy') === 'createdTime' ? (a.created ?? 0) - (b.created ?? 0) || a.id.localeCompare(b.id) : a.id.localeCompare(b.id));
       const start = Number(url.searchParams.get('pageToken') || 0);
       const page = all.slice(start, start + pageSize);
       return send(200, {files: page.map(view), ...(start + pageSize < all.length ? {nextPageToken: String(start + pageSize)} : {})});
     }
     if (url.pathname === '/drive/v3/files' && req.method === 'POST') {
       const meta = JSON.parse(body.toString());
-      const file = {id: 'f' + next++, name: meta.name, mimeType: meta.mimeType, parents: meta.parents || [], appProperties: meta.appProperties || {}};
+      const file = {created: next, id: 'f' + next++, name: meta.name, mimeType: meta.mimeType, parents: meta.parents || [], appProperties: meta.appProperties || {}};
       files.set(file.id, file);
       logChange(file.id);
       return send(200, view(file));
@@ -117,7 +118,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       }
       const {meta, data} = parseMultipart(body, req.headers['content-type']);
       stats.uploads++;
-      const file = id ? files.get(id) : {id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: meta.appProperties || {}};
+      const file = id ? files.get(id) : {created: next, id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: meta.appProperties || {}};
       file.data = data;
       files.set(file.id, file);
       logChange(file.id);

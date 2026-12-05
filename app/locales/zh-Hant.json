@@ -132,7 +132,6 @@
  "installAdd": "安裝為應用程式",
  "cloudWelcomeWeb": "不需要登入 Plain Notes。你看到的筆記只儲存在這個裝置上這個瀏覽器的儲存空間中，不會傳送到任何地方。若要在其他裝置上使用，請連結你自己的 Google 雲端硬碟。",
  "storageWhereLabel": "筆記存放位置",
- "storageBrowser": "這個裝置上，這個瀏覽器的儲存空間中。資料屬於你。",
  "driveNotConnected": "關閉 — 筆記只存放在這個裝置上。",
  "installApp": "當作應用程式使用",
  "installHelp": "在獨立視窗中開啟 Plain Notes，並在桌面或主畫面放一個圖示。",

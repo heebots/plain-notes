@@ -46,6 +46,8 @@ export function folderMirror(raw, vault) {
   let timer = 0;
   let work = Promise.resolve();
   const changes = [];
+  /** Attachments no note names yet (sync brings files before notes): written once one does. */
+  const unnamed = new Set();
 
   async function loadIndex() {
     if (loaded) return;
@@ -114,6 +116,8 @@ export function folderMirror(raw, vault) {
     const bytes = record?.bytes;
     // An attachment that is only in Google Drive has no bytes here yet: it arrives later.
     if (!bytes) return;
+    // No note names this attachment yet: wait, so it is not saved under its hash.
+    if (path.startsWith('files/') && !attachmentName(path.slice(6))) { unnamed.add(path); return; }
     let rel = place(path, bytes);
     // Never overwrite a file that is already in the folder but not Plain Notes' own.
     if (!entry || entry.rel !== rel) {
@@ -126,6 +130,13 @@ export function folderMirror(raw, vault) {
     remember(path, {rel, hash: info.hash});
     // Attachments are kept only in the folder from now on.
     if (path.startsWith('files/')) await raw.putStub(path, bytes.length, {folder: true});
+    // A note now names attachments that were waiting: write them too.
+    else if (path.startsWith('notes/') && unnamed.size) {
+      for (const hash of [...unnamed].map(other => other.slice(6))) {
+        if (attachmentName(hash)) { unnamed.delete('files/' + hash); pending.add('files/' + hash); }
+      }
+      if (pending.size) schedule();
+    }
   }
 
   async function runPending() {
