@@ -13,7 +13,7 @@ import { webLink } from './rich-format.mjs';
  * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLSelectElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
- * exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
+ * confirmExport: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
  * recover: HTMLButtonElement, setVault: HTMLButtonElement, source: HTMLAnchorElement,
  * settingsDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, emptyTrash: HTMLButtonElement,
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
