@@ -22,8 +22,6 @@
   --placeholder: #a8b7cb; --card-shadow: 0 18px 54px #090f194a;
   --metadata-ink: #adc9ea; --scroll-thumb: #526983; --scroll-thumb-active: #7896b8; --favorite-mark: #b0cdf3;
 }
-:root[data-editor-size="medium"] { --editor-title-size: clamp(1.5rem, 2.35vw, 1.98rem); --editor-body-size: .97rem; }
-:root[data-editor-size="large"] { --editor-title-size: clamp(1.65rem, 2.6vw, 2.22rem); --editor-body-size: 1.09rem; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--canvas); color: var(--text); }
@@ -382,8 +380,27 @@ fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; pad
 .export-drive { margin: .2rem 0 .6rem; padding: .55rem .7rem; border-radius: 8px; background: var(--list); color: var(--text); font-size: .88rem; line-height: 1.5; }
 .welcome-folder p { margin: .3rem 0; }
 .storage-warning { margin: .4rem 0 .6rem; padding: .55rem .7rem; border-radius: 8px; border-inline-start: 3px solid var(--warning); background: var(--list); font-size: .88rem; line-height: 1.5; }
-.storage-warning[hidden], .folder-settings[hidden], .folder-choose[hidden] { display: none; }
-.folder-settings { display: grid; gap: .35rem; margin: -.1rem 0 .5rem; }
-.folder-settings .hint { margin: 0; }
+#storageSettings p { margin: 0; }
 .folder-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.folder-choose { justify-self: start; margin: 0 0 .5rem; }
+.folder-actions:not(:has(button:not([hidden]))) { display: none; }
+/* Dialog header with a close button. */
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .2rem; }
+.dialog-head h2 { margin: 0; }
+.dialog-x { width: 2.1rem; height: 2.1rem; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: 1.35rem; line-height: 1; color: var(--muted); background: transparent; border: 1px solid transparent; }
+.dialog-x:hover { background: var(--hover); color: var(--text); }
+/* Scrollbars in windows: the same soft blue as the note scrollbar on the home screen. */
+dialog { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+dialog::-webkit-scrollbar { width: 12px; }
+dialog::-webkit-scrollbar-track { background: transparent; margin: .9rem 0; }
+dialog::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; border: 4px solid var(--paper); }
+dialog::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-active); }
+/* Editor text size: a slider from small to large. */
+.size-row { display: flex; align-items: center; gap: .6rem; }
+.size-mark { color: var(--muted); font-weight: 600; line-height: 1; }
+.size-mark.small { font-size: .78rem; }
+.size-mark.large { font-size: 1.25rem; }
+.size-row output { min-width: 2.4rem; text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+#editorSize { flex: 1; appearance: none; height: 6px; padding: 0; border: 0; border-radius: 6px; background: linear-gradient(to right, var(--accent) var(--fill, 30%), var(--scroll-thumb) var(--fill, 30%)); cursor: pointer; }
+#editorSize::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 1px 4px #0f1d3326; }
+#editorSize::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+#editorSize:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

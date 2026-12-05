@@ -129,7 +129,7 @@
  "updateLater": "Später",
  "emptyStorageWeb": "Keine Anmeldung nötig. Notizen werden nur auf diesem Gerät gespeichert. Um sie mit deinen anderen Geräten zu synchronisieren, verbinde Google Drive in den Einstellungen.",
  "driveProgress": "Wird synchronisiert… {n} Dateien",
- "installAdd": "Verknüpfung erstellen",
+ "installAdd": "Als App installieren",
  "cloudWelcomeWeb": "Keine Plain-Notes-Anmeldung nötig. Die Notizen, die du siehst, sind nur auf diesem Gerät im Speicher dieses Browsers gespeichert und werden nirgendwohin gesendet. Um sie auf deinen anderen Geräten zu nutzen, verbinde dein eigenes Google Drive.",
  "storageWhereLabel": "Wo deine Notizen sind",
  "storageBrowser": "Auf diesem Gerät, im Speicher dieses Browsers. Die Daten gehören dir.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes hält diesen Ordner aktuell. Änderungen, Umbenennungen oder Verschiebungen der Dateien außerhalb von Plain Notes werden nicht zurückgelesen; ändere deine Notizen also in Plain Notes.",
  "browserStorageWarning": "Notizen werden im Speicher dieses Browsers auf diesem Gerät gespeichert. Sie können verloren gehen, wenn du Verlauf und Websitedaten dieses Browsers löschst, wenn auf dem Gerät kaum noch Platz ist oder, in Safari, wenn Plain Notes nicht zum Home-Bildschirm hinzugefügt ist und einige Wochen nicht benutzt wird. Schalte die Google-Drive-Synchronisierung ein, um eine sichere Kopie zu behalten.",
  "usageFolder": "{size} im Ordner",
- "welcomeNoSignIn": "Du brauchst keine Plain-Notes-Anmeldung, und deine Notizen werden nirgendwohin gesendet."
+ "welcomeNoSignIn": "Du brauchst keine Plain-Notes-Anmeldung, und deine Notizen werden nirgendwohin gesendet.",
+ "welcomeFolderTitle": "Notizen in einem Ordner auf diesem Computer speichern?"
 }

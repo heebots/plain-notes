@@ -71,10 +71,15 @@ try {
   await page.locator('#welcomeDialog').waitFor({state: 'visible'});
   await page.locator('#welcomeName').fill('Sam');
   await page.locator('#welcomeContinue').click();
-  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed, and your notes are not sent anywhere.');
-  // On a computer, saving to a folder is offered first; the browser-storage warning is for elsewhere.
+  // On a computer, step 2 offers the notes folder; "Later" keeps notes in the browser for now.
+  await page.locator('#welcomeFolderStep').waitFor({state: 'visible'});
+  await wait('#welcomeFolderStep', 'No Plain Notes sign-in is needed, and your notes are not sent anywhere.');
   assert.equal(await page.locator('#welcomeFolder').isVisible(), true);
-  assert.equal(await page.locator('#welcomeBrowserWarning').isVisible(), false);
+  await page.locator('#welcomeFolderLater').click();
+  // Step 3: sync or this device only; without a folder, the browser-storage warning shows.
+  await page.locator('#welcomeStorage').waitFor({state: 'visible'});
+  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed');
+  assert.equal(await page.locator('#welcomeBrowserWarning').isVisible(), true);
   await page.locator('#skipWelcome').click();
   await wait('#empty', 'No sign-in needed. Notes are saved only on this device.');
   assert.equal(await page.locator('#empty').getByText('Write down your thoughts').count(), 0);
@@ -184,22 +189,29 @@ try {
 
   // Settings: where notes are, "Use it as an app", sync status.
   await page.locator('#settings').click();
-  await wait('#deviceStorage', 'On this device, inside this browser\'s storage. You own the data.');
+  await wait('#storageSettings legend', 'Where your notes are');
+  await page.locator('#folderChoose').waitFor({state: 'visible'});
+  await wait('#storageUsage', 'free in this browser');
+  assert.equal(await page.locator('#storageWhereText').isVisible(), false, 'no browser-storage sentence; the warning says it');
+  // Text size: a slider from small to large; the note text follows it.
+  await page.locator('#editorSize').fill('20');
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--editor-body-size')), '20px');
+  await page.locator('#editorSize').fill('14');
   await wait('#installSettings legend', 'Use it as an app');
   // How much this device holds, and the room the browser gives this site.
   await wait('#storageUsage', 'Notes: 3 · Attachments: 1 · ');
   await wait('#storageUsage', 'free in this browser');
   assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
-  await wait('#installApp', 'Create shortcut');
+  await wait('#installApp', 'Install as an app');
   await page.locator('#installApp').click();
   await wait('#installHint', 'Install page as app');
   await wait('#driveSettingsStatus', 'Off');
   // Every menu language is complete: Japanese loads its full text, offline included.
   await page.locator('#language').selectOption('ja');
-  await wait('#deviceStorage', 'ノートの保存場所');
+  await wait('#storageSettings legend', 'ノートの保存場所');
   await wait('#installSettings legend', 'アプリとして使う');
   await page.locator('#language').selectOption('en');
-  await wait('#deviceStorage', 'Where your notes are');
+  await wait('#storageSettings legend', 'Where your notes are');
 
   // Google Drive sync.
   await page.locator('#settingsAccountCloud').click();
@@ -288,7 +300,11 @@ try {
   });
   await wait('#storageUsage', 'in the folder');
   assert.equal(await page.locator('#browserWarning').isVisible(), false);
-  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#folderChange').isVisible(), true);
+  assert.equal(await page.locator('#folderChoose').isVisible(), false);
+  // The × closes Settings.
+  await page.locator('#settingsClose').click();
+  await page.locator('#settingsDialog').waitFor({state: 'hidden'});
   await page.locator('#list').getByText('Browser note').first().click();
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
@@ -354,6 +370,7 @@ try {
   await old.waitForFunction(() => document.querySelector('#list')?.textContent.includes('From last week'));
   if (await old.locator('#welcomeDialog').isVisible()) {
     await old.locator('#welcomeContinue').click();
+    await old.locator('#welcomeFolderLater').click();
     await old.locator('#skipWelcome').click();
   }
   await old.locator('#settings').click();

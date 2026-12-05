@@ -129,7 +129,7 @@
  "updateLater": "Để sau",
  "emptyStorageWeb": "Không cần đăng nhập. Ghi chú chỉ được lưu trên thiết bị này. Để đồng bộ với các thiết bị khác, hãy kết nối Google Drive trong Cài đặt.",
  "driveProgress": "Đang đồng bộ… {n} tệp",
- "installAdd": "Tạo lối tắt",
+ "installAdd": "Cài đặt như ứng dụng",
  "cloudWelcomeWeb": "Không cần đăng nhập Plain Notes. Ghi chú bạn thấy chỉ được lưu trên thiết bị này, trong bộ nhớ của trình duyệt này, và không gửi đi đâu cả. Để dùng trên các thiết bị khác, hãy kết nối Google Drive của bạn.",
  "storageWhereLabel": "Ghi chú của bạn ở đâu",
  "storageBrowser": "Trên thiết bị này, trong bộ nhớ của trình duyệt này. Dữ liệu thuộc về bạn.",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes giữ thư mục này luôn cập nhật. Các thay đổi, đổi tên hay di chuyển tệp bên ngoài Plain Notes sẽ không được đọc lại, vì vậy hãy sửa ghi chú trong Plain Notes.",
  "browserStorageWarning": "Ghi chú được lưu trong bộ nhớ của trình duyệt này trên thiết bị này. Chúng có thể bị xóa nếu bạn xóa lịch sử và dữ liệu trang web của trình duyệt, nếu thiết bị gần hết dung lượng hoặc, trên Safari, nếu Plain Notes chưa được thêm vào Màn hình chính và không được dùng trong vài tuần. Hãy bật đồng bộ Google Drive để giữ một bản sao an toàn.",
  "usageFolder": "{size} trong thư mục",
- "welcomeNoSignIn": "Không cần đăng nhập Plain Notes và ghi chú của bạn không được gửi đi đâu cả."
+ "welcomeNoSignIn": "Không cần đăng nhập Plain Notes và ghi chú của bạn không được gửi đi đâu cả.",
+ "welcomeFolderTitle": "Lưu ghi chú vào một thư mục trên máy tính này?"
 }

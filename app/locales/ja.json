@@ -129,7 +129,7 @@
  "updateLater": "あとで",
  "emptyStorageWeb": "ログインは不要です。ノートはこの端末にだけ保存されます。ほかの端末と同期するには、設定で Google ドライブを接続してください。",
  "driveProgress": "同期中… {n} ファイル",
- "installAdd": "ショートカットを作成",
+ "installAdd": "アプリとしてインストール",
  "cloudWelcomeWeb": "Plain Notes へのログインは不要です。表示されているノートはこの端末のこのブラウザの保存領域にだけ保存され、どこにも送信されません。ほかの端末で使うには、ご自分の Google ドライブを接続してください。",
  "storageWhereLabel": "ノートの保存場所",
  "storageBrowser": "この端末、このブラウザの保存領域の中。データはあなたのものです。",
@@ -220,5 +220,6 @@
  "folderDontEdit": "Plain Notes がこのフォルダを最新に保ちます。Plain Notes の外でファイルを編集・名前変更・移動しても読み込まれないので、変更は Plain Notes で行ってください。",
  "browserStorageWarning": "ノートはこの端末のブラウザの保存領域に保存されます。ブラウザの履歴とサイトデータを消去したとき、端末の空き容量が極端に少なくなったとき、また Safari では Plain Notes をホーム画面に追加せず数週間使わなかったときに消えることがあります。安全なコピーを残すには Google ドライブ同期をオンにしてください。",
  "usageFolder": "フォルダに {size}",
- "welcomeNoSignIn": "Plain Notes へのログインは不要で、ノートはどこにも送信されません。"
+ "welcomeNoSignIn": "Plain Notes へのログインは不要で、ノートはどこにも送信されません。",
+ "welcomeFolderTitle": "ノートをこのパソコンのフォルダに保存しますか？"
 }
