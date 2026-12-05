@@ -13,6 +13,13 @@
 import { decode, sha256Hex, uuid, header } from './note-format.mjs';
 import { readableName } from './sync-core.mjs';
 
+/** Attachment hash -> the name the first note using it gives it. */
+export function attachmentNames(vault) {
+  const names = new Map();
+  for (const note of vault.notes.values()) for (const file of note.attachments || []) if (!names.has(file.hash)) names.set(file.hash, file.name);
+  return names;
+}
+
 const SYSTEM = new Set(['attachments', 'trash']);
 const textDecoder = new TextDecoder();
 
@@ -49,13 +56,17 @@ export function folderMirror(raw, vault) {
   /** Attachments no note names yet (sync brings files before notes): written once one does. */
   const unnamed = new Set();
 
+  /** Folder paths Plain Notes' own files use, to tell them from the person's files quickly. */
+  const used = new Set();
   async function loadIndex() {
     if (loaded) return;
-    for (const [key, value] of await raw.syncEntries('f:')) index.set(key.slice(2), value);
+    for (const [key, value] of await raw.syncEntries('f:')) { index.set(key.slice(2), value); used.add(value.rel); }
     loaded = true;
   }
   const remember = (path, value) => {
-    if (value) index.set(path, value); else index.delete(path);
+    const old = index.get(path);
+    if (old) used.delete(old.rel);
+    if (value) { index.set(path, value); used.add(value.rel); } else index.delete(path);
     changes.push(['f:' + path, value]);
   };
   async function saveIndex() {
@@ -63,9 +74,11 @@ export function folderMirror(raw, vault) {
     const batch = changes.splice(0);
     await raw.writeSyncEntries(batch.filter(([, value]) => value), batch.filter(([, value]) => !value).map(([key]) => key));
   }
+  /** Attachment names from the notes: one table, rebuilt when an attachment is not in it yet. */
+  let names = new Map();
   function attachmentName(hash) {
-    for (const note of vault.notes.values()) for (const file of note.attachments || []) if (file.hash === hash) return file.name;
-    return '';
+    if (!names.has(hash)) names = attachmentNames(vault);
+    return names.get(hash) || '';
   }
   /** Where a vault path belongs in the folder, unique among the files already there. */
   function place(path, bytes) {
@@ -123,7 +136,7 @@ export function folderMirror(raw, vault) {
     if (!entry || entry.rel !== rel) {
       const dot = rel.lastIndexOf('.'), slash = rel.lastIndexOf('/');
       const [stem, ext] = dot > slash + 1 ? [rel.slice(0, dot), rel.slice(dot)] : [rel, ''];
-      for (let n = 2; await /** @type {any} */ (folder).exists(rel) && ![...index.values()].some(other => other.rel === rel); n++) rel = stem + ' (' + n + ')' + ext;
+      for (let n = 2; await /** @type {any} */ (folder).exists(rel) && !used.has(rel); n++) rel = stem + ' (' + n + ')' + ext;
     }
     await /** @type {any} */ (folder).write(rel, bytes);
     if (entry && entry.rel !== rel) await /** @type {any} */ (folder).remove(entry.rel);
@@ -243,18 +256,44 @@ export function folderMirror(raw, vault) {
       return (await folder.topFolders()).filter(name => !SYSTEM.has(name.toLowerCase()));
     },
     /** Copy everything to another folder, then use that one. */
+    /**
+     * Move the notes to another folder: copy everything Plain Notes wrote, check each copy, then
+     * remove it from the old folder, with the folders it made there once they are empty. Files
+     * the person added to the old folder stay. Returns how many files could not be moved (they
+     * stay in the old folder).
+     */
     async moveTo(store) {
       await loadIndex();
+      let left = 0;
+      if (folder && ready && folder.handle && store.handle) {
+        if (await folder.handle.isSameEntry?.(store.handle)) return {left: 0};
+        // One folder inside the other: copies could land on files about to be removed.
+        if ((await store.handle.resolve?.(folder.handle)) || (await folder.handle.resolve?.(store.handle))) {
+          throw Object.assign(new Error('Choose a folder that is not inside your notes folder and does not contain it.'), {status: 409, code: 'nested'});
+        }
+      }
       if (folder && ready) {
+        const moved = [];
         for (const entry of index.values()) {
           if (entry.rel.endsWith('/')) { await store.makeDirectory(entry.rel); continue; }
           const bytes = await folder.read(entry.rel);
-          if (bytes) await store.write(entry.rel, bytes);
+          if (!bytes) continue; // Already gone from the old folder: nothing to move.
+          await store.write(entry.rel, bytes);
+          if ((await store.read(entry.rel))?.length === bytes.length) moved.push(entry.rel); else left++;
         }
+        for (const rel of moved) await folder.remove(rel);
+        // The folders Plain Notes made, deepest first; any the person put files in stay.
+        const dirs = new Set();
+        for (const {rel} of index.values()) {
+          const parts = rel.split('/').filter(Boolean);
+          for (let depth = rel.endsWith('/') ? parts.length : parts.length - 1; depth > 0; depth--) dirs.add(parts.slice(0, depth).join('/'));
+        }
+        for (const dir of [...dirs].sort((a, b) => b.split('/').length - a.split('/').length)) await folder.removeDirectory(dir);
       }
       folder = store;
       ready = (await store.permission(false)) === 'granted';
       if (ready) await this.reconcile();
+      return {left};
     },
     /** Stop saving to the folder: attachments kept only there come back into the browser first. */
     async release() {

@@ -225,5 +225,9 @@
  "importMissing": "Er ontbraken {n} bijlagen in het bestand, dus die notities zijn zonder bijlagen geïmporteerd.",
  "exportMissing": "Gedownload, maar {n} bijlagen konden niet worden meegenomen. Staan ze alleen in Google Drive, maak dan verbinding met internet en exporteer opnieuw.",
  "printNote": "Afdrukken / PDF",
- "printNoteHelp": "Deze notitie afdrukken of als pdf opslaan"
+ "printNoteHelp": "Deze notitie afdrukken of als pdf opslaan",
+ "folderMoveAsk": "Je notities naar “{name}” verplaatsen? Plain Notes kopieert alles daarheen, controleert elke kopie en verwijdert daarna zijn bestanden uit de oude map. Bestanden die je zelf in de oude map hebt gezet, blijven staan.",
+ "folderMoved": "Je notities staan nu in “{name}”. Plain Notes heeft zijn kopieën uit de oude map verwijderd.",
+ "folderMoveLeft": "{n} bestanden konden niet worden verplaatst en staan nog in de oude map.",
+ "folderNested": "Kies een map die niet in je huidige notitiemap ligt en die er ook niet omheen ligt."
 }

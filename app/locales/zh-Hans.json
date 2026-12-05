@@ -225,5 +225,9 @@
  "importMissing": "文件中缺少 {n} 个附件，相关笔记已在没有附件的情况下导入。",
  "exportMissing": "已下载，但有 {n} 个附件未能包含。如果它们只保存在 Google 云端硬盘中，请连接网络后重新导出。",
  "printNote": "打印 / PDF",
- "printNoteHelp": "打印此笔记或另存为 PDF"
+ "printNoteHelp": "打印此笔记或另存为 PDF",
+ "folderMoveAsk": "将笔记移动到“{name}”？Plain Notes 会把所有内容复制过去并逐一核对，然后从旧文件夹删除它保存的文件。你自己放进旧文件夹的文件会保留。",
+ "folderMoved": "笔记现已位于“{name}”。Plain Notes 已删除旧文件夹中的副本。",
+ "folderMoveLeft": "有 {n} 个文件无法移动，仍在旧文件夹中。",
+ "folderNested": "请选择一个不在当前笔记文件夹内、也不包含它的文件夹。"
 }

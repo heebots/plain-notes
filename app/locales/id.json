@@ -225,5 +225,9 @@
  "importMissing": "{n} lampiran tidak ada di file, jadi catatan tersebut masuk tanpa lampiran itu.",
  "exportMissing": "Sudah diunduh, tetapi {n} lampiran tidak dapat disertakan. Jika hanya tersimpan di Google Drive, sambungkan ke internet lalu ekspor lagi.",
  "printNote": "Cetak / PDF",
- "printNoteHelp": "Cetak catatan ini atau simpan sebagai PDF"
+ "printNoteHelp": "Cetak catatan ini atau simpan sebagai PDF",
+ "folderMoveAsk": "Pindahkan catatan ke “{name}”? Plain Notes menyalin semuanya ke sana, memeriksa tiap salinan, lalu menghapus filenya dari folder lama. File yang Anda tambahkan sendiri ke folder lama tetap ada.",
+ "folderMoved": "Catatan Anda kini ada di “{name}”. Plain Notes telah menghapus salinannya dari folder lama.",
+ "folderMoveLeft": "{n} file tidak dapat dipindahkan dan masih ada di folder lama.",
+ "folderNested": "Pilih folder yang tidak berada di dalam folder catatan saat ini dan tidak memuatnya."
 }

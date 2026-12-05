@@ -25,8 +25,11 @@ writeFileSync(join(target, 'index.html'), html);
 writeFileSync(join(target, 'manifest.webmanifest'), JSON.stringify({
   name: 'Plain Notes', short_name: 'Plain Notes', description: 'Notes kept on your device, synced through your own Google Drive.',
   id: './', start_url: './', scope: './', display: 'standalone', background_color: '#f6f7f9', theme_color: '#f6f7f9',
-  icons: [{src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'},
-    {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}],
+  // Shortcut, taskbar and dock icons: the disk alone on a transparent background. Android's
+  // home screen crops icons to its own shape, so it gets a version with a background.
+  icons: [{src: 'icons/icon-48.png', sizes: '48x48', type: 'image/png'}, {src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'},
+    {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'},
+    {src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}],
   // Android: Plain Notes appears in the share menu of other apps (for example AI chat apps).
   share_target: {action: './', method: 'GET', params: {title: 'share-title', text: 'share-text', url: 'share-url'}},
 }, null, 2));

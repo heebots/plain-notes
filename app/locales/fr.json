@@ -225,5 +225,9 @@
  "importMissing": "{n} pièces jointes manquaient dans le fichier : ces notes ont été importées sans elles.",
  "exportMissing": "Téléchargé, mais {n} pièces jointes n'ont pas pu être incluses. Si elles ne sont que dans Google Drive, connectez-vous à Internet et exportez à nouveau.",
  "printNote": "Imprimer / PDF",
- "printNoteHelp": "Imprimer cette note ou l’enregistrer en PDF"
+ "printNoteHelp": "Imprimer cette note ou l’enregistrer en PDF",
+ "folderMoveAsk": "Déplacer vos notes vers « {name} » ? Plain Notes y copie tout, vérifie chaque copie, puis retire ses fichiers de l’ancien dossier. Les fichiers que vous y avez ajoutés vous-même restent.",
+ "folderMoved": "Vos notes sont maintenant dans « {name} ». Plain Notes a retiré ses copies de l’ancien dossier.",
+ "folderMoveLeft": "{n} fichiers n’ont pas pu être déplacés et sont toujours dans l’ancien dossier.",
+ "folderNested": "Choisissez un dossier qui n’est pas dans votre dossier de notes actuel et qui ne le contient pas."
 }

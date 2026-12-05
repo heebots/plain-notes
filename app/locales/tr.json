@@ -225,5 +225,9 @@
  "importMissing": "Dosyada {n} ek eksikti, bu yüzden o notlar eksiz içe aktarıldı.",
  "exportMissing": "İndirildi, ancak {n} ek dahil edilemedi. Yalnızca Google Drive'daysa internete bağlanıp yeniden dışa aktarın.",
  "printNote": "Yazdır / PDF",
- "printNoteHelp": "Bu notu yazdırın veya PDF olarak kaydedin"
+ "printNoteHelp": "Bu notu yazdırın veya PDF olarak kaydedin",
+ "folderMoveAsk": "Notlar “{name}” klasörüne taşınsın mı? Plain Notes her şeyi oraya kopyalar, her kopyayı denetler, sonra kendi dosyalarını eski klasörden kaldırır. Eski klasöre kendiniz eklediğiniz dosyalar kalır.",
+ "folderMoved": "Notlarınız artık “{name}” içinde. Plain Notes eski klasördeki kopyalarını kaldırdı.",
+ "folderMoveLeft": "{n} dosya taşınamadı ve hâlâ eski klasörde.",
+ "folderNested": "Mevcut not klasörünüzün içinde olmayan ve onu da içermeyen bir klasör seçin."
 }

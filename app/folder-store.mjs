@@ -54,6 +54,13 @@ export function folderStore(root) {
         return true;
       } catch { return false; }
     },
+    /** Remove a folder only if it is empty (files the person added there keep it). @param {string} rel */
+    async removeDirectory(rel) {
+      try {
+        const {dirs, name} = split(rel);
+        await (await directory(dirs, false)).removeEntry(name);
+      } catch { /* Not empty, or already gone. */ }
+    },
     /** @param {string} rel */
     async makeDirectory(rel) { await directory(rel.split('/').filter(Boolean), true); },
     /** Every file under the folder: [relative path, file handle]. */

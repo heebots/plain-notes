@@ -225,5 +225,9 @@
  "importMissing": "Faltaban {n} archivos adjuntos en el archivo, así que esas notas se importaron sin ellos.",
  "exportMissing": "Descargado, pero no se pudieron incluir {n} archivos adjuntos. Si solo están en Google Drive, conéctate a internet y vuelve a exportar.",
  "printNote": "Imprimir / PDF",
- "printNoteHelp": "Imprime esta nota o guárdala como PDF"
+ "printNoteHelp": "Imprime esta nota o guárdala como PDF",
+ "folderMoveAsk": "¿Mover tus notas a «{name}»? Plain Notes copia todo allí, comprueba cada copia y luego quita sus archivos de la carpeta anterior. Los archivos que pusiste tú en la carpeta anterior se quedan.",
+ "folderMoved": "Tus notas ya están en «{name}». Plain Notes quitó sus copias de la carpeta anterior.",
+ "folderMoveLeft": "No se pudieron mover {n} archivos; siguen en la carpeta anterior.",
+ "folderNested": "Elige una carpeta que no esté dentro de tu carpeta de notas actual ni la contenga."
 }
