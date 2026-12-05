@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Je notities opslaan in een map op deze computer?",
  "importUnchanged": "{n} waren er al en zijn ongewijzigd gelaten.",
  "importMissing": "Er ontbraken {n} bijlagen in het bestand, dus die notities zijn zonder bijlagen geïmporteerd.",
- "exportMissing": "Gedownload, maar {n} bijlagen konden niet worden meegenomen. Staan ze alleen in Google Drive, maak dan verbinding met internet en exporteer opnieuw."
+ "exportMissing": "Gedownload, maar {n} bijlagen konden niet worden meegenomen. Staan ze alleen in Google Drive, maak dan verbinding met internet en exporteer opnieuw.",
+ "printNote": "Afdrukken / PDF",
+ "printNoteHelp": "Deze notitie afdrukken of als pdf opslaan"
 }

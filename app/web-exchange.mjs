@@ -6,7 +6,7 @@ import { basename, dirname, join, extension, titleOf, text, entities, htmlToMark
 import { isKeepNote, keepNote, isSimplenote, simplenoteNotes, isDayOne, dayOneNotes, bundleText, bundleNote } from './import-apps.mjs';
 import { docxNote } from './import-docx.mjs';
 import { types, zipType, namePart, renderNote } from './export-render.mjs';
-import { unzip, zipBuilder, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
+import { unzip, openZip, zipBuilder, archivePath, MAX_ARCHIVE, MAX_IMPORT } from './web-zip.mjs';
 import { md5Hex } from './md5.mjs';
 
 const folderMarker = /^folders\/([a-f0-9]{64})\.json$/;
@@ -77,6 +77,60 @@ async function gather(uploads) {
   };
   await append(uploads);
   return entries;
+}
+
+/**
+ * A note from a Plain Notes backup, or null when this vault already has it unchanged, so
+ * restoring the same backup again changes nothing.
+ */
+function backupNote(vault, raw, name) {
+  const note = markdown(raw, titleOf(name), decode);
+  const existing = vault.notes.get(titleOf(name));
+  return existing && !existing.deleted && existing.title === note.title && existing.body === note.body ? null : note;
+}
+
+const backupPath = /^(notes\/[^/]+\.md|files\/[a-f0-9]{64}|folders\/[a-f0-9]{64}\.json)$/;
+
+/**
+ * Restore a Plain Notes backup of any size from a File, one file at a time, so it never has
+ * to fit in memory (the ordinary import holds the whole upload).
+ * @param {any} vault @param {Blob} file
+ * @returns {Promise<{imported: number, folders?: number, unchanged?: number, missing?: number}>}
+ */
+export async function restoreBackup(vault, file) {
+  const entries = await openZip(file);
+  if (!entries.some(entry => entry.name.startsWith('notes/')) || !entries.every(entry => backupPath.test(entry.name))) {
+    throw problem(413, 'This ZIP is too large to import at once. Only Plain Notes backups can be restored at this size; unzip other exports and import them in smaller parts.');
+  }
+  const stored = new Map(entries.filter(entry => entry.name.startsWith('files/')).map(entry => [entry.name.slice(6), entry]));
+  const notes = [], folders = new Set();
+  let unchanged = 0, missing = 0;
+  for (const entry of entries) {
+    if (entry.name.startsWith('folders/')) { folders.add(folderRecord(await entry.read(), entry.name.slice(8, -5))); continue; }
+    if (!entry.name.startsWith('notes/')) continue;
+    if (entry.size > NOTE_LIMIT) throw problem(413, 'Imported note exceeds size limit');
+    const raw = text(await entry.read());
+    if (!raw.startsWith('<!-- plain-notes ')) throw problem(400, 'This is not a Plain Notes backup');
+    const note = backupNote(vault, raw, entry.name);
+    if (note) notes.push(note); else unchanged++;
+  }
+  // Attachments: each one read, checked and stored on its own.
+  const names = new Map(notes.flatMap(note => note.attachments.map(file => [file.hash, file.name])));
+  for (const [hash, name] of names) {
+    if (await vault.hasFile(hash)) continue;
+    const bytes = stored.has(hash) ? await stored.get(hash).read() : null;
+    if (bytes && sha256Hex(bytes) === hash) await vault.addFile(name, bytes);
+    else missing++;
+  }
+  for (const folder of folders) await vault.createFolder(folder);
+  let count = 0;
+  try {
+    for (const note of notes) { await vault.create(note); count++; }
+  } catch (error) {
+    if (!count) throw error;
+    throw problem(500, count + ' notes saved before import stopped. Review storage before retrying.');
+  }
+  return {imported: count, ...(folders.size ? {folders: folders.size} : {}), ...(unchanged ? {unchanged} : {}), ...(missing ? {missing} : {})};
 }
 
 /**
@@ -159,10 +213,8 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
     if (bytes.length > NOTE_LIMIT) throw problem(413, 'Imported note exceeds size limit');
     const raw = text(bytes);
     if (raw.startsWith('<!-- plain-notes ')) {
-      // A note from a Plain Notes backup. Restoring the same backup again changes nothing.
-      const note = markdown(raw, titleOf(name), decode);
-      const existing = vault.notes.get(titleOf(name));
-      if (existing && !existing.deleted && existing.title === note.title && existing.body === note.body) { unchanged++; continue; }
+      const note = backupNote(vault, raw, name);
+      if (!note) { unchanged++; continue; }
       for (const file of note.attachments) {
         const blob = entries.get('files/' + file.hash) || entries.get(join(dirname(name), '../files', file.hash));
         if (blob && sha256Hex(blob) === file.hash) add(file.name, blob);

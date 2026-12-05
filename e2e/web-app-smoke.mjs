@@ -174,6 +174,15 @@ try {
   await wait('#body strong', 'Bold');
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
+  // Print / PDF: the printed page shows only the note, with its title as a heading.
+  await wait('#printNote', 'Print / PDF');
+  await page.emulateMedia({media: 'print'});
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await wait('#printTitle', 'Packing');
+  assert.equal(await page.locator('.sidebar').isVisible(), false);
+  assert.equal(await page.locator('.textbar').isVisible(), false);
+  assert.equal(await page.locator('#body img').isVisible(), true);
+  await page.emulateMedia({media: 'screen'});
 
   // Export: one window to choose what (selected notes, one folder, everything) and the format.
   await page.locator('#transferToggle').click();
@@ -188,6 +197,11 @@ try {
   const exported = await unzip(new Uint8Array(readFileSync(await download.path())));
   assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 5);
   assert.ok([...exported.keys()].some(name => name.startsWith('files/')));
+  // A large backup goes to the piece-by-piece restore; this one is already here, unchanged.
+  const backupBytes = [...readFileSync(await download.path())];
+  const restored = await page.evaluate(async data => (await fetch('/api/restore-backup', {method: 'POST', body: new Blob([new Uint8Array(data)])})).json(), backupBytes);
+  assert.equal(restored.imported, 0);
+  assert.equal(restored.unchanged, 5);
   // One folder, as Markdown.
   if (!await page.locator('#export').isVisible()) await page.locator('#transferToggle').click();
   await page.locator('#export').click();

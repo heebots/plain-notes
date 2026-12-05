@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "把筆記存放到這台電腦的資料夾中？",
  "importUnchanged": "{n} 則已存在，維持不變。",
  "importMissing": "檔案中缺少 {n} 個附件，相關筆記已在沒有附件的情況下匯入。",
- "exportMissing": "已下載，但有 {n} 個附件未能包含。如果它們只存放在 Google 雲端硬碟中，請連上網路後重新匯出。"
+ "exportMissing": "已下載，但有 {n} 個附件未能包含。如果它們只存放在 Google 雲端硬碟中，請連上網路後重新匯出。",
+ "printNote": "列印 / PDF",
+ "printNoteHelp": "列印此筆記或另存為 PDF"
 }

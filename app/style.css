@@ -410,3 +410,22 @@ dialog::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-active); 
 #editorSize::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 1px 4px #0f1d3326; }
 #editorSize::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
 #editorSize:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+#printNote { display: inline-flex; align-items: center; gap: .35rem; }
+.print-icon { flex: none; }
+@media (max-width: 760px) { .print-label { display: none; } }
+/* Printing (and Save as PDF): only the open note, as a clean page. */
+.print-only { display: none; }
+@media print {
+  @page { margin: 16mm 15mm; }
+  html, body, .shell, .workspace-shell, .workspace, #editor, .paper { display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; padding: 0 !important; margin: 0 !important; background: #fff !important; color: #000 !important; }
+  .sidebar, .collection, .editor-head, .textbar, .metadata, #title, #statusBar, #workspaceScroll, .update-notice, dialog, #startup, #empty, .mobile-only, .markdown button { display: none !important; }
+  .print-only { display: block; }
+  #printTitle { font-size: 20pt; font-weight: 600; line-height: 1.25; margin: 0 0 12pt; }
+  #body { font-size: 11pt; line-height: 1.6; min-height: 0; margin-top: 0; padding: 0; color: #000; }
+  #body:empty::before { content: none; }
+  .markdown :is(h1, h2, h3, h4) { break-after: avoid; }
+  .markdown :is(img, figure, pre, blockquote, tr) { break-inside: avoid; }
+  .markdown :is(pre, code, blockquote) { background: none; }
+  .markdown a { color: inherit; }
+}

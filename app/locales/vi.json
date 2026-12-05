@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Lưu ghi chú vào một thư mục trên máy tính này?",
  "importUnchanged": "{n} mục đã có sẵn nên được giữ nguyên.",
  "importMissing": "Tệp thiếu {n} tệp đính kèm, nên các ghi chú đó được nhập mà không có chúng.",
- "exportMissing": "Đã tải xuống, nhưng không thể đưa vào {n} tệp đính kèm. Nếu chúng chỉ có trên Google Drive, hãy kết nối internet rồi xuất lại."
+ "exportMissing": "Đã tải xuống, nhưng không thể đưa vào {n} tệp đính kèm. Nếu chúng chỉ có trên Google Drive, hãy kết nối internet rồi xuất lại.",
+ "printNote": "In / PDF",
+ "printNoteHelp": "In ghi chú này hoặc lưu dưới dạng PDF"
 }

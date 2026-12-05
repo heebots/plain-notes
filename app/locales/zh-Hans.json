@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "把笔记保存到这台电脑的文件夹中？",
  "importUnchanged": "{n} 条已存在，保持不变。",
  "importMissing": "文件中缺少 {n} 个附件，相关笔记已在没有附件的情况下导入。",
- "exportMissing": "已下载，但有 {n} 个附件未能包含。如果它们只保存在 Google 云端硬盘中，请连接网络后重新导出。"
+ "exportMissing": "已下载，但有 {n} 个附件未能包含。如果它们只保存在 Google 云端硬盘中，请连接网络后重新导出。",
+ "printNote": "打印 / PDF",
+ "printNoteHelp": "打印此笔记或另存为 PDF"
 }

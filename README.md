@@ -58,7 +58,7 @@ In Google Drive the same files are laid out for people:
 - `Plain Notes/Attachments/<name>`: attachments under their own names.
 - `Plain Notes/.plain-notes/`: folder markers.
 
-On a computer with Chrome or Edge, notes are also written to a folder the person chooses, in the same readable layout as Drive, and attachments are kept only there (`app/folder-mirror.mjs`). On the device, IndexedDB also keeps a small index (path → hash, size). The app reads only notes at start, and attachments when opened. Attachments from other devices are placeholders until opened. After the first sync, sync reads Drive's change log instead of listing the folder, and touches only files that changed. Exports are built one file at a time (ZIP, up to 4 GB per export).
+On a computer with Chrome or Edge, notes are also written to a folder the person chooses, in the same readable layout as Drive, and attachments are kept only there (`app/folder-mirror.mjs`). On the device, IndexedDB also keeps a small index (path → hash, size). The app reads only notes at start, and attachments when opened. Attachments from other devices are placeholders until opened. After the first sync, sync reads Drive's change log instead of listing the folder, and touches only files that changed. Exports are built one file at a time (ZIP, ZIP64 past 4 GB), and a large backup is restored straight from the file, one entry at a time (`openZip` in `app/web-zip.mjs`, `restoreBackup` in `app/web-exchange.mjs`).
 
 Each Drive file carries its vault path in `appProperties`, so renaming never confuses sync. Drive copies from versions before 0.5.0-alpha.2 (with `notes/`, `files/` and `folders/` subfolders) are moved into this layout on the first sync.
 

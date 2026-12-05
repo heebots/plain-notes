@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Salvare le note in una cartella di questo computer?",
  "importUnchanged": "{n} erano già presenti e sono rimaste invariate.",
  "importMissing": "Nel file mancavano {n} allegati, quindi quelle note sono state importate senza.",
- "exportMissing": "Scaricato, ma non è stato possibile includere {n} allegati. Se si trovano solo in Google Drive, connettiti a Internet ed esporta di nuovo."
+ "exportMissing": "Scaricato, ma non è stato possibile includere {n} allegati. Se si trovano solo in Google Drive, connettiti a Internet ed esporta di nuovo.",
+ "printNote": "Stampa / PDF",
+ "printNoteHelp": "Stampa questa nota o salvala come PDF"
 }

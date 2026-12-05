@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-alpha.11
+
+- **Print or save a note as PDF.** **Print / PDF** at the top of a note opens the browser's print window, where you can print or choose Save as PDF. The page holds only the note: its title, text, pictures and tables, without the app around it. On a phone the button is a printer icon.
+- **Backups of any size.**
+  - Exports past 4 GB or 65,535 files are written as ZIP64, which Windows, macOS and other ZIP tools open.
+  - A large backup (over 300 MB) is restored straight from the file, one note and attachment at a time, so it no longer has to fit in memory. Before, a backup over about 500 MB could be made but not restored.
+- ZIP reading is one code path for files in memory and files read piece by piece.
+
 ## 0.5.0-alpha.10
 
 - **Restoring a backup twice no longer duplicates notes.** Notes that are already here, unchanged, are left alone, and the message says how many.

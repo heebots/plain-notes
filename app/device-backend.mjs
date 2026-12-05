@@ -7,7 +7,7 @@ import { uuid, hashPattern, problem, safeName, normalize, encode, decode, folder
 import { richPlainText, richPrefix } from './rich-format.mjs';
 import { driveClient } from './drive-client.mjs';
 import { syncOnce } from './sync-core.mjs';
-import { readBatch, importIntoVault, exportFromVault } from './web-exchange.mjs';
+import { readBatch, importIntoVault, restoreBackup, exportFromVault } from './web-exchange.mjs';
 import { folderStore } from './folder-store.mjs';
 import { folderMirror } from './folder-mirror.mjs';
 
@@ -623,6 +623,13 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (p === '/api/import-batch' && method === 'POST') {
       const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());
       const result = await importIntoVault(vault, readBatch(bytes), url.searchParams.get('notebooks') === '1');
+      touch();
+      return json(result, 201);
+    }
+    if (p === '/api/restore-backup' && method === 'POST') {
+      // The File itself, read piece by piece: a backup of any size.
+      if (!(init.body instanceof Blob)) throw problem(400, 'Choose a backup file');
+      const result = await restoreBackup(vault, init.body);
       touch();
       return json(result, 201);
     }

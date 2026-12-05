@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "¿Guardar tus notas en una carpeta de este ordenador?",
  "importUnchanged": "{n} ya estaban aquí y se dejaron como estaban.",
  "importMissing": "Faltaban {n} archivos adjuntos en el archivo, así que esas notas se importaron sin ellos.",
- "exportMissing": "Descargado, pero no se pudieron incluir {n} archivos adjuntos. Si solo están en Google Drive, conéctate a internet y vuelve a exportar."
+ "exportMissing": "Descargado, pero no se pudieron incluir {n} archivos adjuntos. Si solo están en Google Drive, conéctate a internet y vuelve a exportar.",
+ "printNote": "Imprimir / PDF",
+ "printNoteHelp": "Imprime esta nota o guárdala como PDF"
 }

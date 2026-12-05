@@ -146,7 +146,7 @@ export const strings = {
     
     summary: '요약', optional: '선택 사항', 
     noResults: '표시할 노트가 없습니다.', noFolders: '아직 폴더가 없습니다.', noTags: '노트에 태그를 추가해 보세요.', count: '{n}개 노트',
-    importing: '가져오는 중…', imported: '{n}개 노트를 가져왔습니다.', importUnchanged: '{n}개는 이미 있어서 그대로 두었습니다.', importMissing: '첨부 파일 {n}개가 빠져 있어 해당 노트는 첨부 없이 들어왔습니다.', exportMissing: '다운로드했지만 첨부 파일 {n}개를 넣지 못했습니다. Google Drive에만 있는 파일이라면 인터넷에 연결한 뒤 다시 내보내세요.', busy: '처리 중…',
+    printNote: '인쇄·PDF', printNoteHelp: '이 노트를 인쇄하거나 PDF로 저장', importing: '가져오는 중…', imported: '{n}개 노트를 가져왔습니다.', importUnchanged: '{n}개는 이미 있어서 그대로 두었습니다.', importMissing: '첨부 파일 {n}개가 빠져 있어 해당 노트는 첨부 없이 들어왔습니다.', exportMissing: '다운로드했지만 첨부 파일 {n}개를 넣지 못했습니다. Google Drive에만 있는 파일이라면 인터넷에 연결한 뒤 다시 내보내세요.', busy: '처리 중…',
     
     
     
@@ -211,7 +211,7 @@ export const strings = {
     
     summary: 'Summary', optional: 'Optional', 
     noResults: 'No notes to display.', noFolders: 'No folders yet.', noTags: 'Add tags to your notes.', count: '{n} notes',
-    importing: 'Importing…', imported: 'Imported {n} notes.', importUnchanged: '{n} were already here and were left as they are.', importMissing: '{n} attachments were missing from the file, so those notes came in without them.', exportMissing: 'Downloaded, but {n} attachments could not be included. If they are kept only in Google Drive, connect to the internet and export again.', busy: 'Working…',
+    printNote: 'Print / PDF', printNoteHelp: 'Print this note or save it as a PDF', importing: 'Importing…', imported: 'Imported {n} notes.', importUnchanged: '{n} were already here and were left as they are.', importMissing: '{n} attachments were missing from the file, so those notes came in without them.', exportMissing: 'Downloaded, but {n} attachments could not be included. If they are kept only in Google Drive, connect to the internet and export again.', busy: 'Working…',
     
     
     

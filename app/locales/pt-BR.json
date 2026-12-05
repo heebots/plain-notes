@@ -224,5 +224,7 @@
  "welcomeFolderTitle": "Salvar suas notas em uma pasta deste computador?",
  "importUnchanged": "{n} já estavam aqui e foram mantidas como estavam.",
  "importMissing": "Faltavam {n} anexos no arquivo, então essas notas foram importadas sem eles.",
- "exportMissing": "Baixado, mas não foi possível incluir {n} anexos. Se eles estão só no Google Drive, conecte-se à internet e exporte de novo."
+ "exportMissing": "Baixado, mas não foi possível incluir {n} anexos. Se eles estão só no Google Drive, conecte-se à internet e exporte de novo.",
+ "printNote": "Imprimir / PDF",
+ "printNoteHelp": "Imprima esta nota ou salve como PDF"
 }
