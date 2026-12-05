@@ -101,7 +101,7 @@
  "driveHelpFolder": "你的笔记保存在 Google 云端硬盘的“Plain Notes”文件夹中。",
  "driveHelpPrivacy": "Plain Notes 只能看到这个文件夹，看不到云端硬盘中的其他内容。",
  "driveHelpAuto": "同步会自动进行：编辑后几秒钟内，以及每分钟一次。",
- "driveHelpOffline": "每台设备都保存完整副本，离线也能使用。如果同一条笔记在两处被编辑，两个版本都会保留。",
+ "driveHelpOffline": "每台设备都保存全部笔记，离线也能使用。如果同一条笔记在两处被编辑，两个版本都会保留。",
  "driveConnect": "连接 Google 云端硬盘",
  "driveManage": "管理同步",
  "driveSyncNow": "立即同步",
@@ -185,5 +185,12 @@
  "usageSize": "已用 {size}",
  "usageFree": "此浏览器约剩 {size}",
  "usageLow": "此浏览器的空间快用完了：请开启 Google 云端硬盘同步或导出备份。",
- "driveUsage": "Google 云端硬盘：{n} 个文件 · {size}"
+ "driveUsage": "Google 云端硬盘：{n} 个文件 · {size}",
+ "attachmentsHelp": "其他设备的附件会在打开时下载，大文件不会占满此设备。笔记始终保存在这里。",
+ "keepAttachments": "在此设备上保留所有附件（用于离线使用）",
+ "releaseSpace": "释放此设备的空间",
+ "releaseDone": "已从此设备移除 {n} 个已下载的附件（{size}）。它们仍在 Google 云端硬盘中，打开时会重新下载。",
+ "usageDriveOnly": "{n} 个仅在云端硬盘中",
+ "driveDeleteAttachments": "某台设备从未打开过的附件只存在于云端硬盘中，删除后该设备将失去它们。此设备会先下载自己缺少的附件。",
+ "disconnectStubs": "仅在 Google 云端硬盘中的附件，在重新连接之前无法在此设备上打开。"
 }

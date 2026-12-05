@@ -101,7 +101,7 @@
  "driveHelpFolder": "Je notities staan in een map ‘Plain Notes’ in je Google Drive.",
  "driveHelpPrivacy": "Plain Notes ziet alleen die map, verder niets in je Drive.",
  "driveHelpAuto": "Synchroniseren gaat vanzelf: een paar seconden na een wijziging en elke minuut.",
- "driveHelpOffline": "Elk apparaat heeft een volledige kopie en werkt offline. Wordt een notitie op twee plekken bewerkt, dan blijven beide versies bewaard.",
+ "driveHelpOffline": "Elk apparaat heeft alle notities en werkt offline. Wordt een notitie op twee plekken bewerkt, dan blijven beide versies bewaard.",
  "driveConnect": "Google Drive koppelen",
  "driveManage": "Synchronisatie beheren",
  "driveSyncNow": "Nu synchroniseren",
@@ -185,5 +185,12 @@
  "usageSize": "{size} in gebruik",
  "usageFree": "ongeveer {size} vrij in deze browser",
  "usageLow": "De ruimte in deze browser raakt op: zet Google Drive-synchronisatie aan of exporteer een back-up.",
- "driveUsage": "In Google Drive: {n} bestanden · {size}"
+ "driveUsage": "In Google Drive: {n} bestanden · {size}",
+ "attachmentsHelp": "Bijlagen van je andere apparaten worden gedownload wanneer je ze opent, zodat grote bestanden dit apparaat niet vullen. Notities staan altijd hier.",
+ "keepAttachments": "Alle bijlagen op dit apparaat bewaren (voor offline gebruik)",
+ "releaseSpace": "Ruimte vrijmaken op dit apparaat",
+ "releaseDone": "{n} gedownloade bijlagen ({size}) van dit apparaat verwijderd. Ze blijven in Google Drive en worden bij openen opnieuw gedownload.",
+ "usageDriveOnly": "{n} alleen in Drive",
+ "driveDeleteAttachments": "Bijlagen die een apparaat nooit heeft geopend, bestaan alleen in Drive; na verwijderen zijn ze voor dat apparaat weg. Dit apparaat downloadt eerst de bijlagen die het mist.",
+ "disconnectStubs": "Bijlagen die alleen in Google Drive staan, kun je op dit apparaat pas openen als je opnieuw koppelt."
 }

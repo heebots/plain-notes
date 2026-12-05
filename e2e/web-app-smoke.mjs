@@ -197,8 +197,21 @@ try {
   assert.ok(tree.includes('Plain Notes/Browser note.md'), tree.join(', '));
   assert.ok(tree.includes('Plain Notes/Trip/Packing.md'), tree.join(', '));
   assert.ok(tree.includes('Plain Notes/Attachments/pixel.png'), tree.join(', '));
+  // Attachments safely in Drive can leave this device and come back when opened.
+  await page.locator('#driveAttachments').waitFor({state: 'visible'});
+  await page.locator('#releaseSpace').click();
+  await wait('#message', 'Removed 1 downloaded attachments');
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#syncBadgeText', 'Synced');
+  await page.locator('#settings').click();
+  await wait('#storageUsage', 'Attachments: 1 (1 only in Drive)');
+  await page.keyboard.press('Escape');
+  await page.locator('#list').getByText('Browser note').first().click();
+  await page.locator('#list').getByText('Packing').first().click();
+  await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
+  await page.locator('#settings').click();
+  await page.waitForFunction(() => /Attachments: 1 ·/.test(document.querySelector('#storageUsage')?.textContent || ''));
+  await page.keyboard.press('Escape');
   await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
 
   // Sharing from another app (Android share menu) opens a note to review.
@@ -246,6 +259,34 @@ try {
   await wait('#listHeading', 'All notes');
   assert.equal(await page.locator('#toggleSidebar').isVisible(), false);
   assert.equal(await page.locator('#mobileMenu').isVisible(), true);
+
+  // Someone upgrading from an earlier version: their notes are found and their files indexed.
+  const upgraded = await browser.newContext();
+  const old = await upgraded.newPage();
+  await old.goto(origin + '/plain-notes/');
+  await old.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const opening = indexedDB.open('plain-notes', 1);
+      opening.onupgradeneeded = () => { opening.result.createObjectStore('files'); opening.result.createObjectStore('meta'); };
+      opening.onsuccess = () => resolve(opening.result); opening.onerror = () => reject(opening.error);
+    });
+    const text = '<!-- plain-notes {"title":"From last week","tags":[],"folder":"","favorite":false,"created":"2026-12-01T00:00:00.000Z","updated":"2026-12-01T00:00:00.000Z","source":"","deleted":false,"deletedAt":null,"attachments":[]} -->\nStill here';
+    const tx = db.transaction(['files', 'meta'], 'readwrite');
+    tx.objectStore('files').put({bytes: new TextEncoder().encode(text), hash: 'x'}, 'notes/2f7c1a9e-1b2c-4d5e-8f90-1234567890ab.md');
+    tx.objectStore('files').put({bytes: new Uint8Array(2048), hash: 'a'.repeat(64)}, 'files/' + 'a'.repeat(64));
+    tx.objectStore('meta').put({name: 'Sam'}, 'preferences');
+    await new Promise(resolve => { tx.oncomplete = resolve; });
+    db.close();
+  });
+  await old.goto(app);
+  await old.waitForFunction(() => document.querySelector('#list')?.textContent.includes('From last week'));
+  if (await old.locator('#welcomeDialog').isVisible()) {
+    await old.locator('#welcomeContinue').click();
+    await old.locator('#skipWelcome').click();
+  }
+  await old.locator('#settings').click();
+  await old.waitForFunction(() => /Notes: 1 · Attachments: 1 · 2(\.\d)? kB used/.test(document.querySelector('#storageUsage')?.textContent || ''));
+  await upgraded.close();
 
   assert.deepEqual(errors, []);
   await context.unrouteAll({behavior: 'ignoreErrors'});

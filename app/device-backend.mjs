@@ -22,27 +22,85 @@ function request(operation) {
   });
 }
 async function openDatabase() {
-  const opening = indexedDB.open('plain-notes', 1);
-  opening.onupgradeneeded = () => {
-    opening.result.createObjectStore('files');
-    opening.result.createObjectStore('meta');
+  // Version 2 adds a small index (path -> hash and size) so the app can list its files,
+  // count space and sync without reading every attachment.
+  const opening = indexedDB.open('plain-notes', 2);
+  opening.onupgradeneeded = event => {
+    const db = opening.result;
+    if (event.oldVersion < 1) {
+      db.createObjectStore('files');
+      db.createObjectStore('meta');
+    }
+    if (event.oldVersion < 2) {
+      const index = db.createObjectStore('index');
+      if (event.oldVersion >= 1) {
+        // Fill the index one file at a time, never holding all attachments in memory.
+        const cursor = /** @type {IDBTransaction} */ (opening.transaction).objectStore('files').openCursor();
+        cursor.onsuccess = () => {
+          const at = cursor.result;
+          if (!at) return;
+          const record = at.value || {};
+          index.put({hash: record.hash, size: record.bytes?.length || 0}, at.key);
+          at.continue();
+        };
+      }
+    }
   };
   return request(opening);
 }
 
-/** Vault files keyed by path (notes/<id>.md, files/<sha256>, folders/<sha256>.json). */
+/**
+ * Vault files keyed by path (notes/<id>.md, files/<sha256>, folders/<sha256>.json).
+ * An attachment kept only in Google Drive is a placeholder: its index entry is marked
+ * `stub` and its record has no bytes until it is opened.
+ */
 export async function deviceStorage(database) {
   const db = database || await openDatabase();
   const store = (name, mode = 'readonly') => db.transaction(name, mode).objectStore(name);
+  const both = () => {
+    const tx = db.transaction(['files', 'index'], 'readwrite');
+    return {files: tx.objectStore('files'), index: tx.objectStore('index'), done: new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve(undefined); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+    })};
+  };
+  const hashOf = (path, bytes) => path.startsWith('files/') ? path.slice(6) : sha256Hex(bytes);
   return {
-    async all() {
-      const paths = await request(store('files').getAllKeys());
-      const values = await request(store('files').getAll());
-      return paths.map((path, index) => [String(path), values[index]]);
+    /** Records whose path starts with prefix, with their bytes. */
+    async entries(prefix) {
+      const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
+      const paths = await request(store('files').getAllKeys(range));
+      const values = await request(store('files').getAll(range));
+      return paths.map((path, at) => [String(path), values[at]]);
     },
+    /** Every path with its hash and size, without reading any file. @returns {Promise<Map<string, {hash: string, size: number, stub?: boolean}>>} */
+    async index() {
+      const paths = await request(store('index').getAllKeys());
+      const values = await request(store('index').getAll());
+      return new Map(paths.map((path, at) => [String(path), values[at]]));
+    },
+    async info(path) { return (await request(store('index').get(path))) || null; },
     async get(path) { return (await request(store('files').get(path))) || null; },
-    async put(path, bytes) { await request(store('files', 'readwrite').put({bytes, hash: path.startsWith('files/') ? path.slice(6) : sha256Hex(bytes)}, path)); },
-    async delete(path) { await request(store('files', 'readwrite').delete(path)); },
+    async put(path, bytes) {
+      const hash = hashOf(path, bytes);
+      const {files, index, done} = both();
+      files.put({bytes, hash}, path);
+      index.put({hash, size: bytes.length}, path);
+      await done;
+    },
+    /** Remember an attachment that is in Google Drive without downloading it. */
+    async putStub(path, size) {
+      const hash = path.slice(6);
+      const {files, index, done} = both();
+      files.put({bytes: null, hash, stub: true}, path);
+      index.put({hash, size: Number(size) || 0, stub: true}, path);
+      await done;
+    },
+    async delete(path) {
+      const {files, index, done} = both();
+      files.delete(path);
+      index.delete(path);
+      await done;
+    },
     async meta(key, value) {
       if (value === undefined) return (await request(store('meta').get(key))) ?? null;
       if (value === null) await request(store('meta', 'readwrite').delete(key));
@@ -50,8 +108,7 @@ export async function deviceStorage(database) {
       return value;
     },
     async clear() {
-      await request(store('files', 'readwrite').clear());
-      await request(store('meta', 'readwrite').clear());
+      for (const name of ['files', 'index', 'meta']) await request(store(name, 'readwrite').clear());
     },
   };
 }
@@ -72,7 +129,12 @@ function imageType(bytes) {
 }
 
 /** The vault on this device, mirroring the desktop Vault's rules. */
-export async function deviceVault(storage) {
+/**
+ * @param {any} storage
+ * @param {{fetchMissing?: (hash: string) => Promise<Uint8Array | null>}} [options] how to get an
+ *   attachment that is only in Google Drive
+ */
+export async function deviceVault(storage, {fetchMissing} = {}) {
   /** @type {Map<string, any>} */
   const notes = new Map();
   /** @type {Set<string>} */
@@ -103,7 +165,8 @@ export async function deviceVault(storage) {
       for (const name of folders) if ('folders/' + sha256Hex(name) + '.json' === path) folders.delete(name);
     }
   }
-  for (const [path, record] of await storage.all()) load(path, record.bytes);
+  // Only notes and folder markers are read at start; attachments stay on disk until opened.
+  for (const prefix of ['notes/', 'folders/']) for (const [path, record] of await storage.entries(prefix)) load(path, record.bytes);
 
   const pathOf = note => 'notes/' + (note.fileConflict || note.id + '.md');
   async function commit(note) {
@@ -196,14 +259,34 @@ export async function deviceVault(storage) {
     },
     async addFile(name, bytes) {
       const hash = sha256Hex(bytes);
-      if (!(await storage.get('files/' + hash))) await storage.put('files/' + hash, bytes);
+      const known = await storage.info('files/' + hash);
+      if (!known || known.stub) await storage.put('files/' + hash, bytes);
       return {name: safeName(name), hash};
     },
     async readFile(hash) {
       const record = hashPattern.test(hash) ? await storage.get('files/' + hash) : null;
       if (!record) throw problem(404, 'Attachment unavailable');
-      return record.bytes;
+      if (record.bytes) return record.bytes;
+      // Only in Google Drive: download it once, check it, and keep it on this device.
+      const bytes = await fetchMissing?.(hash).catch(() => null);
+      if (!bytes || sha256Hex(bytes) !== hash) throw problem(503, 'This attachment is in Google Drive and could not be downloaded right now.');
+      if ((await storage.info('files/' + hash))?.stub) await storage.put('files/' + hash, bytes);
+      return bytes;
     },
+  };
+}
+
+/**
+ * Download an attachment that is only in Google Drive, using the Drive id sync recorded.
+ * @param {any} storage @param {() => ReturnType<typeof driveClient> | null} client
+ */
+export function driveAttachmentFetcher(storage, client) {
+  return async hash => {
+    const drive = client();
+    const state = drive && await storage.meta('syncState');
+    const path = 'files/' + hash;
+    const id = state?.remote?.[path]?.id || state?.base?.[path]?.id;
+    return id ? drive.download(id) : null;
   };
 }
 
@@ -212,12 +295,21 @@ export function vaultSyncStore(storage, vault) {
   return {
     async list() {
       const result = new Map();
-      for (const [path, record] of await storage.all()) result.set(path, record.hash);
+      for (const [path, entry] of await storage.index()) result.set(path, entry.hash);
       return result;
     },
     async read(path) { return (await storage.get(path))?.bytes || null; },
     async write(path, bytes) { await storage.put(path, bytes); vault.load(path, bytes); },
     async remove(path) { await storage.delete(path); vault.unload(path); },
+    /** An attachment that stays in Google Drive until it is opened. */
+    async placeholder(path, size) { if (!(await storage.info(path))) await storage.putStub(path, size); },
+    /** Attachments that are only placeholders on this device. */
+    async stubs() { return [...(await storage.index())].filter(([, entry]) => entry.stub).map(([path]) => path); },
+    /** The name an attachment has in the notes that use it. */
+    attachmentName(hash) {
+      for (const note of vault.notes.values()) for (const file of note.attachments) if (file.hash === hash) return file.name;
+      return '';
+    },
     loadState: () => storage.meta('syncState'),
     saveState: state => storage.meta('syncState', state),
   };
@@ -229,8 +321,8 @@ export function vaultSyncStore(storage, vault) {
  */
 export async function startDeviceBackend({storage, tokens, driveBase, device = 'browser'} = {}) {
   storage = storage || await deviceStorage();
-  const vault = await deviceVault(storage);
   tokens = tokens || null;
+  const vault = await deviceVault(storage, {fetchMissing: driveAttachmentFetcher(storage, () => tokens ? drive() : null)});
   let accessToken = '';
   let running = null;
   let again = false;
@@ -254,7 +346,8 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (running) { again = true; return running; }
     running = (async () => {
       try {
-        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, progress: (done, total) => { progress = {done, total}; }})};
+        const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on';
+        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
         /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
       } catch (error) {
         status = {...status, lastError: error.message};
@@ -323,13 +416,14 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/usage' && method === 'GET') {
       // How much this device holds: shown in Settings next to where the notes are.
-      let bytes = 0, attachments = 0;
-      for (const [path, record] of await storage.all()) {
-        bytes += record.bytes?.length || 0;
+      let bytes = 0, attachments = 0, driveOnly = 0;
+      for (const [path, entry] of await storage.index()) {
         if (path.startsWith('files/')) attachments++;
+        if (entry.stub) driveOnly++;
+        else bytes += entry.size || 0;
       }
       const all = [...vault.notes.values()].filter(note => !note.fileConflict);
-      return json({notes: all.filter(note => !note.deleted).length, trash: all.filter(note => note.deleted).length, attachments, bytes});
+      return json({notes: all.filter(note => !note.deleted).length, trash: all.filter(note => note.deleted).length, attachments, driveOnly, bytes});
     }
     if (p === '/api/sync' && method === 'GET') {
       const driveUsage = (await storage.meta('syncState'))?.driveUsage || null;
@@ -347,10 +441,35 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       if (tokens && !accessToken && await connected()) accessToken = await tokens.request(true).catch(() => '');
       return json(await sync());
     }
+    if (p === '/api/attachments/release' && method === 'POST') {
+      // Free up space: attachments safely in Google Drive become placeholders again and are
+      // downloaded the next time they are opened.
+      if (running) await running;
+      const state = await storage.meta('syncState');
+      if (!(await connected()) || !state?.remote) throw problem(409, 'Connect Google Drive and sync first.');
+      let released = 0, bytes = 0;
+      for (const [path, entry] of await storage.index()) {
+        if (!path.startsWith('files/') || entry.stub || !state.remote[path] || state.base?.[path]?.local !== entry.hash) continue;
+        await storage.putStub(path, entry.size);
+        released++;
+        bytes += entry.size || 0;
+      }
+      return json({released, bytes});
+    }
     if (p === '/api/sync/disconnect' && method === 'POST') {
       const {deleteCloud} = await body();
       let removed = 0;
-      if (deleteCloud === true && await connected()) removed = await drive().removeVault();
+      if (deleteCloud === true && await connected()) {
+        // The Drive copy is the only copy of attachments this device never opened: bring them
+        // here first, and delete nothing if that is not possible.
+        if (running) await running;
+        let missing = 0;
+        for (const path of await syncStore.stubs()) {
+          try { await vault.readFile(path.slice(6)); } catch { missing++; }
+        }
+        if (missing) throw problem(503, missing + ' attachments are only in Google Drive and could not be downloaded, so nothing was deleted. Try again when you are online.');
+        removed = await drive().removeVault();
+      }
       await storage.meta('driveConnected', null);
       await storage.meta('syncState', null);
       tokens?.signOut();

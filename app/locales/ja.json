@@ -101,7 +101,7 @@
  "driveHelpFolder": "ノートは Google ドライブの「Plain Notes」フォルダに保存されます。",
  "driveHelpPrivacy": "Plain Notes が見られるのはそのフォルダだけで、ドライブのほかのものは見えません。",
  "driveHelpAuto": "同期は自動です。編集の数秒後と、1 分ごとに行われます。",
- "driveHelpOffline": "各端末に完全なコピーがあり、オフラインでも使えます。同じノートを 2 か所で編集した場合は、両方のバージョンが残ります。",
+ "driveHelpOffline": "各端末にすべてのノートがあり、オフラインでも使えます。同じノートを 2 か所で編集した場合は、両方のバージョンが残ります。",
  "driveConnect": "Google ドライブを接続",
  "driveManage": "同期を管理",
  "driveSyncNow": "今すぐ同期",
@@ -185,5 +185,12 @@
  "usageSize": "{size} 使用中",
  "usageFree": "このブラウザの空き 約 {size}",
  "usageLow": "このブラウザの空き容量が少なくなっています。Google ドライブ同期をオンにするか、バックアップを書き出してください。",
- "driveUsage": "Google ドライブ：{n} ファイル · {size}"
+ "driveUsage": "Google ドライブ：{n} ファイル · {size}",
+ "attachmentsHelp": "ほかの端末の添付ファイルは開いたときにダウンロードされるので、大きなファイルでこの端末がいっぱいになりません。ノートは常にこの端末にあります。",
+ "keepAttachments": "すべての添付ファイルをこの端末に保存（オフライン用）",
+ "releaseSpace": "この端末の空き容量を増やす",
+ "releaseDone": "ダウンロード済みの添付ファイル {n} 件（{size}）をこの端末から削除しました。Google ドライブには残っており、開くと再びダウンロードされます。",
+ "usageDriveOnly": "{n} 件はドライブのみ",
+ "driveDeleteAttachments": "一度も開いていない端末の添付ファイルはドライブにしかないため、削除するとその端末からは失われます。この端末は足りない添付ファイルを先にダウンロードします。",
+ "disconnectStubs": "Google ドライブにしかない添付ファイルは、もう一度接続するまでこの端末で開けません。"
 }

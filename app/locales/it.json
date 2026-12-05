@@ -101,7 +101,7 @@
  "driveHelpFolder": "Le tue note sono conservate in una cartella “Plain Notes” del tuo Google Drive.",
  "driveHelpPrivacy": "Plain Notes vede solo quella cartella, nient’altro nel tuo Drive.",
  "driveHelpAuto": "La sincronizzazione procede da sola: pochi secondi dopo una modifica e ogni minuto.",
- "driveHelpOffline": "Ogni dispositivo ha una copia completa e funziona offline. Se una nota viene modificata in due posti, si conservano entrambe le versioni.",
+ "driveHelpOffline": "Ogni dispositivo ha tutte le note e funziona offline. Se una nota viene modificata in due posti, si conservano entrambe le versioni.",
  "driveConnect": "Collega Google Drive",
  "driveManage": "Gestisci sincronizzazione",
  "driveSyncNow": "Sincronizza ora",
@@ -185,5 +185,12 @@
  "usageSize": "{size} usati",
  "usageFree": "circa {size} liberi in questo browser",
  "usageLow": "Lo spazio in questo browser sta finendo: attiva la sincronizzazione con Google Drive o esporta un backup.",
- "driveUsage": "In Google Drive: {n} file · {size}"
+ "driveUsage": "In Google Drive: {n} file · {size}",
+ "attachmentsHelp": "Gli allegati degli altri dispositivi vengono scaricati quando li apri, così i file grandi non riempiono questo dispositivo. Le note restano sempre qui.",
+ "keepAttachments": "Tieni tutti gli allegati su questo dispositivo (per l’uso offline)",
+ "releaseSpace": "Libera spazio su questo dispositivo",
+ "releaseDone": "Rimossi {n} allegati scaricati ({size}) da questo dispositivo. Restano in Google Drive e vengono riscaricati quando li apri.",
+ "usageDriveOnly": "{n} solo in Drive",
+ "driveDeleteAttachments": "Gli allegati mai aperti da un dispositivo esistono solo in Drive; eliminando, spariscono per quel dispositivo. Questo dispositivo scarica prima quelli che gli mancano.",
+ "disconnectStubs": "Gli allegati presenti solo in Google Drive non si possono aprire su questo dispositivo finché non ti ricolleghi."
 }

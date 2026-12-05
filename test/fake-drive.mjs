@@ -12,9 +12,13 @@ export async function fakeDrive({pageSize = 3} = {}) {
   const md5 = data => createHash('md5').update(data).digest('hex');
   const issue = () => { const value = 'access-' + randomBytes(8).toString('hex'); tokens.add(value); return value; };
   const children = id => [...files.values()].filter(file => file.parents.includes(id));
+  // Drive's change log: every change to a file appends its id; page tokens are positions.
+  const changeLog = [];
+  const logChange = id => changeLog.push(id);
   function remove(id) {
     for (const child of children(id)) remove(child.id);
     files.delete(id);
+    logChange(id);
   }
   function matches(file, q) {
     for (const [, key, value] of q.matchAll(/appProperties has \{ key='([^']+)' and value='([^']+)' \}/g)) {
@@ -71,12 +75,24 @@ export async function fakeDrive({pageSize = 3} = {}) {
       const file = session.id ? files.get(session.id) : {id: 'f' + next++, name: session.meta.name, parents: session.meta.parents || [], mimeType: 'application/octet-stream', appProperties: session.meta.appProperties || {}};
       file.data = body;
       files.set(file.id, file);
+      logChange(file.id);
       return send(200, view(file));
     }
     const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
     if (!tokens.has(auth)) { stats.unauthorized++; return send(401, {error: 'unauthorized'}); }
     const id = url.pathname.match(/\/files\/([^/]+)$/)?.[1];
+    if (url.pathname === '/drive/v3/changes/startPageToken') return send(200, {startPageToken: String(changeLog.length)});
+    if (url.pathname === '/drive/v3/changes' && req.method === 'GET') {
+      stats.changeLists = (stats.changeLists || 0) + 1;
+      const start = Number(url.searchParams.get('pageToken'));
+      if (!Number.isInteger(start) || start > changeLog.length) return send(404, {error: 'invalid page token'});
+      const ids = changeLog.slice(start, start + pageSize);
+      const end = start + ids.length;
+      const changes = ids.map(fileId => files.has(fileId) ? {fileId, removed: false, file: {...view(files.get(fileId)), trashed: Boolean(files.get(fileId).trashed)}} : {fileId, removed: true});
+      return send(200, {changes, ...(end < changeLog.length ? {nextPageToken: String(end)} : {newStartPageToken: String(end)})});
+    }
     if (url.pathname === '/drive/v3/files' && req.method === 'GET') {
+      stats.lists = (stats.lists || 0) + 1;
       const q = url.searchParams.get('q') || '';
       const all = [...files.values()].filter(file => matches(file, q)).sort((a, b) => a.id.localeCompare(b.id));
       const start = Number(url.searchParams.get('pageToken') || 0);
@@ -87,6 +103,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       const meta = JSON.parse(body.toString());
       const file = {id: 'f' + next++, name: meta.name, mimeType: meta.mimeType, parents: meta.parents || [], appProperties: meta.appProperties || {}};
       files.set(file.id, file);
+      logChange(file.id);
       return send(200, view(file));
     }
     if (url.pathname.startsWith('/upload/drive/v3/files')) {
@@ -103,6 +120,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       const file = id ? files.get(id) : {id: 'f' + next++, name: meta.name, parents: meta.parents || [], mimeType: 'application/octet-stream', appProperties: meta.appProperties || {}};
       file.data = data;
       files.set(file.id, file);
+      logChange(file.id);
       return send(200, view(file));
     }
     if (id && req.method === 'GET' && url.searchParams.get('alt') === 'media') {
@@ -123,6 +141,7 @@ export async function fakeDrive({pageSize = 3} = {}) {
       const add = url.searchParams.get('addParents');
       if (remove) file.parents = file.parents.filter(parent => parent !== remove);
       if (add && !file.parents.includes(add)) file.parents.push(add);
+      logChange(file.id);
       return send(200, view(file));
     }
     if (id && req.method === 'DELETE') {
@@ -142,6 +161,8 @@ export async function fakeDrive({pageSize = 3} = {}) {
     token: async () => [...tokens][0] || issue(),
     expireTokens: () => tokens.clear(),
     issue,
+    /** Record a change made directly in the files map, as Drive's change log would. */
+    logChange,
     byName: name => [...files.values()].filter(file => file.name === name && !file.trashed),
     /** Readable path of a file in the stand-in Drive, such as "Plain Notes/Work/Plan.md". */
     pathOf(file) {

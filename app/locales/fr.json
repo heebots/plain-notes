@@ -101,7 +101,7 @@
  "driveHelpFolder": "Vos notes sont rangées dans un dossier « Plain Notes » de votre Google Drive.",
  "driveHelpPrivacy": "Plain Notes ne voit que ce dossier, rien d’autre dans votre Drive.",
  "driveHelpAuto": "La synchronisation se fait toute seule : quelques secondes après une modification, et chaque minute.",
- "driveHelpOffline": "Chaque appareil garde une copie complète et fonctionne hors ligne. Si une note est modifiée à deux endroits, les deux versions sont conservées.",
+ "driveHelpOffline": "Chaque appareil garde toutes les notes et fonctionne hors ligne. Si une note est modifiée à deux endroits, les deux versions sont conservées.",
  "driveConnect": "Connecter Google Drive",
  "driveManage": "Gérer la synchronisation",
  "driveSyncNow": "Synchroniser maintenant",
@@ -185,5 +185,12 @@
  "usageSize": "{size} utilisés",
  "usageFree": "environ {size} libres dans ce navigateur",
  "usageLow": "L’espace se fait rare dans ce navigateur : activez la synchronisation Google Drive ou exportez une sauvegarde.",
- "driveUsage": "Dans Google Drive : {n} fichiers · {size}"
+ "driveUsage": "Dans Google Drive : {n} fichiers · {size}",
+ "attachmentsHelp": "Les pièces jointes de vos autres appareils sont téléchargées quand vous les ouvrez, pour que les gros fichiers ne remplissent pas cet appareil. Les notes restent toujours ici.",
+ "keepAttachments": "Garder toutes les pièces jointes sur cet appareil (pour l’utilisation hors ligne)",
+ "releaseSpace": "Libérer de l’espace sur cet appareil",
+ "releaseDone": "{n} pièces jointes téléchargées ({size}) retirées de cet appareil. Elles restent dans Google Drive et seront retéléchargées à l’ouverture.",
+ "usageDriveOnly": "{n} uniquement dans Drive",
+ "driveDeleteAttachments": "Les pièces jointes qu’un appareil n’a jamais ouvertes n’existent que dans Drive ; la suppression les fait disparaître pour cet appareil. Cet appareil télécharge d’abord celles qui lui manquent.",
+ "disconnectStubs": "Les pièces jointes présentes uniquement dans Google Drive ne pourront pas être ouvertes sur cet appareil avant une nouvelle connexion."
 }

@@ -101,7 +101,7 @@
  "driveHelpFolder": "Ghi chú của bạn nằm trong thư mục “Plain Notes” trên Google Drive của bạn.",
  "driveHelpPrivacy": "Plain Notes chỉ thấy thư mục đó, không thấy gì khác trong Drive của bạn.",
  "driveHelpAuto": "Đồng bộ tự chạy: vài giây sau khi bạn sửa và mỗi phút.",
- "driveHelpOffline": "Mỗi thiết bị giữ một bản sao đầy đủ và dùng được khi ngoại tuyến. Nếu một ghi chú được sửa ở hai nơi, cả hai phiên bản đều được giữ.",
+ "driveHelpOffline": "Mỗi thiết bị giữ mọi ghi chú và dùng được khi ngoại tuyến. Nếu một ghi chú được sửa ở hai nơi, cả hai phiên bản đều được giữ.",
  "driveConnect": "Kết nối Google Drive",
  "driveManage": "Quản lý đồng bộ",
  "driveSyncNow": "Đồng bộ ngay",
@@ -185,5 +185,12 @@
  "usageSize": "Đã dùng {size}",
  "usageFree": "còn trống khoảng {size} trong trình duyệt này",
  "usageLow": "Trình duyệt này sắp hết dung lượng: hãy bật đồng bộ Google Drive hoặc xuất bản sao lưu.",
- "driveUsage": "Trên Google Drive: {n} tệp · {size}"
+ "driveUsage": "Trên Google Drive: {n} tệp · {size}",
+ "attachmentsHelp": "Tệp đính kèm từ các thiết bị khác được tải về khi bạn mở, để tệp lớn không làm đầy thiết bị này. Ghi chú luôn được lưu tại đây.",
+ "keepAttachments": "Giữ mọi tệp đính kèm trên thiết bị này (để dùng ngoại tuyến)",
+ "releaseSpace": "Giải phóng dung lượng trên thiết bị này",
+ "releaseDone": "Đã xóa {n} tệp đính kèm đã tải ({size}) khỏi thiết bị này. Chúng vẫn ở Google Drive và sẽ được tải lại khi mở.",
+ "usageDriveOnly": "{n} chỉ có trên Drive",
+ "driveDeleteAttachments": "Tệp đính kèm mà một thiết bị chưa từng mở chỉ có trên Drive; khi xóa, thiết bị đó sẽ mất chúng. Thiết bị này sẽ tải trước những tệp còn thiếu.",
+ "disconnectStubs": "Không thể mở trên thiết bị này các tệp đính kèm chỉ có trên Google Drive cho đến khi bạn kết nối lại."
 }

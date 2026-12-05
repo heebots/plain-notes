@@ -101,7 +101,7 @@
  "driveHelpFolder": "你的筆記存放在 Google 雲端硬碟的「Plain Notes」資料夾中。",
  "driveHelpPrivacy": "Plain Notes 只能看到這個資料夾，看不到雲端硬碟裡的其他內容。",
  "driveHelpAuto": "同步會自動進行：編輯後幾秒內，以及每分鐘一次。",
- "driveHelpOffline": "每個裝置都保有完整副本，離線也能使用。如果同一則筆記在兩處被編輯，兩個版本都會保留。",
+ "driveHelpOffline": "每個裝置都保有全部筆記，離線也能使用。如果同一則筆記在兩處被編輯，兩個版本都會保留。",
  "driveConnect": "連結 Google 雲端硬碟",
  "driveManage": "管理同步",
  "driveSyncNow": "立即同步",
@@ -185,5 +185,12 @@
  "usageSize": "已使用 {size}",
  "usageFree": "此瀏覽器約剩 {size}",
  "usageLow": "此瀏覽器的空間快用完了：請開啟 Google 雲端硬碟同步或匯出備份。",
- "driveUsage": "Google 雲端硬碟：{n} 個檔案 · {size}"
+ "driveUsage": "Google 雲端硬碟：{n} 個檔案 · {size}",
+ "attachmentsHelp": "其他裝置的附件會在開啟時下載，大型檔案不會塞滿這個裝置。筆記一律保存在這裡。",
+ "keepAttachments": "在這個裝置上保留所有附件（供離線使用）",
+ "releaseSpace": "釋放這個裝置的空間",
+ "releaseDone": "已從這個裝置移除 {n} 個已下載的附件（{size}）。它們仍在 Google 雲端硬碟中，開啟時會重新下載。",
+ "usageDriveOnly": "{n} 個僅在雲端硬碟中",
+ "driveDeleteAttachments": "某個裝置從未開啟過的附件只存在於雲端硬碟中，刪除後該裝置就會失去它們。這個裝置會先下載自己缺少的附件。",
+ "disconnectStubs": "僅在 Google 雲端硬碟中的附件，在重新連結之前無法在這個裝置上開啟。"
 }

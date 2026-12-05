@@ -2,7 +2,7 @@
 
 Distribution: open source on GitHub, with the Plain Notes web app on GitHub Pages (installable, offline). There are no installers and no app stores. Sync goes through each user's own Google Drive; there is no Plain Notes server.
 
-Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.2))
+Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.3))
 
 ## Stage 1 · Developer alpha on GitHub
 
@@ -25,6 +25,7 @@ Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-
 | Real devices | Chrome and Edge on Windows and Mac, Chrome on Android, Safari on iPhone: shortcut, sync between two devices, offline, import and export | 🟡 Windows Chrome checked |
 | Deletion | Trash, 30-day purge, delete forever and **Delete synced notes** reach every device and Drive | ✅ automated / ⬜ real devices |
 | Data safety | Large ENEX and Obsidian imports, backup restore, conflict copies | 🟡 |
+| Scale | Start-up reads only notes; incremental sync via Drive's change log; attachments on demand; tested with request and read counts | ✅ automated / ⬜ real vault of several GB |
 | Capture | Chrome extension in the Chrome Web Store; Android share menu checked on a phone | ⬜ |
 | Languages | Every interface text in all 23 languages, checked by a test | ✅ |
 | Drive format | Notes readable in Drive by title and folder; old layout migrated | ✅ automated / ⬜ real Drive |

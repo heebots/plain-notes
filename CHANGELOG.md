@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0-alpha.3
+
+- **Ready for gigabytes of notes and attachments.**
+  - The app reads only your notes when it opens. Attachments are read when you open them.
+  - Counting space and preparing a sync read a small index instead of every file. Before this, every attachment was read into memory at start and every minute.
+- **Attachments download when opened.**
+  - With sync on, attachments added on your other devices stay in Google Drive until you open them.
+  - **Keep all attachments on this device** downloads them all for offline use.
+  - **Free up space on this device** removes downloaded attachments that are safely in Drive.
+  - Settings shows how many attachments are only in Drive.
+  - **Delete synced notes** first downloads what this device is missing, and deletes nothing if it can't.
+- **Sync touches only what changed.**
+  - After the first sync, Plain Notes reads Google Drive's change log instead of listing the whole folder. It transfers and renames only files that changed.
+  - A quiet sync is one small request.
+  - Sync falls back to a full comparison if the change log expires or the Drive folder is deleted.
+- Existing data on the device is indexed once, on the first start of this version.
+
 ## 0.5.0-alpha.2
 
 - **Your Google Drive folder is readable.**

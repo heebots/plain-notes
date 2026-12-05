@@ -7,7 +7,7 @@
 | Each device, inside the browser's storage for `heebots.github.io` | All notes, attachments, folders and settings on that device |
 | Your Google Drive: the **Plain Notes** folder (only if you connect sync) | The copy your devices use to exchange notes, as ordinary files: `<Title>.md` and `<Folder>/<Title>.md` for notes, `Trash/` for notes in Trash, `Attachments/` for attachments, `.plain-notes/` for folder markers |
 
-The website and GitHub never receive your notes. Each note in Drive is Markdown; its first line is a comment with the note's details (title, folder, tags, dates), which Markdown viewers hide. Images inside a note point to the attachment by its ID, so they show as links outside Plain Notes; the files themselves are in `Attachments/`. If you installed the app with **Create shortcut**, it still uses the same browser storage.
+With sync on, attachments that came from your other devices stay in Drive until you open them (or until you choose **Keep all attachments on this device**). **Free up space on this device** in the sync window removes downloaded attachments that are safely in Drive; they download again when opened. The website and GitHub never receive your notes. Each note in Drive is Markdown; its first line is a comment with the note's details (title, folder, tags, dates), which Markdown viewers hide. Images inside a note point to the attachment by its ID, so they show as links outside Plain Notes; the files themselves are in `Attachments/`. If you installed the app with **Create shortcut**, it still uses the same browser storage.
 
 ## Deleting inside the app
 
@@ -26,6 +26,7 @@ The app cannot delete exports or backups you saved yourself.
   - Notes on your other devices stay there too, but those devices stop syncing.
   - Connecting again starts a new Drive folder from that device's notes.
   - The Drive copy cannot be restored, so export a backup first if you want one.
+  - Attachments a device never opened exist only in Drive. This device downloads its missing ones before deleting, and deletes nothing if it cannot; other devices lose the attachments they never opened.
 
 ## Removing everything
 
