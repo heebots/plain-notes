@@ -60,10 +60,20 @@ export function entities(value) {
     return point <= 0x10ffff && point !== 0 ? String.fromCodePoint(point) : full;
   });
 }
+// Remove a pattern until none is left, so that nested pieces like "<scr<script>ipt>" or
+// "<!<!---->--" cannot leave a fragment behind after one pass. The result is note text,
+// which the editor always shows as text, never as HTML.
+function strip(value, pattern, replacement = '') {
+  for (let guard = 0; guard < 100; guard++) {
+    const next = value.replace(pattern, replacement);
+    if (next === value) return next;
+    value = next;
+  }
+  return value.replace(/[<>]/g, '');
+}
 export function htmlToMarkdown(html) {
-  return entities(html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|head|iframe)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+  const cleaned = strip(strip(html, /<!--[\s\S]*?-->/g), /<(script|style|head|iframe)\b[^>]*>[\s\S]*?<\/\1\s*>/gi);
+  return entities(strip(cleaned
     .replace(/<(h[1-6])\b[^>]*>/gi, (_, tag) => '\n\n' + '#'.repeat(Number(tag[1])) + ' ')
     .replace(/<\/h[1-6]\s*>|<\/(?:p|div|ul|ol|blockquote|pre)\s*>/gi, '\n\n')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -71,17 +81,16 @@ export function htmlToMarkdown(html) {
     .replace(/<\/?(?:strong|b)\b[^>]*>/gi, '**')
     .replace(/<\/?(?:em|i)\b[^>]*>/gi, '*')
     .replace(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => '[' + label + '](' + href.replaceAll(' ', '%20') + ')')
-    .replace(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi, (_, src) => '![Image](' + src.replaceAll(' ', '%20') + ')')
-    .replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi, (_, src) => '![Image](' + src.replaceAll(' ', '%20') + ')'),
+  /<[^>]+>/g)).replace(/\n{3,}/g, '\n\n').trim();
 }
 const todoMark = checked => '@@PLAINNOTES' + (checked ? 'DONE' : 'OPEN') + '@@';
 const todoTag = /<en-todo\b([^>]*)\/?>(?:\s*<\/en-todo>)?/gi;
 const isChecked = attributes => /\bchecked\s*=\s*["']?true/i.test(attributes);
 function cellText(html) {
-  return entities(html
+  return entities(strip(html
     .replace(todoTag, (_, attributes) => isChecked(attributes) ? '☑ ' : '☐ ')
-    .replace(/<br\s*\/?>|<\/(?:p|div|li|h[1-6])\s*>/gi, '\n')
-    .replace(/<[^>]+>/g, ''))
+    .replace(/<br\s*\/?>|<\/(?:p|div|li|h[1-6])\s*>/gi, '\n'), /<[^>]+>/g))
     .replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
 }
 // Evernote content (ENML) carries checkboxes and tables that plain HTML conversion

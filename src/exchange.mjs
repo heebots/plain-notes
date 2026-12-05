@@ -4,6 +4,7 @@ import { unzip, zipChunks, MAX_ARCHIVE, MAX_IMPORT } from './zip.mjs';
 import { basename, dirname, join, extension, titleOf, text, entities, htmlToMarkdown, enex, markdown, localLinks } from '../app/exchange-shared.mjs';
 
 export { entities, htmlToMarkdown, enmlToMarkdown } from '../app/exchange-shared.mjs';
+/** @typedef {import('../app/exchange-shared.mjs').ImportNote} ImportNote */
 // Evernote uses MD5 as the reference key inside ENML, not for storage integrity.
 const importMd5 = bytes => createHash('md5').update(bytes).digest('hex');
 

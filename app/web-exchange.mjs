@@ -140,6 +140,7 @@ export async function exportFromVault(vault, ids, format = 'zip') {
   const name = ids ? 'Plain-Notes-Selected' : 'Plain-Notes';
   const notes = ids ? ids.map(id => vault.notes.get(id)).filter(Boolean) : vault.list();
   if (format === 'zip') {
+    /** @type {[string, Uint8Array][]} */
     const entries = [];
     const seen = new Set();
     for (const note of notes) {
@@ -157,6 +158,7 @@ export async function exportFromVault(vault, ids, format = 'zip') {
   if (notes.length === 1 && !notes[0].attachments.length) {
     return {blob: new Blob([renderNote(notes[0], format, new Map())], {type: types.get(format)}), name: name + '.' + format};
   }
+  /** @type {[string, Uint8Array][]} */
   const entries = [];
   const paths = new Map();
   for (const note of notes) {

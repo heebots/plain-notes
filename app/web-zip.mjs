@@ -25,7 +25,7 @@ export function archivePath(name) {
   return parts.join('/');
 }
 async function inflate(input, length) {
-  const stream = new Blob([input]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const stream = new Blob([/** @type {BlobPart} */ (input)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   const reader = stream.getReader();
   const output = new Uint8Array(length);
   let offset = 0;
@@ -124,5 +124,5 @@ export function zip(entries) {
   dv.setUint16(10, entries.length, true);
   dv.setUint32(12, directorySize, true);
   dv.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, endRecord], {type: 'application/zip'});
+  return new Blob(/** @type {BlobPart[]} */ ([...parts, ...central, endRecord]), {type: 'application/zip'});
 }

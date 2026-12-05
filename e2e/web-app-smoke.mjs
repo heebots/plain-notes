@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +22,10 @@ const server = createServer((req, res) => {
   if (!path.startsWith('/plain-notes/')) { res.writeHead(404).end(); return; }
   let file = normalize(join(site, path.slice('/plain-notes/'.length)));
   if (!file.startsWith(site)) { res.writeHead(403).end(); return; }
-  try { if (statSync(file).isDirectory()) file = join(file, 'index.html'); res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream'}).end(readFileSync(file)); }
-  catch { res.writeHead(404).end(); }
+  if (path.endsWith('/')) file = join(file, 'index.html');
+  let content;
+  try { content = readFileSync(file); } catch { res.writeHead(404).end(); return; }
+  res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream'}).end(content);
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + /** @type {any} */ (server.address()).port;
