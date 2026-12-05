@@ -200,5 +200,8 @@
  "exportScopeFolder": "Uma pasta",
  "exportScopeAll": "Todas as notas",
  "exportDriveOn": "Seu backup completo já está no Google Drive: a pasta “Plain Notes” guarda cada nota e anexo como arquivos e se mantém atualizada sozinha. Exporte quando quiser uma cópia em outro lugar ou um único arquivo.",
- "exportDriveOff": "Dica: ative a sincronização com o Google Drive nas Configurações e um backup completo fica guardado automaticamente no seu próprio Drive, como arquivos que você abre em qualquer lugar."
+ "exportDriveOff": "Dica: ative a sincronização com o Google Drive nas Configurações e um backup completo fica guardado automaticamente no seu próprio Drive, como arquivos que você abre em qualquer lugar.",
+ "storageProtected": "O navegador mantém este armazenamento mesmo com pouco espaço.",
+ "storageNotProtected": "O navegador pode apagar este armazenamento quando faltar espaço; criar um atalho ou ativar a sincronização com o Google Drive protege suas notas.",
+ "exportDriveStale": "A sincronização com o Google Drive não está em dia agora (veja a janela de sincronização), então a cópia no Drive pode estar sem mudanças recentes. Exporte agora se precisar de um backup hoje."
 }

@@ -1442,7 +1442,10 @@ function updateExportDialog() {
   const ids = exportIds();
   $('confirmExport').disabled = Array.isArray(ids) && !ids.length;
   $('exportHint').textContent = t($('exportFormat').value === 'zip' ? 'exportBackupHelp' : 'exportPortableHelp');
-  $('exportDrive').textContent = t(driveState?.connected ? 'exportDriveOn' : 'exportDriveOff');
+  // Connected but not up to date (sign-in expired, first sync not finished): don't promise a backup.
+  const stale = driveState?.connected && (Boolean(driveState.lastError) || !driveState.lastSync);
+  $('exportDrive').textContent = t(!driveState?.connected ? 'exportDriveOff' : stale ? 'exportDriveStale' : 'exportDriveOn');
+  $('exportDrive').classList.toggle('attention', Boolean(stale));
 }
 function openExport(ids) {
   showTransfer(false);
@@ -1593,7 +1596,10 @@ async function showUsage() {
     const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
     if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
     const low = free !== null && (free < 200e6 || (estimate?.usage || 0) / (estimate?.quota || 1) > 0.9);
-    line.textContent = parts.join(' · ') + (low ? ' ' + t('usageLow') : '');
+    // Whether the browser promised not to clear this site's storage when space runs low.
+    const persisted = await navigator.storage?.persisted?.().catch(() => null);
+    const protection = persisted === true ? ' ' + t('storageProtected') : persisted === false ? ' ' + t('storageNotProtected') : '';
+    line.textContent = parts.join(' · ') + '.' + protection + (low ? ' ' + t('usageLow') : '');
     line.classList.toggle('low', low);
   } catch { line.textContent = ''; }
 }

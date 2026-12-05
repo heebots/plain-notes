@@ -200,5 +200,8 @@
  "exportScopeFolder": "Eén map",
  "exportScopeAll": "Alle notities",
  "exportDriveOn": "Je volledige back-up staat al in Google Drive: de map ‘Plain Notes’ bevat elke notitie en bijlage als bestand en blijft vanzelf bijgewerkt. Exporteer als je een kopie ergens anders of één bestand wilt.",
- "exportDriveOff": "Tip: zet in Instellingen synchronisatie met Google Drive aan, dan staat er automatisch een volledige back-up in je eigen Drive, als bestanden die je overal kunt openen."
+ "exportDriveOff": "Tip: zet in Instellingen synchronisatie met Google Drive aan, dan staat er automatisch een volledige back-up in je eigen Drive, als bestanden die je overal kunt openen.",
+ "storageProtected": "De browser bewaart deze opslag ook als de ruimte opraakt.",
+ "storageNotProtected": "De browser kan deze opslag wissen als de ruimte opraakt; een snelkoppeling maken of Google Drive-synchronisatie aanzetten beschermt je notities.",
+ "exportDriveStale": "Google Drive-synchronisatie is nu niet bijgewerkt (zie het synchronisatievenster), dus de kopie in Drive mist mogelijk recente wijzigingen. Exporteer nu als je vandaag een back-up nodig hebt."
 }

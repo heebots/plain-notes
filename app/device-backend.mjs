@@ -390,6 +390,19 @@ export function vaultSyncStore(storage, vault) {
 export async function startDeviceBackend({storage, tokens, driveBase, device = 'browser'} = {}) {
   storage = storage || await deviceStorage();
   tokens = tokens || null;
+  // Plain Notes open in two tabs (or a tab and the installed app) shares one storage: each tells
+  // the others what it changed, and only one of them syncs at a time.
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('plain-notes') : null;
+  let changedPaths = new Set();
+  const announce = path => {
+    if (!channel) return;
+    if (!changedPaths.size) queueMicrotask(() => { channel.postMessage({type: 'changed', paths: [...changedPaths]}); changedPaths = new Set(); });
+    changedPaths.add(path);
+  };
+  for (const name of ['put', 'putStub', 'delete']) {
+    const original = storage[name].bind(storage);
+    storage[name] = async (path, ...rest) => { const result = await original(path, ...rest); announce(path); return result; };
+  }
   const vault = await deviceVault(storage, {fetchMissing: driveAttachmentFetcher(storage, () => tokens ? drive() : null)});
   let accessToken = '';
   let running = null;
@@ -410,17 +423,26 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     },
   });
   /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
+  async function syncPass() {
+    /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
+    try {
+      const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on';
+      status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
+      channel?.postMessage({type: 'synced', status});
+      /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
+    } catch (error) {
+      status = {...status, lastError: error.message};
+    }
+  }
+  /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
   async function sync(afterEdit = false) {
     if (!tokens || !(await connected())) return status;
     if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
-      /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
       try {
-        const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on';
-        status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
-        /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
-      } catch (error) {
-        status = {...status, lastError: error.message};
+        // One tab syncs at a time; another tab that is already syncing covers this one too.
+        if (navigator.locks?.request) await navigator.locks.request('plain-notes-sync', {ifAvailable: true}, async lock => { if (lock) await syncPass(); });
+        else await syncPass();
       } finally {
         running = null;
         if (again) { again = false; void sync(true); }
@@ -429,6 +451,22 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     })();
     return running;
   }
+  // What another tab changed or synced shows up here too.
+  if (channel) channel.onmessage = async ({data}) => {
+    if (data?.type === 'synced') {
+      status = data.status;
+      /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary || {}}));
+    } else if (data?.type === 'changed' && Array.isArray(data.paths)) {
+      let changed = 0;
+      for (const path of data.paths) {
+        if (typeof path !== 'string' || !(path.startsWith('notes/') || path.startsWith('folders/'))) continue;
+        const record = await storage.get(path);
+        if (record?.bytes) vault.load(path, record.bytes); else vault.unload(path);
+        changed++;
+      }
+      if (changed) /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: {downloaded: changed}}));
+    }
+  };
   const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(true), 4000); };
   setInterval(() => { if (document.visibilityState === 'visible') void sync(); }, SYNC_INTERVAL);
   // Notes kept in Trash past the retention period are removed while the app stays open too,

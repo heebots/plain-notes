@@ -200,5 +200,8 @@
  "exportScopeFolder": "Una carpeta",
  "exportScopeAll": "Todas las notas",
  "exportDriveOn": "Tu copia completa ya está en Google Drive: la carpeta «Plain Notes» guarda cada nota y adjunto como archivos y se mantiene al día sola. Exporta cuando quieras una copia en otro sitio o un solo archivo.",
- "exportDriveOff": "Consejo: activa la sincronización con Google Drive en Ajustes y tendrás automáticamente una copia completa en tu propio Drive, como archivos que puedes abrir en cualquier lugar."
+ "exportDriveOff": "Consejo: activa la sincronización con Google Drive en Ajustes y tendrás automáticamente una copia completa en tu propio Drive, como archivos que puedes abrir en cualquier lugar.",
+ "storageProtected": "El navegador conserva este almacenamiento aunque quede poco espacio.",
+ "storageNotProtected": "El navegador puede borrar este almacenamiento si queda poco espacio; crear un acceso directo o activar la sincronización con Google Drive protege tus notas.",
+ "exportDriveStale": "La sincronización con Google Drive no está al día ahora (mira la ventana de sincronización), así que a la copia de Drive le pueden faltar cambios recientes. Exporta ahora si necesitas una copia hoy."
 }

@@ -200,5 +200,8 @@
  "exportScopeFolder": "Un dossier",
  "exportScopeAll": "Toutes les notes",
  "exportDriveOn": "Votre sauvegarde complète est déjà dans Google Drive : le dossier « Plain Notes » contient chaque note et pièce jointe sous forme de fichiers et reste à jour tout seul. Exportez si vous voulez une copie ailleurs ou un seul fichier.",
- "exportDriveOff": "Astuce : activez la synchronisation avec Google Drive dans les Paramètres, et une sauvegarde complète est conservée automatiquement dans votre propre Drive, sous forme de fichiers ouvrables partout."
+ "exportDriveOff": "Astuce : activez la synchronisation avec Google Drive dans les Paramètres, et une sauvegarde complète est conservée automatiquement dans votre propre Drive, sous forme de fichiers ouvrables partout.",
+ "storageProtected": "Le navigateur conserve ce stockage même quand l’espace manque.",
+ "storageNotProtected": "Le navigateur peut effacer ce stockage quand l’espace manque ; créer un raccourci ou activer la synchronisation Google Drive protège vos notes.",
+ "exportDriveStale": "La synchronisation Google Drive n’est pas à jour pour le moment (voir la fenêtre de synchronisation) : la copie dans Drive peut manquer de modifications récentes. Exportez maintenant si vous avez besoin d’une sauvegarde aujourd’hui."
 }

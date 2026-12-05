@@ -200,5 +200,8 @@
  "exportScopeFolder": "Một thư mục",
  "exportScopeAll": "Tất cả ghi chú",
  "exportDriveOn": "Bản sao lưu đầy đủ của bạn đã có trên Google Drive: thư mục “Plain Notes” chứa mọi ghi chú và tệp đính kèm dưới dạng tệp và tự cập nhật. Hãy xuất khi bạn muốn có bản sao ở nơi khác hoặc một tệp duy nhất.",
- "exportDriveOff": "Mẹo: bật đồng bộ Google Drive trong Cài đặt, bản sao lưu đầy đủ sẽ tự động được giữ trong Drive của bạn, dưới dạng tệp mở được ở bất cứ đâu."
+ "exportDriveOff": "Mẹo: bật đồng bộ Google Drive trong Cài đặt, bản sao lưu đầy đủ sẽ tự động được giữ trong Drive của bạn, dưới dạng tệp mở được ở bất cứ đâu.",
+ "storageProtected": "Trình duyệt giữ bộ nhớ này kể cả khi sắp hết dung lượng.",
+ "storageNotProtected": "Trình duyệt có thể xóa bộ nhớ này khi sắp hết dung lượng; tạo lối tắt hoặc bật đồng bộ Google Drive sẽ bảo vệ ghi chú của bạn.",
+ "exportDriveStale": "Đồng bộ Google Drive hiện chưa cập nhật (xem cửa sổ đồng bộ), nên bản sao trên Drive có thể thiếu thay đổi gần đây. Hãy xuất ngay nếu bạn cần bản sao lưu hôm nay."
 }

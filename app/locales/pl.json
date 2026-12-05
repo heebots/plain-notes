@@ -200,5 +200,8 @@
  "exportScopeFolder": "Jeden folder",
  "exportScopeAll": "Wszystkie notatki",
  "exportDriveOn": "Pełna kopia zapasowa jest już na Dysku Google: folder „Plain Notes” zawiera każdą notatkę i załącznik jako pliki i sam się aktualizuje. Eksportuj, gdy chcesz mieć kopię gdzie indziej albo jeden plik.",
- "exportDriveOff": "Wskazówka: włącz w Ustawieniach synchronizację z Dyskiem Google, a pełna kopia zapasowa będzie automatycznie przechowywana na Twoim Dysku jako pliki, które otworzysz wszędzie."
+ "exportDriveOff": "Wskazówka: włącz w Ustawieniach synchronizację z Dyskiem Google, a pełna kopia zapasowa będzie automatycznie przechowywana na Twoim Dysku jako pliki, które otworzysz wszędzie.",
+ "storageProtected": "Przeglądarka zachowa tę pamięć nawet przy braku miejsca.",
+ "storageNotProtected": "Przeglądarka może wyczyścić tę pamięć przy braku miejsca; skrót lub synchronizacja z Dyskiem Google chronią notatki.",
+ "exportDriveStale": "Synchronizacja z Dyskiem Google nie jest teraz aktualna (zobacz okno synchronizacji), więc w kopii na Dysku może brakować ostatnich zmian. Wyeksportuj teraz, jeśli potrzebujesz kopii dziś."
 }

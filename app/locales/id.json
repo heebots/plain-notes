@@ -200,5 +200,8 @@
  "exportScopeFolder": "Satu folder",
  "exportScopeAll": "Semua catatan",
  "exportDriveOn": "Cadangan lengkap Anda sudah ada di Google Drive: folder “Plain Notes” menyimpan setiap catatan dan lampiran sebagai file dan selalu diperbarui otomatis. Ekspor bila Anda ingin salinan di tempat lain atau satu file.",
- "exportDriveOff": "Tips: aktifkan sinkronisasi Google Drive di Setelan, maka cadangan lengkap tersimpan otomatis di Drive Anda sendiri sebagai file yang bisa dibuka di mana saja."
+ "exportDriveOff": "Tips: aktifkan sinkronisasi Google Drive di Setelan, maka cadangan lengkap tersimpan otomatis di Drive Anda sendiri sebagai file yang bisa dibuka di mana saja.",
+ "storageProtected": "Browser tetap menyimpan penyimpanan ini meski ruang hampir habis.",
+ "storageNotProtected": "Browser bisa menghapus penyimpanan ini saat ruang hampir habis; membuat pintasan atau mengaktifkan sinkronisasi Google Drive melindungi catatan Anda.",
+ "exportDriveStale": "Sinkronisasi Google Drive sedang tidak terbaru (lihat jendela sinkronisasi), jadi salinan di Drive mungkin belum memuat perubahan terbaru. Ekspor sekarang jika Anda butuh cadangan hari ini."
 }

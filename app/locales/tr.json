@@ -200,5 +200,8 @@
  "exportScopeFolder": "Bir klasör",
  "exportScopeAll": "Tüm notlar",
  "exportDriveOn": "Tam yedeğiniz zaten Google Drive'da: “Plain Notes” klasörü her notu ve eki dosya olarak tutar ve kendiliğinden güncel kalır. Başka bir yerde kopya ya da tek bir dosya istediğinizde dışa aktarın.",
- "exportDriveOff": "İpucu: Ayarlar'dan Google Drive eşitlemesini açın; tam yedek, her yerde açabileceğiniz dosyalar olarak kendi Drive'ınızda otomatik saklanır."
+ "exportDriveOff": "İpucu: Ayarlar'dan Google Drive eşitlemesini açın; tam yedek, her yerde açabileceğiniz dosyalar olarak kendi Drive'ınızda otomatik saklanır.",
+ "storageProtected": "Tarayıcı, yer azalsa bile bu depolamayı korur.",
+ "storageNotProtected": "Yer azalırsa tarayıcı bu depolamayı silebilir; kısayol oluşturmak veya Google Drive eşitlemesini açmak notlarınızı korur.",
+ "exportDriveStale": "Google Drive eşitlemesi şu anda güncel değil (eşitleme penceresine bakın); Drive kopyasında son değişiklikler eksik olabilir. Bugün yedek gerekiyorsa şimdi dışa aktarın."
 }

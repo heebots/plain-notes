@@ -200,5 +200,8 @@
  "exportScopeFolder": "一个文件夹",
  "exportScopeAll": "全部笔记",
  "exportDriveOn": "你的完整备份已经在 Google 云端硬盘中：“Plain Notes”文件夹以文件形式保存每条笔记和附件，并会自动保持最新。需要在别处放一份副本或打包成单个文件时再导出。",
- "exportDriveOff": "提示：在设置中开启 Google 云端硬盘同步，完整备份就会以随处可打开的文件形式自动保存在你自己的云端硬盘中。"
+ "exportDriveOff": "提示：在设置中开启 Google 云端硬盘同步，完整备份就会以随处可打开的文件形式自动保存在你自己的云端硬盘中。",
+ "storageProtected": "即使空间不足，浏览器也会保留此存储空间。",
+ "storageNotProtected": "空间不足时，浏览器可能会清除此存储空间；创建快捷方式或开启 Google 云端硬盘同步可以保护你的笔记。",
+ "exportDriveStale": "Google 云端硬盘同步目前不是最新状态（请查看同步窗口），云端硬盘中的副本可能缺少最近的更改。如果今天就需要备份，请现在导出。"
 }

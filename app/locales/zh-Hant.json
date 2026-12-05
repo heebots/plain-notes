@@ -200,5 +200,8 @@
  "exportScopeFolder": "一個資料夾",
  "exportScopeAll": "所有筆記",
  "exportDriveOn": "你的完整備份已經在 Google 雲端硬碟中：「Plain Notes」資料夾以檔案形式保存每則筆記和附件，並會自動保持最新。想在別處放一份副本或打包成單一檔案時再匯出。",
- "exportDriveOff": "提示：在設定中開啟 Google 雲端硬碟同步，完整備份就會以隨處可開啟的檔案形式自動保存在你自己的雲端硬碟中。"
+ "exportDriveOff": "提示：在設定中開啟 Google 雲端硬碟同步，完整備份就會以隨處可開啟的檔案形式自動保存在你自己的雲端硬碟中。",
+ "storageProtected": "即使空間不足，瀏覽器也會保留這個儲存空間。",
+ "storageNotProtected": "空間不足時，瀏覽器可能會清除這個儲存空間；建立捷徑或開啟 Google 雲端硬碟同步可以保護你的筆記。",
+ "exportDriveStale": "Google 雲端硬碟同步目前不是最新狀態（請查看同步視窗），雲端硬碟中的副本可能缺少最近的變更。如果今天就需要備份，請現在匯出。"
 }

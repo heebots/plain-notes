@@ -200,5 +200,8 @@
  "exportScopeFolder": "Ein Ordner",
  "exportScopeAll": "Alle Notizen",
  "exportDriveOn": "Deine vollständige Sicherung liegt bereits in Google Drive: Der Ordner „Plain Notes“ enthält jede Notiz und jeden Anhang als Datei und bleibt von selbst aktuell. Exportiere, wenn du eine Kopie an einem anderen Ort oder eine einzelne Datei möchtest.",
- "exportDriveOff": "Tipp: Schalte in den Einstellungen die Synchronisierung mit Google Drive ein, dann liegt automatisch eine vollständige Sicherung in deinem eigenen Drive – als Dateien, die du überall öffnen kannst."
+ "exportDriveOff": "Tipp: Schalte in den Einstellungen die Synchronisierung mit Google Drive ein, dann liegt automatisch eine vollständige Sicherung in deinem eigenen Drive – als Dateien, die du überall öffnen kannst.",
+ "storageProtected": "Der Browser behält diesen Speicher auch bei wenig Platz.",
+ "storageNotProtected": "Der Browser kann diesen Speicher bei wenig Platz löschen; eine Verknüpfung oder die Google-Drive-Synchronisierung schützt deine Notizen.",
+ "exportDriveStale": "Die Google-Drive-Synchronisierung ist gerade nicht aktuell (siehe Synchronisierungsfenster), der Drive-Kopie fehlen eventuell neue Änderungen. Exportiere jetzt, wenn du heute eine Sicherung brauchst."
 }

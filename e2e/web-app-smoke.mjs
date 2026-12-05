@@ -234,6 +234,19 @@ try {
   await page.keyboard.press('Escape');
   await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
 
+  // Two tabs at once: a note written in one shows up in the other, and only one syncs at a time.
+  const second = await context.newPage();
+  second.on('pageerror', error => errors.push('second tab: ' + error.message));
+  await second.goto(app);
+  await second.waitForFunction(() => document.querySelector('#list')?.textContent.includes('Browser note'));
+  await page.bringToFront();
+  await page.locator('#new').click();
+  await page.locator('#title').fill('From the first tab');
+  await page.locator('#body').pressSequentially('hello');
+  await saved();
+  await second.waitForFunction(() => document.querySelector('#list')?.textContent.includes('From the first tab'));
+  await second.close();
+
   // Sharing from another app (Android share menu) opens a note to review.
   await page.goto(app + '?share-title=Chat%20answer&share-text=' + encodeURIComponent('An answer worth keeping https://example.test/chat/1'));
   await page.locator('#selectionCaptureDialog').waitFor({state: 'visible'});

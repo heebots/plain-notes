@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-alpha.6
+
+- **Several tabs at once.**
+  - With Plain Notes open in two tabs, or in a tab and the installed app, each one shows what the other changes.
+  - Only one of them syncs at a time.
+- **Is your storage protected?** Settings says whether the browser has promised to keep Plain Notes' storage when space runs low. If not, it suggests creating a shortcut or turning on Google Drive sync.
+- **No false comfort in the Export window.** When sync is connected but not up to date (the sign-in expired, or the first sync hasn't finished), the window warns that the Drive copy may be missing recent changes. It no longer says the full backup is in Drive.
+
 ## 0.5.0-alpha.5
 
 - **One Export window.**

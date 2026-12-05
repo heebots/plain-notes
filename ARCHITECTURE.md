@@ -32,6 +32,10 @@ Every note write carries the revision it was based on (the SHA-256 of the full t
 
 The browser can clear site storage under pressure or when the user clears site data. The app requests persistent storage, and it reminds the user to sync or export when notes live only on the device.
 
+## Several tabs
+
+Tabs of Plain Notes share one IndexedDB. Each backend announces the paths it wrote on a `BroadcastChannel`, and the other tabs reload those notes into memory and refresh their list. A Web Lock (`plain-notes-sync`) lets only one tab sync at a time. The others skip that pass and take the result from the channel. Saving a note another tab changed in the meantime is refused by the revision check, and the editor offers to save a copy.
+
 ## Offline and install
 
 `build-web-app.mjs` writes `manifest.webmanifest` (standalone display, icons, `share_target`) and `sw.js`, a service worker that caches the app's files under a versioned cache name and serves them cache-first. Every cached file carries its content hash, so installing a new version copies unchanged files from the previous cache and downloads only changed ones. Language files (`locales/`) are cached when first used, not at install. The app therefore opens offline, and a new version replaces the cache on the next visit. When a new version is installed while the app is open, the page shows **A new version of Plain Notes is ready** with a Reload button, which saves the open note first. The page checks for a new version hourly and when it becomes visible again. `share_target` uses GET with `share-title`, `share-text` and `share-url`. The app reads them, removes them from the address bar and opens the capture dialog.
