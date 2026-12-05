@@ -233,5 +233,6 @@
  "driveDeletedKept": "ลบโน้ตที่ซิงค์ซึ่ง Plain Notes เก็บไว้ใน Google Drive แล้ว แต่โฟลเดอร์ “Plain Notes” ยังอยู่ใน Drive เพราะมีไฟล์ที่ Plain Notes ไม่ได้สร้างอยู่ด้วย หากไม่ต้องการ ให้ลบใน Google Drive เอง โน้ตในอุปกรณ์นี้ยังอยู่ครบ",
  "driveDeleting": "กำลังลบโน้ตที่ซิงค์ออกจาก Google Drive… อาจใช้เวลาสักครู่ อย่าปิดหน้าต่างนี้",
  "driveDeletingDownload": "กำลังดาวน์โหลดไฟล์แนบที่มีเฉพาะใน Google Drive ก่อน… {n} อย่าปิดหน้าต่างนี้",
- "driveDeletingFiles": "กำลังลบออกจาก Google Drive… {n} ไฟล์ อย่าปิดหน้าต่างนี้"
+ "driveDeletingFiles": "กำลังลบออกจาก Google Drive… {n} ไฟล์ อย่าปิดหน้าต่างนี้",
+ "driveVaultGone": "ปิดอยู่ — โฟลเดอร์ “Plain Notes” ใน Google Drive ถูกลบแล้ว (จากอุปกรณ์อื่นหรือใน Drive) การซิงค์ในอุปกรณ์นี้จึงหยุด โน้ตในอุปกรณ์นี้ยังอยู่ครบ เลือก เชื่อมต่อ Google Drive เพื่อนำกลับไปไว้ใน Drive"
 }

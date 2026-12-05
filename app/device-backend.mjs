@@ -477,6 +477,13 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
     } catch (error) {
       status = {...status, lastError: error.message};
+      // The Drive folder is gone: this device stops syncing, as when disconnecting.
+      if (error.vaultGone) {
+        await storage.meta('driveConnected', null);
+        await storage.meta('syncState', null);
+        await storage.clearSync();
+        status = {lastSync: '', lastError: error.message, summary: null, vaultGone: true};
+      }
     }
   }
   /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */

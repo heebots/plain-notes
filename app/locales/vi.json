@@ -233,5 +233,6 @@
  "driveDeletedKept": "Đã xóa các ghi chú đồng bộ mà Plain Notes lưu trên Google Drive. Thư mục “Plain Notes” vẫn còn trên Drive vì có cả tệp không do Plain Notes tạo; hãy xóa chúng trên Google Drive nếu không cần. Ghi chú trên thiết bị này không thay đổi.",
  "driveDeleting": "Đang xóa các ghi chú đồng bộ khỏi Google Drive… Có thể mất vài phút; hãy giữ cửa sổ này mở.",
  "driveDeletingDownload": "Trước tiên đang tải các tệp đính kèm chỉ có trên Google Drive… {n}. Hãy giữ cửa sổ này mở.",
- "driveDeletingFiles": "Đang xóa khỏi Google Drive… {n} tệp. Hãy giữ cửa sổ này mở."
+ "driveDeletingFiles": "Đang xóa khỏi Google Drive… {n} tệp. Hãy giữ cửa sổ này mở.",
+ "driveVaultGone": "Tắt — thư mục “Plain Notes” trên Google Drive của bạn đã bị xóa (từ thiết bị khác hoặc trên Drive), nên đồng bộ trên thiết bị này đã dừng. Ghi chú trên thiết bị này không thay đổi; chọn Kết nối Google Drive để đưa chúng trở lại Drive."
 }

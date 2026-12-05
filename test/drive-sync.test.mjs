@@ -399,7 +399,7 @@ test('a device can keep every attachment for offline use', async () => {
   } finally { await drive.close(); }
 });
 
-test('sync starts over cleanly when the change log expires or the Drive folder is deleted', async () => {
+test('sync starts over cleanly when the change log expires, and stops when the Drive folder is deleted', async () => {
   const drive = await fakeDrive();
   try {
     const pc = await device(drive, 'pc');
@@ -409,11 +409,18 @@ test('sync starts over cleanly when the change log expires or the Drive folder i
     await pc.storage.meta('syncState', {...state, pageToken: '999999'});
     const restarted = await pc.sync();
     assert.equal(restarted.uploaded + restarted.downloaded, 0, 'a full comparison finds nothing to transfer');
-    // Someone deletes the Plain Notes folder in Drive: the next sync puts the notes back.
+    // The Plain Notes folder is deleted (Delete synced notes on another device, or in Drive):
+    // this device stops syncing instead of making a new folder from its notes.
     const root = drive.byName('Plain Notes')[0];
     drive.files.delete(root.id);
     for (const file of [...drive.files.values()]) if (file.parents.includes(root.id)) drive.files.delete(file.id);
     drive.logChange(root.id);
+    await assert.rejects(pc.sync(), {vaultGone: true});
+    assert.equal(drive.byName('Plain Notes').length, 0, 'no new folder');
+    assert.equal(pc.vault.get(note.id).title, 'Keep me', 'the notes here stay');
+    // Connecting again (which starts without the old sync state) puts the notes back.
+    await pc.storage.meta('syncState', null);
+    await pc.storage.clearSync();
     const rebuilt = await pc.sync();
     assert.equal(rebuilt.uploaded, 1);
     assert.ok(drive.tree().includes('Plain Notes/Keep me.md'));

@@ -112,8 +112,13 @@ export async function syncOnce(store, drive, options = {}) {
   } else {
     // Read the change log position first, so nothing that happens while listing is missed.
     token = await drive.startPageToken();
-    layout = await drive.open();
-    // A new Plain Notes folder (the old one was deleted in Drive): start again from the local copy.
+    // A device that synced before and finds no Plain Notes folder: it was deleted (Delete synced
+    // notes on another device, or in Drive). Do not make a new one from this device's notes;
+    // sync stops here until the person connects again.
+    const opened = await drive.open({create: !state.root});
+    if (!opened) throw Object.assign(new Error('The Plain Notes folder in Google Drive was deleted, so sync is off on this device. Connect again to put this device\'s notes back in Drive.'), {vaultGone: true});
+    layout = opened;
+    // Another Plain Notes folder than last time: start again from the local copy.
     if (state.root && state.root !== layout.root) base = {};
     remote = await drive.files(layout, syncable);
     changed = true;

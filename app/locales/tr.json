@@ -233,5 +233,6 @@
  "driveDeletedKept": "Plain Notes’un Google Drive’a koyduğu eşitlenmiş notlar silindi. “Plain Notes” klasörü Drive’ınızda duruyor, çünkü Plain Notes’un oluşturmadığı dosyalar da içeriyor; gerekmiyorsa onları Google Drive’da silin. Bu cihazdaki notlar değişmedi.",
  "driveDeleting": "Eşitlenmiş notlar Google Drive’dan siliniyor… Bu birkaç dakika sürebilir; bu pencereyi açık tutun.",
  "driveDeletingDownload": "Önce yalnızca Google Drive’da olan ekler indiriliyor… {n}. Bu pencereyi açık tutun.",
- "driveDeletingFiles": "Google Drive’dan siliniyor… {n} dosya. Bu pencereyi açık tutun."
+ "driveDeletingFiles": "Google Drive’dan siliniyor… {n} dosya. Bu pencereyi açık tutun.",
+ "driveVaultGone": "Kapalı — Google Drive’ınızdaki “Plain Notes” klasörü silindi (başka bir cihazdan ya da Drive’da), bu yüzden burada eşitleme durdu. Bu cihazdaki notlar değişmedi; onları Drive’a geri koymak için Google Drive’ı bağla’yı seçin."
 }

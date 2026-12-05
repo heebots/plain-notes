@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.17
+
+- **After Delete synced notes, other devices stop syncing instead of filling Drive again.** A device that had synced before and finds the "Plain Notes" folder gone no longer makes a new one from its own notes: it turns sync off and says why. Its notes stay; Connect Google Drive puts them back in Drive. This is what the delete window already promised.
+
 ## 0.5.0-alpha.16
 
 - **Sync never empties this device because Drive lost files.** If Drive suddenly no longer has many notes that are still here (more than 20, and over a quarter of them), sync no longer deletes them on this device: it puts them back in Drive and says so. Before, a Drive copy deleted halfway (or a folder emptied by mistake in Drive) could make sync delete the same notes here, and then on other devices.
