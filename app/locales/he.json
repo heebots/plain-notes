@@ -230,5 +230,8 @@
  "folderMoved": "הפתקים שלך נמצאים עכשיו ב-„{name}”. ‏Plain Notes הסיר את העותקים שלו מהתיקייה הישנה.",
  "folderMoveLeft": "לא ניתן היה להעביר {n} קבצים, והם עדיין בתיקייה הישנה.",
  "folderNested": "בחר תיקייה שאינה בתוך תיקיית הפתקים הנוכחית ואינה מכילה אותה.",
- "driveDeletedKept": "הפתקים המסונכרנים ש-Plain Notes שמר ב-Google Drive נמחקו. תיקיית „Plain Notes” עדיין נמצאת ב-Drive, כי יש בה גם קבצים ש-Plain Notes לא יצר; מחק אותם ב-Google Drive אם אינך צריך אותם. הפתקים במכשיר הזה לא השתנו."
+ "driveDeletedKept": "הפתקים המסונכרנים ש-Plain Notes שמר ב-Google Drive נמחקו. תיקיית „Plain Notes” עדיין נמצאת ב-Drive, כי יש בה גם קבצים ש-Plain Notes לא יצר; מחק אותם ב-Google Drive אם אינך צריך אותם. הפתקים במכשיר הזה לא השתנו.",
+ "driveDeleting": "מוחק את הפתקים המסונכרנים מ-Google Drive… זה עשוי לקחת כמה דקות; השאר את החלון פתוח.",
+ "driveDeletingDownload": "קודם מוריד קבצים מצורפים שנמצאים רק ב-Google Drive… {n}. השאר את החלון פתוח.",
+ "driveDeletingFiles": "מוחק מ-Google Drive… {n} קבצים. השאר את החלון פתוח."
 }

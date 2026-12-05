@@ -230,5 +230,8 @@
  "folderMoved": "Twoje notatki są teraz w „{name}”. Plain Notes usunął swoje kopie ze starego folderu.",
  "folderMoveLeft": "Nie udało się przenieść {n} plików; nadal są w starym folderze.",
  "folderNested": "Wybierz folder, który nie leży w obecnym folderze notatek i go nie zawiera.",
- "driveDeletedKept": "Usunięto zsynchronizowane notatki zapisane przez Plain Notes na Dysku Google. Folder „Plain Notes” nadal jest na Dysku, bo zawiera też pliki, których Plain Notes nie utworzył; usuń je na Dysku Google, jeśli ich nie potrzebujesz. Notatki na tym urządzeniu się nie zmieniły."
+ "driveDeletedKept": "Usunięto zsynchronizowane notatki zapisane przez Plain Notes na Dysku Google. Folder „Plain Notes” nadal jest na Dysku, bo zawiera też pliki, których Plain Notes nie utworzył; usuń je na Dysku Google, jeśli ich nie potrzebujesz. Notatki na tym urządzeniu się nie zmieniły.",
+ "driveDeleting": "Usuwanie zsynchronizowanych notatek z Dysku Google… Może to potrwać kilka minut; nie zamykaj tego okna.",
+ "driveDeletingDownload": "Najpierw pobieranie załączników, które są tylko na Dysku Google… {n}. Nie zamykaj tego okna.",
+ "driveDeletingFiles": "Usuwanie z Dysku Google… {n} plików. Nie zamykaj tego okna."
 }

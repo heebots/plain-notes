@@ -1814,7 +1814,22 @@ $('releaseSpace').onclick = () => void run(async () => {
 $('driveDeleteSynced').onclick = () => $('driveDeleteDialog').showModal();
 $('driveDeleteConfirm').onclick = () => void run(async () => {
   $('driveDeleteDialog').close();
-  const result = await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}});
+  // This can take minutes with many files: show what is happening, and warn before the
+  // window closes, which would stop it halfway.
+  $('message').textContent = t('driveDeleting');
+  const number = n => n.toLocaleString(language);
+  const watch = setInterval(async () => {
+    const state = await api('sync').catch(() => null);
+    const step = state?.deleting;
+    if (!step) return;
+    const count = step.total ? number(step.done) + ' / ' + number(step.total) : '';
+    $('message').textContent = step.phase === 'download' ? t('driveDeletingDownload', count) : count ? t('driveDeletingFiles', count) : t('driveDeleting');
+  }, 1000);
+  const stay = event => { event.preventDefault(); event.returnValue = ''; };
+  addEventListener('beforeunload', stay);
+  let result;
+  try { result = await api('sync/disconnect', {method: 'POST', data: {deleteCloud: true}}); }
+  finally { clearInterval(watch); removeEventListener('beforeunload', stay); }
   showDrive(result);
   // Files Plain Notes did not create keep their folder in Drive: say so.
   if (result.kept) $('message').textContent = t('driveDeletedKept');

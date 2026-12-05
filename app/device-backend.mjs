@@ -480,8 +480,12 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
   }
   /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
+  /** Deleting the Drive copy: {phase: 'download' | 'delete', done, total}, for the progress line. */
+  let deleting = null;
   async function sync(afterEdit = false) {
     if (!tokens || !(await connected())) return status;
+    // While the Drive copy is being deleted, a sync would upload the notes again.
+    if (deleting) return status;
     if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
       try {
@@ -582,7 +586,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/sync' && method === 'GET') {
       const driveUsage = (await storage.meta('syncState'))?.driveUsage || null;
-      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, driveUsage, progress: running ? progress : null});
+      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, driveUsage, progress: running ? progress : null, deleting});
     }
     if (p === '/api/sync/connect' && method === 'POST') {
       if (!tokens) throw problem(409, 'Google sign-in is not available in this build.');
@@ -618,12 +622,24 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
         // The Drive copy is the only copy of attachments this device never opened: bring them
         // here first, and delete nothing if that is not possible.
         if (running) await running;
-        let missing = 0;
-        for (const path of await syncStore.stubs()) {
-          try { await vault.readFile(path.slice(6)); } catch { missing++; }
-        }
-        if (missing) throw problem(503, missing + ' attachments are only in Google Drive and could not be downloaded, so nothing was deleted. Try again when you are online.');
-        ({removed, kept} = await drive().removeVault());
+        // Progress for the window: how many attachments came down, then how many files are gone.
+        const stubs = await syncStore.stubs();
+        deleting = {phase: 'download', done: 0, total: stubs.length};
+        try {
+          let missing = 0, next = 0;
+          await Promise.all(Array.from({length: Math.min(4, stubs.length)}, async () => {
+            while (next < stubs.length) {
+              const path = stubs[next++];
+              try { await vault.readFile(path.slice(6)); } catch { missing++; }
+              if (deleting) deleting.done++;
+            }
+          }));
+          if (missing) throw problem(503, missing + ' attachments are only in Google Drive and could not be downloaded, so nothing was deleted. Try again when you are online.');
+          deleting = {phase: 'delete', done: 0, total: 0};
+          // Hold the sync lock so no other open tab syncs (and uploads again) meanwhile.
+          const remove = () => drive().removeVault((done, total) => { deleting = {phase: 'delete', done, total}; });
+          ({removed, kept} = await (navigator.locks?.request ? navigator.locks.request('plain-notes-sync', remove) : remove()));
+        } finally { deleting = null; }
       }
       await storage.meta('driveConnected', null);
       await storage.meta('syncState', null);

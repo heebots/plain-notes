@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-alpha.16
+
+- **Delete synced notes shows its progress.** With many notes it takes minutes: the message line now says what is happening (downloading attachments that are only in Drive, then "Deleting from Google Drive… 120 / 3,200 files"), and the result when it is done. Closing the window meanwhile asks first, since that would stop it halfway.
+- **No sync while the Drive copy is being deleted.** The every-minute sync (in this tab or another open one) could upload notes again during a long delete. Sync now waits, and the delete holds the sync lock shared by tabs.
+- Attachments that are only in Drive are downloaded four at a time before the delete.
+
 ## 0.5.0-alpha.15
 
 - **Delete synced notes works when the Drive folder holds other files.** Drive refused to delete the "Plain Notes" folder at once when it also held files Plain Notes did not create (files you added there, or ones an older version of the app made), and the delete stopped with an error. Plain Notes now deletes its own files one by one, then its folders from the deepest up. Folders that still hold other files stay, with those files, and the message says so.

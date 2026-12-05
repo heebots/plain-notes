@@ -230,5 +230,8 @@
  "folderMoved": "Tus notas ya están en «{name}». Plain Notes quitó sus copias de la carpeta anterior.",
  "folderMoveLeft": "No se pudieron mover {n} archivos; siguen en la carpeta anterior.",
  "folderNested": "Elige una carpeta que no esté dentro de tu carpeta de notas actual ni la contenga.",
- "driveDeletedKept": "Se eliminaron las notas sincronizadas que Plain Notes guardó en Google Drive. La carpeta «Plain Notes» sigue en tu Drive porque también contiene archivos que no creó Plain Notes; bórralos en Google Drive si no los necesitas. Las notas de este dispositivo no cambian."
+ "driveDeletedKept": "Se eliminaron las notas sincronizadas que Plain Notes guardó en Google Drive. La carpeta «Plain Notes» sigue en tu Drive porque también contiene archivos que no creó Plain Notes; bórralos en Google Drive si no los necesitas. Las notas de este dispositivo no cambian.",
+ "driveDeleting": "Eliminando las notas sincronizadas de Google Drive… Puede tardar unos minutos; deja esta ventana abierta.",
+ "driveDeletingDownload": "Primero se descargan los adjuntos que solo están en Google Drive… {n}. Deja esta ventana abierta.",
+ "driveDeletingFiles": "Eliminando de Google Drive… {n} archivos. Deja esta ventana abierta."
 }
