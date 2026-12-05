@@ -219,5 +219,6 @@
  "folderRestored": "已从文件夹恢复 {n} 条笔记。",
  "folderDontEdit": "Plain Notes 会让这个文件夹保持最新。在 Plain Notes 之外对文件所做的编辑、重命名或移动不会被读回，所以请在 Plain Notes 中修改笔记。",
  "browserStorageWarning": "笔记保存在这台设备上这个浏览器的存储空间中。如果清除浏览器的历史记录和网站数据、设备空间严重不足，或在 Safari 中没有把 Plain Notes 添加到主屏幕且几周未使用，笔记可能会被清除。开启 Google 云端硬盘同步即可保留一份安全的副本。",
- "usageFolder": "文件夹中 {size}"
+ "usageFolder": "文件夹中 {size}",
+ "welcomeNoSignIn": "无需登录 Plain Notes，你的笔记不会被发送到任何地方。"
 }

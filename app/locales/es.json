@@ -219,5 +219,6 @@
  "folderRestored": "Se recuperaron {n} notas de la carpeta.",
  "folderDontEdit": "Plain Notes mantiene esta carpeta al día. Los cambios, renombres o movimientos de archivos hechos fuera de Plain Notes no se leen de vuelta, así que haz los cambios en Plain Notes.",
  "browserStorageWarning": "Las notas se guardan en el almacenamiento de este navegador en este dispositivo. Pueden borrarse si borras el historial y los datos de sitios de este navegador, si el dispositivo se queda casi sin espacio o, en Safari, si Plain Notes no está en la pantalla de inicio y no se usa durante unas semanas. Activa la sincronización con Google Drive para tener una copia segura.",
- "usageFolder": "{size} en la carpeta"
+ "usageFolder": "{size} en la carpeta",
+ "welcomeNoSignIn": "No hace falta iniciar sesión en Plain Notes y tus notas no se envían a ningún sitio."
 }

@@ -1514,6 +1514,9 @@ $('welcomeForm').onsubmit = event => {
   $('welcomeDialog').close();
   // On a computer, saving to a folder comes first; elsewhere, say plainly what browser storage means.
   $('welcomeFolderBlock').hidden = !folderSupported;
+  // The general text says notes stay in the browser; on a computer the folder replaces that.
+  const hint = $('welcomeStorage').querySelector('.hint');
+  if (hint) { hint.setAttribute('data-text', folderSupported ? 'welcomeNoSignIn' : 'cloudWelcomeWeb'); hint.textContent = t(hint.getAttribute('data-text') || ''); }
   $('welcomeFolder').hidden = !folderSupported;
   $('welcomeCloud').classList.toggle('primary', !folderSupported);
   $('welcomeBrowserWarning').hidden = folderSupported;

@@ -219,5 +219,6 @@
  "folderRestored": "Klasörden {n} not geri getirildi.",
  "folderDontEdit": "Plain Notes bu klasörü güncel tutar. Dosyalarda Plain Notes dışında yapılan düzenlemeler, ad değişiklikleri veya taşımalar geri okunmaz; değişiklikleri Plain Notes'ta yapın.",
  "browserStorageWarning": "Notlar bu cihazda bu tarayıcının depolama alanında saklanır. Tarayıcının geçmişini ve site verilerini silerseniz, cihazda yer çok azalırsa veya Safari'de Plain Notes ana ekrana eklenmeden birkaç hafta kullanılmazsa silinebilirler. Güvenli bir kopya için Google Drive eşitlemesini açın.",
- "usageFolder": "klasörde {size}"
+ "usageFolder": "klasörde {size}",
+ "welcomeNoSignIn": "Plain Notes'ta oturum açmak gerekmez ve notlarınız hiçbir yere gönderilmez."
 }

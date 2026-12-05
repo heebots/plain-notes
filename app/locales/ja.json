@@ -219,5 +219,6 @@
  "folderRestored": "フォルダからノート {n} 件を戻しました。",
  "folderDontEdit": "Plain Notes がこのフォルダを最新に保ちます。Plain Notes の外でファイルを編集・名前変更・移動しても読み込まれないので、変更は Plain Notes で行ってください。",
  "browserStorageWarning": "ノートはこの端末のブラウザの保存領域に保存されます。ブラウザの履歴とサイトデータを消去したとき、端末の空き容量が極端に少なくなったとき、また Safari では Plain Notes をホーム画面に追加せず数週間使わなかったときに消えることがあります。安全なコピーを残すには Google ドライブ同期をオンにしてください。",
- "usageFolder": "フォルダに {size}"
+ "usageFolder": "フォルダに {size}",
+ "welcomeNoSignIn": "Plain Notes へのログインは不要で、ノートはどこにも送信されません。"
 }

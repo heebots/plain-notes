@@ -219,5 +219,6 @@
  "folderRestored": "Đã đưa {n} ghi chú từ thư mục trở lại.",
  "folderDontEdit": "Plain Notes giữ thư mục này luôn cập nhật. Các thay đổi, đổi tên hay di chuyển tệp bên ngoài Plain Notes sẽ không được đọc lại, vì vậy hãy sửa ghi chú trong Plain Notes.",
  "browserStorageWarning": "Ghi chú được lưu trong bộ nhớ của trình duyệt này trên thiết bị này. Chúng có thể bị xóa nếu bạn xóa lịch sử và dữ liệu trang web của trình duyệt, nếu thiết bị gần hết dung lượng hoặc, trên Safari, nếu Plain Notes chưa được thêm vào Màn hình chính và không được dùng trong vài tuần. Hãy bật đồng bộ Google Drive để giữ một bản sao an toàn.",
- "usageFolder": "{size} trong thư mục"
+ "usageFolder": "{size} trong thư mục",
+ "welcomeNoSignIn": "Không cần đăng nhập Plain Notes và ghi chú của bạn không được gửi đi đâu cả."
 }

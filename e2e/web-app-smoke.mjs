@@ -71,7 +71,7 @@ try {
   await page.locator('#welcomeDialog').waitFor({state: 'visible'});
   await page.locator('#welcomeName').fill('Sam');
   await page.locator('#welcomeContinue').click();
-  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed');
+  await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed, and your notes are not sent anywhere.');
   // On a computer, saving to a folder is offered first; the browser-storage warning is for elsewhere.
   assert.equal(await page.locator('#welcomeFolder').isVisible(), true);
   assert.equal(await page.locator('#welcomeBrowserWarning').isVisible(), false);

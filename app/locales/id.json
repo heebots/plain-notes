@@ -219,5 +219,6 @@
  "folderRestored": "{n} catatan dikembalikan dari folder.",
  "folderDontEdit": "Plain Notes menjaga folder ini tetap terbaru. Perubahan, penggantian nama, atau pemindahan file di luar Plain Notes tidak dibaca kembali, jadi ubah catatan di Plain Notes.",
  "browserStorageWarning": "Catatan disimpan di penyimpanan browser ini pada perangkat ini. Catatan bisa terhapus jika Anda menghapus riwayat dan data situs browser ini, jika ruang perangkat hampir habis, atau, di Safari, jika Plain Notes tidak ditambahkan ke Layar Utama dan tidak dipakai beberapa minggu. Aktifkan sinkronisasi Google Drive untuk menyimpan salinan yang aman.",
- "usageFolder": "{size} di folder"
+ "usageFolder": "{size} di folder",
+ "welcomeNoSignIn": "Tidak perlu masuk ke Plain Notes, dan catatan Anda tidak dikirim ke mana pun."
 }

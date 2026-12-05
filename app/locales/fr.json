@@ -219,5 +219,6 @@
  "folderRestored": "{n} notes récupérées depuis le dossier.",
  "folderDontEdit": "Plain Notes tient ce dossier à jour. Les modifications, renommages ou déplacements de fichiers faits en dehors de Plain Notes ne sont pas relus : modifiez vos notes dans Plain Notes.",
  "browserStorageWarning": "Les notes sont enregistrées dans le stockage de ce navigateur sur cet appareil. Elles peuvent être effacées si vous effacez l’historique et les données de sites de ce navigateur, si l’appareil manque fortement d’espace ou, dans Safari, si Plain Notes n’est pas sur l’écran d’accueil et reste inutilisé quelques semaines. Activez la synchronisation Google Drive pour garder une copie sûre.",
- "usageFolder": "{size} dans le dossier"
+ "usageFolder": "{size} dans le dossier",
+ "welcomeNoSignIn": "Aucune connexion à Plain Notes n’est nécessaire, et vos notes ne sont envoyées nulle part."
 }

@@ -219,5 +219,6 @@
  "folderRestored": "{n} notas trazidas de volta da pasta.",
  "folderDontEdit": "O Plain Notes mantém esta pasta atualizada. Edições, renomeações ou mudanças de lugar feitas nos arquivos fora do Plain Notes não são lidas de volta; faça as mudanças no Plain Notes.",
  "browserStorageWarning": "As notas são salvas no armazenamento deste navegador neste dispositivo. Elas podem ser apagadas se você limpar o histórico e os dados de sites deste navegador, se o dispositivo ficar quase sem espaço ou, no Safari, se o Plain Notes não estiver na Tela de Início e ficar algumas semanas sem uso. Ative a sincronização com o Google Drive para manter uma cópia segura.",
- "usageFolder": "{size} na pasta"
+ "usageFolder": "{size} na pasta",
+ "welcomeNoSignIn": "Não é preciso entrar no Plain Notes, e suas notas não são enviadas para lugar nenhum."
 }

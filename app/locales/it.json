@@ -219,5 +219,6 @@
  "folderRestored": "Recuperate {n} note dalla cartella.",
  "folderDontEdit": "Plain Notes tiene aggiornata questa cartella. Modifiche, rinomine o spostamenti dei file fatti fuori da Plain Notes non vengono riletti: modifica le note in Plain Notes.",
  "browserStorageWarning": "Le note sono salvate nello spazio di archiviazione di questo browser su questo dispositivo. Possono essere cancellate se elimini cronologia e dati dei siti di questo browser, se il dispositivo resta quasi senza spazio o, in Safari, se Plain Notes non è nella schermata Home e non viene usata per alcune settimane. Attiva la sincronizzazione con Google Drive per avere una copia sicura.",
- "usageFolder": "{size} nella cartella"
+ "usageFolder": "{size} nella cartella",
+ "welcomeNoSignIn": "Non serve accedere a Plain Notes e le tue note non vengono inviate da nessuna parte."
 }

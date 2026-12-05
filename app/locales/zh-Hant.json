@@ -219,5 +219,6 @@
  "folderRestored": "已從資料夾還原 {n} 則筆記。",
  "folderDontEdit": "Plain Notes 會讓這個資料夾保持最新。在 Plain Notes 之外對檔案所做的編輯、重新命名或移動不會被讀回，所以請在 Plain Notes 中修改筆記。",
  "browserStorageWarning": "筆記存放在這個裝置上這個瀏覽器的儲存空間中。如果清除瀏覽器的瀏覽紀錄和網站資料、裝置空間嚴重不足，或在 Safari 中沒有把 Plain Notes 加入主畫面且數週未使用，筆記可能會被清除。開啟 Google 雲端硬碟同步即可保留一份安全的副本。",
- "usageFolder": "資料夾中 {size}"
+ "usageFolder": "資料夾中 {size}",
+ "welcomeNoSignIn": "不需要登入 Plain Notes，你的筆記不會被傳送到任何地方。"
 }

@@ -219,5 +219,6 @@
  "folderRestored": "{n} Notizen aus dem Ordner zurückgeholt.",
  "folderDontEdit": "Plain Notes hält diesen Ordner aktuell. Änderungen, Umbenennungen oder Verschiebungen der Dateien außerhalb von Plain Notes werden nicht zurückgelesen; ändere deine Notizen also in Plain Notes.",
  "browserStorageWarning": "Notizen werden im Speicher dieses Browsers auf diesem Gerät gespeichert. Sie können verloren gehen, wenn du Verlauf und Websitedaten dieses Browsers löschst, wenn auf dem Gerät kaum noch Platz ist oder, in Safari, wenn Plain Notes nicht zum Home-Bildschirm hinzugefügt ist und einige Wochen nicht benutzt wird. Schalte die Google-Drive-Synchronisierung ein, um eine sichere Kopie zu behalten.",
- "usageFolder": "{size} im Ordner"
+ "usageFolder": "{size} im Ordner",
+ "welcomeNoSignIn": "Du brauchst keine Plain-Notes-Anmeldung, und deine Notizen werden nirgendwohin gesendet."
 }
