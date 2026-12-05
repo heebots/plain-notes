@@ -1,6 +1,7 @@
-// End-to-end test of the browser app as published on the website: build _site, serve it
-// under /plain-notes/ like GitHub Pages, and check notes, attachments, import, export,
-// Google Drive sync (against a stand-in Drive), reloads, offline use and installability.
+// End-to-end test of Plain Notes as published: build the website, serve it under
+// /plain-notes/ like GitHub Pages, and use the app in Chromium. Covers first run, the
+// editor, search, folders, tags, Trash, import, export, Google Drive sync against a
+// stand-in Drive, deleting the Drive copy, the panes, sharing, reload, offline and install.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -10,7 +11,7 @@ import { extname, join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { fakeDrive } from '../test/fake-drive.mjs';
-import { unzip, zip } from '../src/zip.mjs';
+import { unzip, zip } from '../app/web-zip.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'plain-web-'));
@@ -29,8 +30,10 @@ const server = createServer((req, res) => {
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + /** @type {any} */ (server.address()).port;
+const app = origin + '/plain-notes/app/';
 const drive = await fakeDrive();
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAIN_TEST_CHROME});
+const bytesOf = async blob => new Uint8Array(await blob.arrayBuffer());
 try {
   const context = await browser.newContext({viewport: {width: 1300, height: 860}, acceptDownloads: true});
   // Google Drive goes to the stand-in; nothing else leaves the machine.
@@ -50,80 +53,179 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('dialog', dialog => dialog.accept());
   const wait = (selector, text) => page.waitForFunction(([s, t]) => document.querySelector(s)?.textContent.includes(t), [selector, text]);
+  const saved = () => wait('#saveStatus', 'Saved');
 
-  await page.goto(origin + '/plain-notes/app/');
+  await page.goto(app);
   await wait('#listHeading', 'All notes');
-  assert.equal(await page.locator('html').getAttribute('data-platform'), 'web');
-  // Installable: manifest and icons are served, and the service worker takes over.
+  // Installable: manifest with a share target, icons, and a service worker for offline use.
   const manifest = await page.evaluate(async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json());
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.share_target.params.text, 'share-text');
   await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration()?.then(r => r?.active)));
 
-  // First run without signing in: notes stay in this browser.
+  // First run: no sign-in, notes saved on this device.
   await page.locator('#welcomeDialog').waitFor({state: 'visible'});
   await page.locator('#welcomeName').fill('Sam');
   await page.locator('#welcomeContinue').click();
-  await page.locator('#welcomeStorage').waitFor({state: 'visible'});
-  assert.equal(await page.locator('#welcomeCloud').isVisible(), true);
   await wait('#welcomeStorage .hint', 'No Plain Notes sign-in is needed');
   await page.locator('#skipWelcome').click();
-  await wait('#empty', 'No sign-in needed');
+  await wait('#empty', 'No sign-in needed. Notes are saved only on this device.');
+  assert.equal(await page.locator('#empty').getByText('Write down your thoughts').count(), 0);
+  await wait('#storageLine', 'Saved on this device');
+
+  // Editor: Markdown shortcuts, autosave, reload.
   await page.locator('#new').click();
   await page.locator('#body[contenteditable="true"]').waitFor();
   await page.locator('#title').fill('Browser note');
-  await page.locator('#body').pressSequentially('Kept in this browser');
-  await wait('#saveStatus', 'Saved');
+  await page.locator('#body').pressSequentially('# Heading');
+  await wait('#body h1', 'Heading');
+  await page.locator('#body').press('Enter');
+  await page.locator('#body').pressSequentially('**bold** words');
+  await wait('#body strong', 'bold');
+  await saved();
   await page.reload();
   await wait('#list', 'Browser note');
 
-  // Import works in the browser: a Markdown ZIP with an image, and an ENEX notebook.
+  // Search, folders and tags.
+  await page.locator('#addFolder').click();
+  await page.locator('#folderName').fill('Work');
+  await page.locator('#folderForm button.primary').click();
+  await wait('#folders', 'Work');
+  await page.locator('#home').click();
+  await page.locator('#search').fill('bold');
+  await wait('#list', 'Browser note');
+  await page.locator('#search').fill('nothing like this');
+  await wait('#list', 'No notes');
+  await page.locator('#search').fill('');
+  await page.locator('#foldersToggle').click();
+  assert.equal(await page.locator('#folders').isVisible(), false);
+  await page.locator('#foldersToggle').click();
+  assert.equal(await page.locator('#folders').isVisible(), true);
+
+  // Panes fold to an icon rail and a thin strip, and come back.
+  await page.locator('#toggleSidebar').click();
+  assert.equal(await page.locator('.shell').getAttribute('data-sidebar'), 'rail');
+  assert.equal(await page.locator('#brandName').isVisible(), false);
+  assert.equal(await page.locator('#new').isVisible(), true);
+  await page.locator('#toggleList').click();
+  assert.equal(await page.locator('.shell').getAttribute('data-list'), 'rail');
+  assert.equal(await page.locator('#search').isVisible(), false);
+  await page.waitForTimeout(500); // Let the choice reach on-device storage.
+  await page.reload();
+  await wait('#listHeading', 'All notes');
+  assert.equal(await page.locator('.shell').getAttribute('data-sidebar'), 'rail', 'the choice is remembered');
+  assert.equal(await page.locator('.shell').getAttribute('data-list'), 'rail');
+  await page.locator('#toggleSidebar').click();
+  await page.waitForFunction(() => document.querySelector('.shell').dataset.sidebar === undefined);
+  await page.locator('#toggleList').click();
+  await page.waitForFunction(() => document.querySelector('.shell').dataset.list === undefined);
+  assert.equal(await page.locator('#search').isVisible(), true);
+
+  // Trash: delete, then delete forever.
+  await page.locator('#new').click();
+  await page.locator('#title').fill('Temporary');
+  await saved();
+  await page.locator('#trash').click();
+  await page.locator('#navigation').getByRole('button', {name: 'Trash'}).click();
+  await page.locator('.note').filter({hasText: 'Temporary'}).click();
+  await page.locator('#deleteForever').click();
+  await page.locator('.note').filter({hasText: 'Temporary'}).waitFor({state: 'hidden'});
+  await page.locator('#home').click();
+
+  // Import: a Markdown ZIP with an image, and an Evernote notebook.
   const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-  const archive = zip(new Map([['Trip/Packing.md', Buffer.from('# Packing\n\n![pic](pixel.png)\n- [ ] camera')], ['Trip/pixel.png', pixel]]));
-  await page.locator('#importInput').setInputFiles({name: 'Obsidian.zip', mimeType: 'application/zip', buffer: archive});
+  const archive = await bytesOf(zip([['Trip/Packing.md', Buffer.from('# Packing\n\n![pic](pixel.png)\n- [ ] camera')], ['Trip/pixel.png', pixel]]));
+  await page.locator('#importInput').setInputFiles({name: 'Obsidian.zip', mimeType: 'application/zip', buffer: Buffer.from(archive)});
   await wait('#list', 'Packing');
   const enex = '<?xml version="1.0"?><en-export><note><title>From Evernote</title><content><![CDATA[<en-note><div>Hello <b>world</b></div><en-todo checked="true"/>done</en-note>]]></content><tag>travel</tag></note></en-export>';
   await page.locator('#importInput').setInputFiles({name: 'Notebook.enex', mimeType: 'application/xml', buffer: Buffer.from(enex)});
   await wait('#list', 'From Evernote');
+  await wait('#tags', 'travel');
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
 
-  // Export from the browser: a full ZIP backup that the computer app can read.
+  // Export: a full ZIP backup and a Markdown export.
   await page.locator('#transferToggle').click();
   await page.locator('#export').click();
-  await page.locator('#exportDialog').waitFor({state: 'visible'});
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
   assert.equal(download.suggestedFilename(), 'Plain-Notes.zip');
-  const exported = unzip(readFileSync(await download.path()));
+  const exported = await unzip(new Uint8Array(readFileSync(await download.path())));
   assert.equal([...exported.keys()].filter(name => name.startsWith('notes/')).length, 3);
   assert.ok([...exported.keys()].some(name => name.startsWith('files/')));
+  if (!await page.locator('#export').isVisible()) await page.locator('#transferToggle').click();
+  await page.locator('#export').click();
+  await page.locator('#exportFormat').selectOption('md');
+  const [markdown] = await Promise.all([page.waitForEvent('download'), page.locator('#confirmExport').click()]);
+  assert.equal(markdown.suggestedFilename(), 'Plain-Notes-md.zip');
 
-  // Google Drive sync, then everything survives a reload.
+  // Settings: where notes are, "Use it as an app", sync status.
   await page.locator('#settings').click();
-  await wait('#deviceStorageText', 'On this device');
-  await wait('#driveSettingsStatus', 'Off');
-  assert.equal(await page.locator('#installApp').isVisible(), true);
+  await wait('#deviceStorage', 'On this device, inside this browser\'s storage. You own the data.');
+  await wait('#installSettings legend', 'Use it as an app');
+  assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
+  await wait('#installApp', 'Create shortcut');
   await page.locator('#installApp').click();
   await wait('#installHint', 'Install page as app');
+  await wait('#driveSettingsStatus', 'Off');
+
+  // Google Drive sync.
   await page.locator('#settingsAccountCloud').click();
   await page.locator('#cloudAccountDialog').waitFor({state: 'visible'});
   await page.locator('#driveConnect').click();
   await wait('#driveStatus', 'On · last synced');
+  assert.equal(await page.locator('#driveStatus').evaluate(el => getComputedStyle(el).fontWeight), '400');
+  assert.match(await page.locator('#driveStatus').evaluate(el => el.parentElement.className), /\bon\b/);
+  const order = await page.locator('#cloudAccountDialog .drive-actions button:visible').allTextContents();
+  assert.deepEqual(order, ['Sync now', 'Disconnect', 'Delete synced notes', 'Close']);
   assert.equal(drive.byName('Plain Notes').length, 1);
   assert.ok([...drive.files.values()].filter(file => file.data && file.name.endsWith('.md')).length >= 3);
-  await page.keyboard.press('Escape');
+  await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#syncBadgeText', 'Synced');
+  await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
 
-  // Offline: the installed app still opens and edits are kept.
+  // Sharing from another app (Android share menu) opens a note to review.
+  await page.goto(app + '?share-title=Chat%20answer&share-text=' + encodeURIComponent('An answer worth keeping https://example.test/chat/1'));
+  await page.locator('#selectionCaptureDialog').waitFor({state: 'visible'});
+  assert.equal(await page.locator('#selectionCaptureForm input[name="source"]').inputValue(), 'https://example.test/chat/1');
+  await page.locator('#selectionCaptureDialog .primary').click();
+  await wait('#list', 'Chat answer');
+  assert.ok(!page.url().includes('share-text'));
+
+  // Deleting the Drive copy asks first and explains what stays.
+  await page.locator('#syncBadge').click();
+  await page.locator('#driveDeleteSynced').click();
+  await page.locator('#driveDeleteDialog').waitFor({state: 'visible'});
+  await wait('#driveDeleteDialog', 'notes saved on this device are not deleted');
+  await page.locator('#driveDeleteDialog [data-close]').click();
+  assert.equal(drive.byName('Plain Notes').length, 1, 'cancel keeps the Drive copy');
+  await page.locator('#driveDeleteSynced').click();
+  await page.locator('#driveDeleteConfirm').click();
+  await wait('#driveStatus', 'Off');
+  assert.equal([...drive.files.values()].filter(file => file.data).length, 0, 'Drive copy deleted');
+  await page.locator('#cloudAccountDialog [data-close]').click();
+  await wait('#list', 'Browser note');
+
+  // Offline: the app still opens with its notes.
   await context.setOffline(true);
   await page.reload();
   await wait('#list', 'Browser note');
   await context.setOffline(false);
 
+  // Phone-sized screen: one pane at a time, pane toggles hidden.
+  await page.setViewportSize({width: 390, height: 844});
+  await page.reload();
+  await wait('#listHeading', 'All notes');
+  assert.equal(await page.locator('#toggleSidebar').isVisible(), false);
+  assert.equal(await page.locator('#mobileMenu').isVisible(), true);
+
   assert.deepEqual(errors, []);
   await context.unrouteAll({behavior: 'ignoreErrors'});
-  console.log('Web app smoke test passed');
+  console.log('Web app smoke test passed: first run, editor, search, folders, panes, Trash, import, export, settings, Drive sync and deletion, sharing, offline, phone layout.');
+} catch (error) {
+  if (process.env.PLAIN_TEST_SHOTS) for (const [i, p] of browser.contexts().flatMap(c => c.pages()).entries()) await p.screenshot({path: process.env.PLAIN_TEST_SHOTS + '/failure-' + i + '.png'}).catch(() => {});
+  throw error;
 } finally {
   await browser.close();
   server.close();

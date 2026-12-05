@@ -1,5 +1,5 @@
-// Minimal Google Drive v3 client for Plain Notes sync. Uses only fetch, so it runs
-// in Node (desktop app) and in the Android WebView. Works with the drive.file scope:
+// Minimal Google Drive v3 client for Plain Notes sync. Uses only fetch (browser or Node,
+// for tests). Works with the drive.file scope:
 // the app only sees the folder and files it created.
 
 const FOLDER = 'application/vnd.google-apps.folder';

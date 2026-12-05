@@ -1,17 +1,8 @@
-// The desktop launcher uses 43147, or 43148 when another program holds that port.
-const origins = ['http://127.0.0.1:43147', 'http://127.0.0.1:43148'];
-async function findApp() {
-  for (const origin of origins) {
-    try {
-      const response = await fetch(origin + '/', {cache: 'no-store', signal: AbortSignal.timeout(1500)});
-      const running = Boolean(response.headers.get('X-Plain-Notes-Version'));
-      await response.body?.cancel().catch(() => {});
-      if (running) return origin;
-    } catch { /* Not running on this port. */ }
-  }
-  // Nothing answered: open the default address, which explains how to start the app.
-  return origins[0];
-}
+// Save selected text from any web page (including AI chat pages) to Plain Notes.
+// The selection waits in session storage for a few minutes; the Plain Notes app opens
+// in a new tab, asks for it through handoff.js, and shows it for review before saving.
+// Nothing is sent anywhere else: the note is saved on this device by the app.
+const APP = 'https://heebots.github.io/plain-notes/app/';
 const lifetime = 10 * 60 * 1000;
 const menu = 'plain-notes-selection';
 
@@ -30,8 +21,7 @@ async function saveSelection(info, tab) {
   if (expired.length) await storage.remove(expired);
   const id = crypto.randomUUID();
   await storage.set({[id]: {text: text.slice(0, 100_000), shortened: text.length > 100_000, title: (tab?.title || source.hostname).slice(0, 300), source: source.href, expires: Date.now() + lifetime}});
-  const origin = await findApp();
-  try { await chrome.tabs.create({url: origin + '/#plain-notes-capture=' + id}); }
+  try { await chrome.tabs.create({url: APP + '#plain-notes-capture=' + id}); }
   catch (error) { await storage.remove(id); throw error; }
 }
 
@@ -40,8 +30,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  // Only the Plain Notes app's own top-level page may collect a selection.
   if (message?.type !== 'plain-notes-capture' || !/^[a-f0-9-]{36}$/.test(message.id) || sender.frameId !== 0 ||
-      !origins.some(origin => [origin + '/', origin + '/#plain-notes-capture=' + message.id].includes(sender.url))) return;
+      !sender.url || ![APP, APP + 'index.html'].includes(sender.url.split('#')[0])) return;
   void (async () => {
     const storage = chrome.storage.session;
     const id = message.id;

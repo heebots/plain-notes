@@ -1,5 +1,4 @@
-// Import parsing shared by the computer app (src/exchange.mjs) and the browser and Android
-// apps (app/web-exchange.mjs): Evernote ENEX, Notion and Obsidian exports, Markdown, text
+// Import parsing for Plain Notes (used by app/web-exchange.mjs): Evernote ENEX, Notion and Obsidian exports, Markdown, text
 // and HTML. Pure JavaScript with no Node or browser APIs beyond TextDecoder and atob.
 import { problem } from './note-format.mjs';
 import { cleanRichMarkup, richPrefix } from './rich-format.mjs';

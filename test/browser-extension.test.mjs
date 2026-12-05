@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { randomUUID } from 'node:crypto';
 
-test('extension hands off selected text only to the local app using a one-use request', async () => {
+test('extension hands off selected text only to the Plain Notes app using a one-use request', async () => {
   const records = {};
   let clicked;
   let message;
@@ -29,10 +29,12 @@ test('extension hands off selected text only to the local app using a one-use re
   const source = 'https://example.test/web-chat';
   clicked({menuItemId:'plain-notes-selection', selectionText:'A selected paragraph', pageUrl:source}, {title:'Web chat'});
   const url = await tabCreated;
-  assert.match(url, /^http:\/\/127\.0\.0\.1:43147\/#plain-notes-capture=[a-f0-9-]{36}$/);
+  assert.match(url, /^https:\/\/heebots\.github\.io\/plain-notes\/app\/#plain-notes-capture=[a-f0-9-]{36}$/);
   const id = new URL(url).hash.split('=')[1];
   const request = {type:'plain-notes-capture', id};
   assert.equal(message(request, {frameId:0, url:source}, () => assert.fail('Untrusted origin received a response')), undefined);
+  assert.equal(message(request, {frameId:0, url:'https://heebots.github.io/other/#plain-notes-capture=' + id}, () => assert.fail('Other page received a response')), undefined);
+  assert.equal(message(request, {frameId:1, url}, () => assert.fail('A frame received a response')), undefined);
   const sender = {frameId:0, url};
   const capture = await new Promise(resolve => message(request, sender, resolve));
   assert.equal(capture.text, 'A selected paragraph');

@@ -1,20 +1,26 @@
 import assert from 'node:assert/strict';
+// The extension hands a selection to the Plain Notes app, served here like GitHub Pages.
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { startServer } from '../src/server.mjs';
-import { settings } from '../src/settings.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'plain-extension-'));
-const {server, origin} = await startServer(settings({PLAIN_NOTES_DATA:join(root, 'data')}));
+const project = fileURLToPath(new URL('../', import.meta.url));
+const serve = spawn(process.execPath, ['scripts/serve.mjs', join(root, 'site')], {cwd: project, env: {...process.env, PORT: '0'}, stdio: ['ignore', 'pipe', 'inherit']});
+const server = {close: done => { serve.kill(); done(); }};
+const appUrl = await new Promise((resolve, reject) => {
+  serve.stdout.on('data', chunk => { const url = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+\/plain-notes\/app\//)?.[0]; if (url) resolve(url); });
+  serve.on('exit', code => reject(new Error('serve exited ' + code)));
+});
+const origin = appUrl.replace(/\/$/, '');
 const extension = join(root, 'extension');
 cpSync(fileURLToPath(new URL('../browser-extension', import.meta.url)), extension, {recursive:true});
-for (const name of ['manifest.json', 'background.js', 'handoff.js']) {
+for (const name of ['manifest.json', 'background.js']) {
   const path = join(extension, name);
-  // Use a random port to isolate the fixture from the user's running app.
-  writeFileSync(path, readFileSync(path, 'utf8').replaceAll('http://127.0.0.1:43147', origin));
+  writeFileSync(path, readFileSync(path, 'utf8').replaceAll('https://heebots.github.io/plain-notes/app/', appUrl));
 }
 let context;
 try {
@@ -23,9 +29,10 @@ try {
     args:['--disable-extensions-except=' + extension, '--load-extension=' + extension],
   });
   const [initial] = context.pages();
-  await initial.goto(origin);
+  await initial.goto(appUrl);
   await initial.locator('#welcomeContinue').click();
   await initial.locator('#skipWelcome').click();
+  await initial.locator('.shell').waitFor({state:'visible'});
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
   assert.match(worker.url(), /chrome-extension:\/\/.*\/background\.js$/);
 
@@ -46,19 +53,19 @@ try {
 
   const cancelled = await capture();
   await cancelled.locator('#selectionCaptureDialog [data-close]').click();
-  await cancelled.waitForURL(origin + '/');
+  await cancelled.waitForURL(appUrl);
   await initial.reload();
   await initial.locator('.shell').waitFor({state:'visible'});
   assert.equal(await initial.locator('.note').count(), 0);
   const saved = await capture();
   await saved.locator('#selectionCaptureDialog .primary').click();
-  await saved.waitForURL(origin + '/');
+  await saved.waitForURL(appUrl);
   await saved.getByText('A selected excerpt from a conversation', {exact:true}).last().waitFor();
   assert.equal(await saved.locator('#source').getAttribute('href'), 'https://example.test/chat');
   await saved.reload();
   await saved.getByRole('button', {name:/Extension smoke/}).click();
   await saved.locator('#body').getByText('A selected excerpt from a conversation', {exact:true}).waitFor();
-  console.log('Passed installed Chromium extension handoff, cancellation, persistence, and source link.');
+  console.log('Passed Chromium extension handoff to the Plain Notes app: cancellation, saving on the device, persistence, source link.');
 } finally {
   await context?.close();
   await new Promise(resolve => server.close(resolve));

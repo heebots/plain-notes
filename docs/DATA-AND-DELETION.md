@@ -1,26 +1,37 @@
 # Where notes live and how to delete them completely
 
-## Deleting inside the app
-
-- **Delete** (move to Trash): moves the note to Trash on every device, where it can be restored. Notes in Trash are deleted for good after 30 days (checked every minute while the desktop app runs, and when the phone app opens and hourly while it stays open).
-- **Delete forever**, **Empty Trash**, or the 30-day expiry: removes the note file, its revision history and attachments no other note uses. When Google Drive sync is on, the file is deleted permanently in Drive (not moved to Drive's trash) and the other devices delete it, with its history and unused attachments, at their next sync.
-- **Delete a conflict copy**: removes a reviewed conflict copy on every device.
-
-The app cannot delete exports or backup copies you saved yourself.
-
 ## Where notes are
 
 | Location | Contents |
 | --- | --- |
-| Windows: `%LOCALAPPDATA%\Plain Notes` | `vault` (notes, attachments, history), settings, paired devices, Google Drive connection |
-| A vault folder you chose in Settings | That folder |
-| Google Drive: **Plain Notes** folder | Everything that syncs |
-| Android phone | The app's private storage (excluded from Google backup and device-to-device transfer) |
+| Each device, inside the browser's storage for `heebots.github.io` | All notes, attachments, folders and settings on that device |
+| Your Google Drive: the **Plain Notes** folder (only if you connect sync) | The copy your devices use to exchange notes |
 
-## Removing the app and the notes
+The website and GitHub never receive your notes. If you installed the app with **Create shortcut**, it still uses the same browser storage.
 
-1. **Google Drive copy first** (if you used sync): in the app, **Settings → Sync with Google Drive → Manage sync**, tick **Also permanently delete the copy in Google Drive**, then **Disconnect**. If the app is already gone, delete the **Plain Notes** folder at drive.google.com and empty Drive's trash.
-2. **Google access:** disconnecting in the app, or choosing Yes when uninstalling on Windows, signs that device out of Google. If the app is already gone, remove Plain Notes under [myaccount.google.com/connections](https://myaccount.google.com/connections).
-3. **Windows:** Settings → Apps → Installed apps → Plain Notes → Uninstall. At the end the uninstaller asks whether to delete your notes and settings too (default **No**); **Yes** signs this computer out of Google and deletes `%LOCALAPPDATA%\Plain Notes`. Delete a vault you moved elsewhere yourself. For the portable ZIP, delete the extracted folder and `%LOCALAPPDATA%\Plain Notes`.
-4. **Android:** uninstalling the app deletes the notes and sign-in on the phone; they are not kept in Android backups or device transfers.
-5. Repeat on each device.
+## Deleting inside the app
+
+- **Delete** moves the note to Trash on every synced device, where it can be restored. Notes in Trash are deleted for good after 30 days. The app checks when it opens and hourly while it stays open.
+- **Delete forever**, **Empty Trash** and the 30-day expiry remove the note and any attachments no other note uses. With sync on, the note is deleted permanently in Drive (not moved to Drive's trash), and your other devices delete it at their next sync.
+- **Delete a conflict copy** removes a reviewed conflict copy on every device.
+
+The app cannot delete exports or backups you saved yourself.
+
+## Turning sync off
+
+- **Disconnect** stops sync on this device and signs it out of Google. The notes stay on this device and in Drive.
+- **Delete synced notes** first shows a confirmation that explains what happens.
+  - It permanently deletes the **Plain Notes** folder in your Drive.
+  - The notes saved on this device stay, and sync turns off here.
+  - Notes on your other devices stay there too, but those devices stop syncing.
+  - Connecting again starts a new Drive folder from that device's notes.
+  - The Drive copy cannot be restored, so export a backup first if you want one.
+
+## Removing everything
+
+1. **Drive copy:** in the app, open **Settings → Sync with Google Drive → Delete synced notes** and confirm. If the app is already gone, delete the **Plain Notes** folder at drive.google.com and empty Drive's trash.
+2. **Google access:** **Disconnect** signs the device out. To remove the app's access to your account completely, remove Plain Notes under [myaccount.google.com/connections](https://myaccount.google.com/connections).
+3. **Each device:**
+   - Uninstall the app if you created a shortcut (Windows Settings → Apps, or long-press the icon on a phone).
+   - Clear the site data for `heebots.github.io`: in Chrome or Edge, open Settings → Privacy → Site data, search for the site and delete it; in Safari, use Settings → Safari → Advanced → Website Data.
+   - This deletes the notes saved on that device.

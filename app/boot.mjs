@@ -1,5 +1,5 @@
-// Entry point of the browser app (the installable web app on the Plain Notes website):
-// the same on-device backend as the Android app, with Google sign-in in the browser.
+// Entry point of Plain Notes: start the on-device backend (notes in this browser's
+// storage, optional Google Drive sync), then the interface on top of it.
 import { startDeviceBackend } from './device-backend.mjs';
 import { webTokens } from './web-tokens.mjs';
 
@@ -12,11 +12,9 @@ try {
   const backend = await startDeviceBackend({
     driveBase: test.__PLAIN_NOTES_TEST_DRIVE__,
     tokens: test.__PLAIN_NOTES_TEST_TOKENS__ || (config.googleClientId ? webTokens(config.googleClientId) : null),
-    device: 'web',
+    device: 'browser',
   });
   document.querySelector('meta[name="plain-notes-preferences"]')?.setAttribute('content', JSON.stringify(backend.preferences));
-  document.querySelector('meta[name="plain-notes-mode"]')?.setAttribute('content', 'device');
-  document.documentElement.dataset.platform = 'web';
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname))) void navigator.serviceWorker.register('./sw.js').catch(() => null);
   const app = await import('./app.mjs');
   await app.start();

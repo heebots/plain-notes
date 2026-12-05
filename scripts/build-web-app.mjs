@@ -1,4 +1,4 @@
-// Build the official website with the installable browser app under /app/.
+// Build the website with the Plain Notes app under /app/.
 // Output: _site/ (the website from site/ plus the app). Run: node scripts/build-web-app.mjs
 // The Google client ID comes from GOOGLE_WEB_CLIENT_ID or scripts/web-app.config.json;
 // forks use their own (docs/GOOGLE-DRIVE-SETUP.md). Without one the app works device-only.
@@ -17,37 +17,18 @@ if (googleClientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(googleClien
 rmSync(out, {recursive: true, force: true});
 cpSync(join(root, 'site'), out, {recursive: true});
 mkdirSync(target, {recursive: true});
-// Computer-only and Android-only entry points stay out of the browser app.
-const exclude = new Set(['index.html', 'pair.html', 'pair.mjs', 'boot.js', 'device-boot.mjs']);
-for (const name of readdirSync(join(root, 'app'))) {
-  if (!exclude.has(name)) cpSync(join(root, 'app', name), join(target, name), {recursive: true});
-}
-const csp = ["default-src 'none'", "script-src 'self' https://accounts.google.com/gsi/client", "style-src 'self' https://accounts.google.com/gsi/style",
-  "img-src 'self' blob: data:", "connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/",
-  "frame-src https://accounts.google.com/gsi/", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'"].join('; ');
+for (const name of readdirSync(join(root, 'app'))) cpSync(join(root, 'app', name), join(target, name), {recursive: true});
 const escape = value => value.replace(/[&"<>]/g, char => ({'&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;'})[char]);
-let html = readFileSync(join(root, 'app', 'index.html'), 'utf8')
-  .replace('__SESSION_TOKEN__', 'device').replace('__APP_MODE__', 'device').replace('__PREFERENCES__', '{}')
-  .replace('<script defer src="./boot.js"></script>', '<script type="module" src="./web-boot.mjs"></script>')
-  .replace('<meta charset="utf-8">', ['<meta charset="utf-8">',
-    '  <meta http-equiv="Content-Security-Policy" content="' + csp + '">',
-    '  <meta name="plain-notes-web" content="' + escape(JSON.stringify({googleClientId})) + '">',
-    '  <meta name="theme-color" content="#f6f7f9">',
-    '  <meta name="description" content="Plain Notes: notes kept in your browser, synced through your own Google Drive.">',
-    '  <link rel="manifest" href="./manifest.webmanifest">',
-    '  <link rel="icon" href="./icons/icon-192.png">',
-    '  <link rel="apple-touch-icon" href="./icons/icon-192.png">'].join('\n'))
-  .replace('<p id="startupMessage" role="status">Connecting to the local vault…</p>', '<p id="startupMessage" role="status">Opening your notes…</p>')
-  .replace(/\s*<a id="startupLink"[^>]*>[^<]*<\/a>/, '')
-  .replace('<span data-text="local"></span>', '<span data-text="storedInBrowser"></span>')
-  .replace('<noscript><p>Enable JavaScript and open Plain Notes using the Windows launcher.</p></noscript>', '<noscript><p>Plain Notes needs JavaScript.</p></noscript>');
-if (!html.includes('storedInBrowser') || !html.includes('web-boot.mjs') || !html.includes('Content-Security-Policy') || !html.includes('manifest.webmanifest')) throw new Error('index.html changed: update scripts/build-web-app.mjs');
+const html = readFileSync(join(root, 'app', 'index.html'), 'utf8').replace('__WEB_CONFIG__', escape(JSON.stringify({googleClientId})));
+if (html.includes('__WEB_CONFIG__') || !html.includes('Content-Security-Policy')) throw new Error('app/index.html changed: update scripts/build-web-app.mjs');
 writeFileSync(join(target, 'index.html'), html);
 writeFileSync(join(target, 'manifest.webmanifest'), JSON.stringify({
   name: 'Plain Notes', short_name: 'Plain Notes', description: 'Notes kept on your device, synced through your own Google Drive.',
   id: './', start_url: './', scope: './', display: 'standalone', background_color: '#f6f7f9', theme_color: '#f6f7f9',
   icons: [{src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'},
     {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}],
+  // Android: Plain Notes appears in the share menu of other apps (for example AI chat apps).
+  share_target: {action: './', method: 'GET', params: {title: 'share-title', text: 'share-text', url: 'share-url'}},
 }, null, 2));
 
 // Offline: a service worker caches this exact build; a new build gets a new cache.
@@ -81,4 +62,4 @@ self.addEventListener('fetch', event => {
     event.request.mode === 'navigate' ? caches.match('./') : Response.error())));
 });
 `);
-console.log('Website with the browser app written to ' + out + (googleClientId ? '' : ' (no Google client ID: sync turned off)'));
+console.log('Website with the Plain Notes app written to ' + out + (googleClientId ? '' : ' (no Google client ID: sync turned off)'));

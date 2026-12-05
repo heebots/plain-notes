@@ -1,5 +1,5 @@
 (() => {
-  if (!['http://127.0.0.1:43147', 'http://127.0.0.1:43148'].includes(location.origin)) return;
+  // Runs only on the Plain Notes app (see manifest.json).
   const id = /^#plain-notes-capture=([a-f0-9-]{36})$/.exec(location.hash)?.[1];
   const dialog = document.getElementById('selectionCaptureDialog');
   if (!id || !dialog) return;

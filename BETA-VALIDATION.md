@@ -1,8 +1,14 @@
 # Private beta validation
 
-## Real-device check — December 4, 2026 (0.3.0-alpha.1 draft release)
+## Real-device checks
 
-- **Release build.** "Create draft release" passed checks, the Windows installer and portable ZIP, and the release-signed Android APK in 19 minutes. The Google desktop client and Android signing secrets were picked up.
-- **Windows 11 with Smart App Control on.** The unsigned installer was blocked with no way to continue. The portable ZIP ran. Google sign-in completed and the first sync uploaded all 18 vault items (14 notes, 3 attachments, 1 folder) in about 80 seconds. The sync dialog kept showing "Syncing…" after the sync had finished; fixed in 0.3.0-alpha.2.
-- **Android, work-managed Samsung phone.** "Install unknown apps" was blocked by the company's device policy ("Action not allowed"). Android testing moves to the emulator (docs/ANDROID-EMULATOR.md) or a personal phone.
-- Open: installer signing (SignPath), Android sync on the emulator, publishing the Google app (test-mode sign-ins expire after seven days).
+- **December 4, 2026, 0.3.0-alpha.1 (Windows app and APK, since removed).** The unsigned Windows installer was blocked by Smart App Control, and a work-managed Samsung phone refused the APK. The portable Windows build synced with Google Drive. These results led to the web app.
+- **December 5, 2026, 0.4.0-alpha.2 web app.** Opened from GitHub Pages on Windows. The first sync of about 2,700 files was slow before parallel transfers; 0.4.0-alpha.2 added parallel transfers, progress and resumable checkpoints.
+
+## Still to check on real devices
+
+The web app on Chrome and Edge (Windows, Mac), Chrome on Android, and Safari on iPhone. On each:
+- install it with **Create shortcut**;
+- connect Drive and sync with another device;
+- check offline use, conflict copies, Trash and the 30-day purge, and **Delete synced notes**;
+- check import and export, the Chrome extension, and the Android share menu.
