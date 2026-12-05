@@ -225,5 +225,9 @@
  "importMissing": "W pliku brakowało {n} załączników, więc te notatki zostały zaimportowane bez nich.",
  "exportMissing": "Pobrano, ale nie udało się dołączyć {n} załączników. Jeśli są tylko na Dysku Google, połącz się z internetem i wyeksportuj ponownie.",
  "printNote": "Drukuj / PDF",
- "printNoteHelp": "Wydrukuj tę notatkę lub zapisz ją jako PDF"
+ "printNoteHelp": "Wydrukuj tę notatkę lub zapisz ją jako PDF",
+ "folderMoveAsk": "Przenieść notatki do „{name}”? Plain Notes skopiuje tam wszystko, sprawdzi każdą kopię, a potem usunie swoje pliki ze starego folderu. Pliki dodane przez Ciebie do starego folderu zostaną.",
+ "folderMoved": "Twoje notatki są teraz w „{name}”. Plain Notes usunął swoje kopie ze starego folderu.",
+ "folderMoveLeft": "Nie udało się przenieść {n} plików; nadal są w starym folderze.",
+ "folderNested": "Wybierz folder, który nie leży w obecnym folderze notatek i go nie zawiera."
 }

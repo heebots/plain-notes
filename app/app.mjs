@@ -1597,13 +1597,23 @@ async function pickFolder() {
 }
 /** Use a folder the person picked; offer to bring notes back if it already has some. */
 async function useFolder(handle) {
-  const {restorable} = await folderApi.choose(handle);
+  // Changing folders moves the notes and removes Plain Notes' files from the old folder: ask.
+  if (folderApi.status().chosen && !window.confirm(t('folderMoveAsk').replace('{name}', handle.name || ''))) return;
+  let choice;
+  try { choice = await folderApi.choose(handle); } catch (error) {
+    if (error?.code !== 'nested') throw error;
+    $('message').textContent = t('folderNested');
+    return;
+  }
+  const {restorable, moved, left} = choice;
   const name = folderApi.status().name;
   const restore = restorable > 0 && window.confirm(t('folderRestoreAsk', restorable).replace('{name}', name));
   explain('busy');
   const {restored} = await folderApi.start({restore});
   if (restored) await refresh();
-  $('message').textContent = restored ? t('folderRestored', restored) : t('folderChosen').replace('{name}', name);
+  $('message').textContent = restored ? t('folderRestored', restored)
+    : moved ? [t('folderMoved').replace('{name}', name), left ? t('folderMoveLeft', left) : ''].filter(Boolean).join(' ')
+    : t('folderChosen').replace('{name}', name);
   showStorageWhere();
   showFolderNotice();
   if ($('settingsDialog').open) void showUsage();

@@ -225,5 +225,9 @@
  "importMissing": "Tệp thiếu {n} tệp đính kèm, nên các ghi chú đó được nhập mà không có chúng.",
  "exportMissing": "Đã tải xuống, nhưng không thể đưa vào {n} tệp đính kèm. Nếu chúng chỉ có trên Google Drive, hãy kết nối internet rồi xuất lại.",
  "printNote": "In / PDF",
- "printNoteHelp": "In ghi chú này hoặc lưu dưới dạng PDF"
+ "printNoteHelp": "In ghi chú này hoặc lưu dưới dạng PDF",
+ "folderMoveAsk": "Chuyển ghi chú sang “{name}”? Plain Notes sẽ sao chép mọi thứ sang đó, kiểm tra từng bản sao, rồi xóa các tệp của mình khỏi thư mục cũ. Các tệp bạn tự thêm vào thư mục cũ vẫn được giữ.",
+ "folderMoved": "Ghi chú của bạn giờ đã ở “{name}”. Plain Notes đã xóa các bản sao trong thư mục cũ.",
+ "folderMoveLeft": "Không thể chuyển {n} tệp; chúng vẫn ở thư mục cũ.",
+ "folderNested": "Hãy chọn thư mục không nằm trong thư mục ghi chú hiện tại và cũng không chứa nó."
 }

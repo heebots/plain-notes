@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-alpha.13
+
+- **New app icon for shortcuts and the taskbar.** The disk alone, larger, on a transparent background. The Android home screen and iPhone/iPad keep a version with a background, because they crop or fill icons. Shortcuts made earlier pick up the new icon when the browser next updates the app; making the shortcut again shows it right away.
+- **Changing folders moves the notes.** Settings → Change folder copies everything to the new folder, checks each copy, and removes Plain Notes' files and empty folders from the old one. Files you added to the old folder stay. It asks first, and refuses a folder inside the current one (or around it), where copies could overwrite files about to be removed.
+- **Settings:** the notes, attachments and space line sits above "Where your notes are".
+- **Sync with Google Drive:** the attachments box comes after the explanation of how sync works.
+- **Faster with many notes.** List previews are made again only for notes that changed; attachment names during sync and folder saving come from one table instead of a pass over every note for each file; import and export code loads when first used.
+
 ## 0.5.0-alpha.12
 
 Fixes from a full code and behaviour review.

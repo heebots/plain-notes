@@ -225,5 +225,9 @@
  "importMissing": "{n} Anhänge fehlten in der Datei; die betroffenen Notizen wurden ohne sie importiert.",
  "exportMissing": "Heruntergeladen, aber {n} Anhänge konnten nicht aufgenommen werden. Wenn sie nur in Google Drive liegen, verbinde dich mit dem Internet und exportiere erneut.",
  "printNote": "Drucken / PDF",
- "printNoteHelp": "Diese Notiz drucken oder als PDF speichern"
+ "printNoteHelp": "Diese Notiz drucken oder als PDF speichern",
+ "folderMoveAsk": "Notizen nach „{name}“ verschieben? Plain Notes kopiert alles dorthin, prüft jede Kopie und entfernt dann seine Dateien aus dem alten Ordner. Dateien, die du selbst in den alten Ordner gelegt hast, bleiben.",
+ "folderMoved": "Deine Notizen liegen jetzt in „{name}“. Plain Notes hat seine Kopien aus dem alten Ordner entfernt.",
+ "folderMoveLeft": "{n} Dateien konnten nicht verschoben werden und liegen noch im alten Ordner.",
+ "folderNested": "Wähle einen Ordner, der nicht in deinem aktuellen Notizordner liegt und ihn nicht enthält."
 }

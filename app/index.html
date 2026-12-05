@@ -10,8 +10,10 @@
   <meta name="description" content="Plain Notes: notes saved on your device, synced through your own Google Drive.">
   <title>Plain Notes</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" href="./icons/icon-48.png" sizes="48x48">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <!-- iPhone and iPad fill transparency with black: this one has a background. -->
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./boot.mjs"></script>
 </head>
@@ -227,10 +229,10 @@
       <label class="size-control"><span data-text="editorSize"></span>
         <span class="size-row"><span class="size-mark small" aria-hidden="true">A</span><input id="editorSize" type="range" min="12" max="22" step="1"><span class="size-mark large" aria-hidden="true">A</span><output id="editorSizeValue" for="editorSize"></output></span>
       </label>
+      <p id="storageUsage" class="hint storage-usage" aria-live="polite"></p>
       <fieldset id="storageSettings" class="drive-settings">
         <legend data-text="storageWhereLabel"></legend>
         <p id="storageWhereText" class="storage-where" hidden></p>
-        <p id="storageUsage" class="hint storage-usage" aria-live="polite"></p>
         <p id="browserWarning" class="hint storage-warning" data-text="browserStorageWarning" hidden></p>
         <p id="folderDontEdit" class="hint" data-text="folderDontEdit" hidden></p>
         <div class="folder-actions">
@@ -283,17 +285,17 @@
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
     <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveDot" aria-hidden="true"></span> <span id="driveStatus" role="status"></span></p>
     <p id="driveUsage" class="hint" hidden></p>
-    <div id="driveAttachments" class="drive-attachments" hidden>
-      <p class="hint" data-text="attachmentsHelp"></p>
-      <label class="check"><input type="checkbox" id="keepAttachments"> <span data-text="keepAttachments"></span></label>
-      <button id="releaseSpace" type="button" data-text="releaseSpace"></button>
-    </div>
     <ul class="drive-help hint">
       <li data-text="driveHelpFolder"></li>
       <li data-text="driveHelpPrivacy"></li>
       <li data-text="driveHelpAuto"></li>
       <li data-text="driveHelpOffline"></li>
     </ul>
+    <div id="driveAttachments" class="drive-attachments" hidden>
+      <p class="hint" data-text="attachmentsHelp"></p>
+      <label class="check"><input type="checkbox" id="keepAttachments"> <span data-text="keepAttachments"></span></label>
+      <button id="releaseSpace" type="button" data-text="releaseSpace"></button>
+    </div>
     <div class="dialog-actions drive-actions">
       <button id="driveConnect" type="button" class="primary" data-text="driveConnect"></button>
       <button id="driveSyncNow" type="button" class="primary" data-text="driveSyncNow" hidden></button>

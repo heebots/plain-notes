@@ -17,7 +17,22 @@ export function fakeFolder(name = 'Plain Notes') {
         if (!found || found.kind !== 'file') throw new DOMException('Not found', 'NotFoundError');
         return found;
       },
-      async removeEntry(child) { if (!children.delete(child)) throw new DOMException('Not found', 'NotFoundError'); },
+      // Like the real API: a folder that still has files is not removed without {recursive: true}.
+      async removeEntry(child, {recursive = false} = {}) {
+        const found = children.get(child);
+        if (!found) throw new DOMException('Not found', 'NotFoundError');
+        if (found.kind === 'directory' && found.children.size && !recursive) throw new DOMException('Not empty', 'InvalidModificationError');
+        children.delete(child);
+      },
+      async isSameEntry(other) { return other === dir; },
+      /** The path from this folder to other, if other is inside it; otherwise null. */
+      async resolve(other) {
+        for (const [child, handle] of children) {
+          if (handle === other) return [child];
+          if (handle.kind === 'directory') { const inner = await handle.resolve(other); if (inner) return [child, ...inner]; }
+        }
+        return null;
+      },
       async *entries() { yield* [...children]; },
       async queryPermission() { return 'granted'; },
     };

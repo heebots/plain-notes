@@ -7,9 +7,8 @@ import { uuid, hashPattern, problem, safeName, normalize, encode, decode, folder
 import { richPlainText, richPrefix } from './rich-format.mjs';
 import { driveClient } from './drive-client.mjs';
 import { syncOnce } from './sync-core.mjs';
-import { readBatch, importIntoVault, restoreBackup, exportFromVault } from './web-exchange.mjs';
 import { folderStore } from './folder-store.mjs';
-import { folderMirror } from './folder-mirror.mjs';
+import { folderMirror, attachmentNames } from './folder-mirror.mjs';
 
 const TRASH_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 const SYNC_INTERVAL = 60_000;
@@ -133,10 +132,21 @@ async function deviceStorage(database) {
   };
 }
 
+// Import and export load on first use: most visits never import or export.
+const exchange = () => import('./web-exchange.mjs');
+
+/** The list's preview text, kept per note and made again only when the note changes. */
+const previews = new Map();
+function preview(id, revision, body) {
+  const known = previews.get(id);
+  if (known?.revision === revision && known.body === body) return known.text;
+  const text = body.split(/\r?\n/, 20).map(line => line.startsWith(richPrefix) ? richPlainText(line.slice(richPrefix.length)) : line)
+    .join('\n').replace(/!?\[([^\]\n]+)\]\([^\n)]*\)/g, '$1').slice(0, 180);
+  previews.set(id, {revision, body, text});
+  return text;
+}
 const summarize = ({id, title, body, folder, tags, favorite, updated, deleted, fileConflict, revision}) => ({
-  id, title, folder, tags, favorite, updated, deleted, fileConflict, revision,
-  summary: body.split(/\r?\n/, 20).map(line => line.startsWith(richPrefix) ? richPlainText(line.slice(richPrefix.length)) : line)
-    .join('\n').replace(/!?\[([^\]\n]+)\]\([^\n)]*\)/g, '$1').slice(0, 180),
+  id, title, folder, tags, favorite, updated, deleted, fileConflict, revision, summary: preview(id, revision, body),
 });
 function imageType(bytes) {
   const head = Array.from(bytes.subarray(0, 12));
@@ -327,6 +337,7 @@ export function vaultSyncStore(storage, vault) {
   // another tab saved in between, so it reads the entries again.
   /** @type {{generation: number, base: Record<string, any>, remote: Record<string, any>} | null} */
   let cache = null;
+  let names = new Map();
   /** @type {Map<string, string>} key -> JSON as last written */
   let written = new Map();
   async function loadState() {
@@ -380,8 +391,10 @@ export function vaultSyncStore(storage, vault) {
     async stubs() { return [...(await storage.index())].filter(([, entry]) => entry.stub && !entry.folder).map(([path]) => path); },
     /** The name an attachment has in the notes that use it. */
     attachmentName(hash) {
-      for (const note of vault.notes.values()) for (const file of note.attachments) if (file.hash === hash) return file.name;
-      return '';
+      // One table for a whole sync instead of a pass over every note for each attachment;
+      // rebuilt when an attachment is not in it yet.
+      if (!names.has(hash)) names = attachmentNames(vault);
+      return names.get(hash) || '';
     },
     loadState,
     saveState,
@@ -622,6 +635,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/import-batch' && method === 'POST') {
       const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());
+      const {importIntoVault, readBatch} = await exchange();
       const result = await importIntoVault(vault, readBatch(bytes), url.searchParams.get('notebooks') === '1');
       touch();
       return json(result, 201);
@@ -629,14 +643,14 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (p === '/api/restore-backup' && method === 'POST') {
       // The File itself, read piece by piece: a backup of any size.
       if (!(init.body instanceof Blob)) throw problem(400, 'Choose a backup file');
-      const result = await restoreBackup(vault, init.body);
+      const result = await (await exchange()).restoreBackup(vault, init.body);
       touch();
       return json(result, 201);
     }
     if (p === '/api/export' && method === 'POST') {
       const {ids, format, scope} = await body();
       if (ids !== undefined && (!Array.isArray(ids) || ids.length > 10000 || ids.some(id => typeof id !== 'string'))) throw problem(400, 'Select between 1 and 10,000 valid notes');
-      const {blob, name, missing} = await exportFromVault(vault, ids, format ?? 'zip', scope === 'folder' ? 'folder' : '');
+      const {blob, name, missing} = await (await exchange()).exportFromVault(vault, ids, format ?? 'zip', scope === 'folder' ? 'folder' : '');
       return new Response(blob, {headers: {'Content-Type': blob.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(name), 'X-Missing-Files': String(missing)}});
     }
     throw problem(404, 'Not available on this device');
@@ -661,10 +675,10 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     /** Use a folder the person picked. Returns how many notes in it could be brought back. */
     async choose(handle) {
       const store = folderStore(handle);
-      if (mirror.chosen) await mirror.moveTo(store);
-      else await mirror.use(store);
+      const moved = mirror.chosen ? await mirror.moveTo(store) : null;
+      if (!moved) await mirror.use(store);
       await storage.meta('folderHandle', handle);
-      return {restorable: await mirror.restorable()};
+      return {restorable: await mirror.restorable(), moved: Boolean(moved), left: moved?.left || 0};
     },
     /** After choosing: optionally bring notes back from the folder, then write everything to it. */
     async start({restore = false} = {}) {
