@@ -76,7 +76,7 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {},
       if (result) remote.set(path, {id: result.id, md5: result.md5, size: bytes.length, ...place, legacy: false});
     } else {
       const known = remote.get(path);
-      if (known) Object.assign(known, {md5: result.md5});
+      if (known) Object.assign(known, {md5: result.md5, size: bytes.length});
     }
     if (!result) return;
     base[path] = {local: sha256Hex(bytes), md5: result.md5, id: result.id};
@@ -214,7 +214,9 @@ export async function syncOnce(store, drive, {device = 'device', log = () => {},
   if (![...remote.values()].some(file => file.legacy)) {
     for (const id of Object.values(layout.legacy)) await drive.retire(id).catch(error => { if (error.retry) throw error; });
   }
-  await store.saveState({...state, base, device, lastSync: new Date().toISOString()});
+  // What the Plain Notes folder in Drive holds, for the sync window.
+  const driveUsage = {files: remote.size, bytes: [...remote.values()].reduce((sum, file) => sum + (file.size || 0), 0)};
+  await store.saveState({...state, base, device, driveUsage, lastSync: new Date().toISOString()});
   return summary;
 }
 

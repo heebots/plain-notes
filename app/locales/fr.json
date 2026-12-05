@@ -179,5 +179,11 @@
  "busy": "En cours…",
  "saveFailed": "Échec de l’enregistrement. Copiez votre texte ou modifiez à nouveau pour réessayer.",
  "issues": "{n} fichiers de notes illisibles. Vérifiez les fichiers source.",
- "missingImage": "Image indisponible."
+ "missingImage": "Image indisponible.",
+ "usageNotes": "{n} notes",
+ "usageFiles": "{n} pièces jointes",
+ "usageSize": "{size} utilisés",
+ "usageFree": "environ {size} libres dans ce navigateur",
+ "usageLow": "L’espace se fait rare dans ce navigateur : activez la synchronisation Google Drive ou exportez une sauvegarde.",
+ "driveUsage": "Dans Google Drive : {n} fichiers · {size}"
 }

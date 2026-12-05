@@ -179,5 +179,11 @@
  "busy": "Sedang bekerja…",
  "saveFailed": "Gagal menyimpan. Salin teks Anda atau edit lagi untuk mencoba ulang.",
  "issues": "{n} file catatan tidak dapat dibaca. Periksa file sumbernya.",
- "missingImage": "Gambar tidak tersedia."
+ "missingImage": "Gambar tidak tersedia.",
+ "usageNotes": "{n} catatan",
+ "usageFiles": "{n} lampiran",
+ "usageSize": "{size} terpakai",
+ "usageFree": "sekitar {size} tersisa di browser ini",
+ "usageLow": "Ruang di browser ini hampir habis: aktifkan sinkronisasi Google Drive atau ekspor cadangan.",
+ "driveUsage": "Di Google Drive: {n} file · {size}"
 }

@@ -179,5 +179,11 @@
  "busy": "Đang xử lý…",
  "saveFailed": "Lưu thất bại. Hãy sao chép văn bản hoặc sửa lại để thử lần nữa.",
  "issues": "{n} tệp ghi chú không đọc được. Hãy kiểm tra tệp nguồn.",
- "missingImage": "Không có hình ảnh."
+ "missingImage": "Không có hình ảnh.",
+ "usageNotes": "{n} ghi chú",
+ "usageFiles": "{n} tệp đính kèm",
+ "usageSize": "Đã dùng {size}",
+ "usageFree": "còn trống khoảng {size} trong trình duyệt này",
+ "usageLow": "Trình duyệt này sắp hết dung lượng: hãy bật đồng bộ Google Drive hoặc xuất bản sao lưu.",
+ "driveUsage": "Trên Google Drive: {n} tệp · {size}"
 }

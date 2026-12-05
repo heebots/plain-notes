@@ -8,6 +8,9 @@
   - Open them in drive.google.com, Google Drive for desktop or any editor.
   - Existing Drive copies are rearranged in place on the first sync; nothing is uploaded again.
 - **Every menu in 23 languages.** Languages other than English and Korean previously translated only the main labels. Each now loads its full text when chosen.
+- **How much you have.**
+  - Settings shows the number of notes and attachments, the space they use, and the room left in this browser, with a warning when space runs low.
+  - The sync window shows the files and space in your Drive folder.
 - **Update notice.** When a new version is ready, the app says so and offers to reload, saving the open note first.
 - **Website for everyone, README for developers.**
   - The website has a full user guide and a status section: what is done, what is left before inviting everyone, and good-to-know limitations.

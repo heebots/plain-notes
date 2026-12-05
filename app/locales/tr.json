@@ -179,5 +179,11 @@
  "busy": "Çalışıyor…",
  "saveFailed": "Kaydedilemedi. Metninizi kopyalayın veya yeniden denemek için tekrar düzenleyin.",
  "issues": "{n} not dosyası okunamıyor. Kaynak dosyaları kontrol edin.",
- "missingImage": "Görsel kullanılamıyor."
+ "missingImage": "Görsel kullanılamıyor.",
+ "usageNotes": "{n} not",
+ "usageFiles": "{n} ek",
+ "usageSize": "{size} kullanılıyor",
+ "usageFree": "bu tarayıcıda yaklaşık {size} boş",
+ "usageLow": "Bu tarayıcıda yer azalıyor: Google Drive eşitlemesini açın veya bir yedek dışa aktarın.",
+ "driveUsage": "Google Drive'da: {n} dosya · {size}"
 }

@@ -179,5 +179,11 @@
  "busy": "Bezig…",
  "saveFailed": "Opslaan mislukt. Kopieer je tekst of bewerk opnieuw om het nog eens te proberen.",
  "issues": "{n} notitiebestanden zijn onleesbaar. Controleer de bronbestanden.",
- "missingImage": "Afbeelding niet beschikbaar."
+ "missingImage": "Afbeelding niet beschikbaar.",
+ "usageNotes": "{n} notities",
+ "usageFiles": "{n} bijlagen",
+ "usageSize": "{size} in gebruik",
+ "usageFree": "ongeveer {size} vrij in deze browser",
+ "usageLow": "De ruimte in deze browser raakt op: zet Google Drive-synchronisatie aan of exporteer een back-up.",
+ "driveUsage": "In Google Drive: {n} bestanden · {size}"
 }

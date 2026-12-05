@@ -216,6 +216,7 @@
       </div>
       <label><span data-text="editorSize"></span><select id="editorSize"><option value="small" data-text="sizeSmall"></option><option value="medium" data-text="sizeMedium"></option><option value="large" data-text="sizeLarge"></option></select></label>
       <p id="deviceStorage" class="storage-where"><strong data-text="storageWhereLabel"></strong> <span data-text="storageBrowser"></span></p>
+      <p id="storageUsage" class="hint storage-usage" aria-live="polite"></p>
       <fieldset id="installSettings" class="drive-settings" hidden>
         <legend data-text="installApp"></legend>
         <p class="hint" id="installHint" data-text="installHelp"></p>
@@ -249,6 +250,7 @@
   <dialog id="cloudAccountDialog" aria-labelledby="cloudAccountHeading">
     <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
     <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveDot" aria-hidden="true"></span> <span id="driveStatus" role="status"></span></p>
+    <p id="driveUsage" class="hint" hidden></p>
     <ul class="drive-help hint">
       <li data-text="driveHelpFolder"></li>
       <li data-text="driveHelpPrivacy"></li>

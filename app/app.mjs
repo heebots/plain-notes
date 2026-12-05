@@ -82,6 +82,11 @@ async function loadLanguage(code) {
     if (response.ok) Object.assign(strings[code], await response.json(), {__loaded: true});
   } catch { /* Offline before the first load: the built-in labels and English fill in. */ }
 }
+/** A size in the reader's language: 812 kB, 86.4 MB, 1.2 GB. */
+function size(bytes) {
+  const [unit, value] = bytes >= 1e9 ? ['gigabyte', bytes / 1e9] : bytes >= 1e6 ? ['megabyte', bytes / 1e6] : ['kilobyte', Math.max(bytes, 1000) / 1e3];
+  return new Intl.NumberFormat(language, {style: 'unit', unit, maximumFractionDigits: value < 10 ? 1 : 0}).format(value);
+}
 const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : new Intl.NumberFormat(language).format(n));
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
@@ -1437,6 +1442,7 @@ $('settings').onclick = () => void run(async () => {
   $('displayName').value = displayName;
   showDrive(await api('sync'));
   showInstall();
+  void showUsage();
   $('settingsDialog').showModal();
 });
 $('settingsForm').onsubmit = event => {
@@ -1509,6 +1515,9 @@ function showSyncBadge(state) {
 }
 function showDrive(state) {
   driveState = state;
+  const usage = state.connected && state.driveUsage;
+  $('driveUsage').hidden = !usage;
+  if (usage) $('driveUsage').textContent = t('driveUsage', usage.files).replace('{size}', size(usage.bytes));
   const connected = state.connected;
   const text = driveText(state);
   const problem = (Boolean(state.lastError) && !state.syncing) || !state.configured;
@@ -1532,6 +1541,20 @@ function showDrive(state) {
   if (connected && state.syncing && $('cloudAccountDialog').open) {
     driveFollow = window.setTimeout(() => void pollDrive(), 1500);
   }
+}
+// Settings: how much this device holds, and how much room the browser gives this site.
+async function showUsage() {
+  const line = $('storageUsage');
+  try {
+    const usage = await api('usage');
+    const parts = [t('usageNotes', usage.notes), t('usageFiles', usage.attachments), t('usageSize').replace('{size}', size(usage.bytes))];
+    const estimate = await navigator.storage?.estimate?.().catch(() => null);
+    const free = estimate?.quota ? Math.max(0, estimate.quota - (estimate.usage || 0)) : null;
+    if (free !== null) parts.push(t('usageFree').replace('{size}', size(free)));
+    const low = free !== null && (free < 200e6 || (estimate?.usage || 0) / (estimate?.quota || 1) > 0.9);
+    line.textContent = parts.join(' · ') + (low ? ' ' + t('usageLow') : '');
+    line.classList.toggle('low', low);
+  } catch { line.textContent = ''; }
 }
 async function pollDrive() {
   const before = driveState;
@@ -1630,6 +1653,7 @@ $('language').onchange = async () => {
   // Texts filled in from state follow the new language too.
   if (driveState) showDrive(driveState);
   if (!$('installSettings').hidden) showInstall();
+  if ($('settingsDialog').open) void showUsage();
   void refresh().catch(failed);
 };
 $('theme').onchange = () => {

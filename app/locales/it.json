@@ -179,5 +179,11 @@
  "busy": "In corso…",
  "saveFailed": "Salvataggio non riuscito. Copia il testo o modifica di nuovo per riprovare.",
  "issues": "{n} file di note non leggibili. Controlla i file di origine.",
- "missingImage": "Immagine non disponibile."
+ "missingImage": "Immagine non disponibile.",
+ "usageNotes": "{n} note",
+ "usageFiles": "{n} allegati",
+ "usageSize": "{size} usati",
+ "usageFree": "circa {size} liberi in questo browser",
+ "usageLow": "Lo spazio in questo browser sta finendo: attiva la sincronizzazione con Google Drive o esporta un backup.",
+ "driveUsage": "In Google Drive: {n} file · {size}"
 }

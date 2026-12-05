@@ -321,8 +321,19 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       const bytes = await vault.readFile(hash);
       return new Response(bytes, {headers: {'Content-Type': imageType(bytes) || 'application/octet-stream'}});
     }
+    if (p === '/api/usage' && method === 'GET') {
+      // How much this device holds: shown in Settings next to where the notes are.
+      let bytes = 0, attachments = 0;
+      for (const [path, record] of await storage.all()) {
+        bytes += record.bytes?.length || 0;
+        if (path.startsWith('files/')) attachments++;
+      }
+      const all = [...vault.notes.values()].filter(note => !note.fileConflict);
+      return json({notes: all.filter(note => !note.deleted).length, trash: all.filter(note => note.deleted).length, attachments, bytes});
+    }
     if (p === '/api/sync' && method === 'GET') {
-      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, progress: running ? progress : null});
+      const driveUsage = (await storage.meta('syncState'))?.driveUsage || null;
+      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, driveUsage, progress: running ? progress : null});
     }
     if (p === '/api/sync/connect' && method === 'POST') {
       if (!tokens) throw problem(409, 'Google sign-in is not available in this build.');

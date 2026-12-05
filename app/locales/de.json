@@ -179,5 +179,11 @@
  "busy": "Wird bearbeitet…",
  "saveFailed": "Speichern fehlgeschlagen. Kopiere deinen Text oder bearbeite erneut, um es noch einmal zu versuchen.",
  "issues": "{n} Notizdateien sind nicht lesbar. Prüfe die Quelldateien.",
- "missingImage": "Bild nicht verfügbar."
+ "missingImage": "Bild nicht verfügbar.",
+ "usageNotes": "{n} Notizen",
+ "usageFiles": "{n} Anhänge",
+ "usageSize": "{size} belegt",
+ "usageFree": "etwa {size} frei in diesem Browser",
+ "usageLow": "Der Speicher in diesem Browser wird knapp: Schalte die Google-Drive-Synchronisierung ein oder exportiere eine Sicherung.",
+ "driveUsage": "In Google Drive: {n} Dateien · {size}"
 }

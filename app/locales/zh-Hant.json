@@ -179,5 +179,11 @@
  "busy": "處理中…",
  "saveFailed": "儲存失敗。請複製你的文字，或再次編輯以重試。",
  "issues": "有 {n} 個筆記檔案無法讀取。請檢查來源檔案。",
- "missingImage": "圖片無法使用。"
+ "missingImage": "圖片無法使用。",
+ "usageNotes": "{n} 則筆記",
+ "usageFiles": "{n} 個附件",
+ "usageSize": "已使用 {size}",
+ "usageFree": "此瀏覽器約剩 {size}",
+ "usageLow": "此瀏覽器的空間快用完了：請開啟 Google 雲端硬碟同步或匯出備份。",
+ "driveUsage": "Google 雲端硬碟：{n} 個檔案 · {size}"
 }

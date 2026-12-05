@@ -179,5 +179,11 @@
  "busy": "处理中…",
  "saveFailed": "保存失败。请复制你的文本，或再次编辑以重试。",
  "issues": "有 {n} 个笔记文件无法读取。请检查源文件。",
- "missingImage": "图片不可用。"
+ "missingImage": "图片不可用。",
+ "usageNotes": "{n} 条笔记",
+ "usageFiles": "{n} 个附件",
+ "usageSize": "已用 {size}",
+ "usageFree": "此浏览器约剩 {size}",
+ "usageLow": "此浏览器的空间快用完了：请开启 Google 云端硬盘同步或导出备份。",
+ "driveUsage": "Google 云端硬盘：{n} 个文件 · {size}"
 }

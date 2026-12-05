@@ -16,6 +16,9 @@ test('a note written on one device appears on the other', async () => {
     await pc.vault.create({title: 'Meeting', body: 'agenda', folder: 'Work', attachments: [image]});
     const first = await pc.sync();
     assert.equal(first.uploaded, 3);
+    const {driveUsage} = await pc.storage.meta('syncState');
+    assert.equal(driveUsage.files, 3, 'what the Drive folder holds, for the sync window');
+    assert.ok(driveUsage.bytes > 6);
     await phone.sync();
     assert.equal(phone.list()[0].title, 'Meeting');
     assert.deepEqual(files(phone), [image.hash]);

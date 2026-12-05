@@ -179,5 +179,11 @@
  "busy": "Processando…",
  "saveFailed": "Falha ao salvar. Copie o texto ou edite de novo para tentar outra vez.",
  "issues": "{n} arquivos de notas ilegíveis. Verifique os arquivos de origem.",
- "missingImage": "Imagem indisponível."
+ "missingImage": "Imagem indisponível.",
+ "usageNotes": "{n} notas",
+ "usageFiles": "{n} anexos",
+ "usageSize": "{size} em uso",
+ "usageFree": "cerca de {size} livres neste navegador",
+ "usageLow": "O espaço neste navegador está acabando: ative a sincronização com o Google Drive ou exporte um backup.",
+ "driveUsage": "No Google Drive: {n} arquivos · {size}"
 }

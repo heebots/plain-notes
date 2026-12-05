@@ -166,6 +166,9 @@ try {
   await page.locator('#settings').click();
   await wait('#deviceStorage', 'On this device, inside this browser\'s storage. You own the data.');
   await wait('#installSettings legend', 'Use it as an app');
+  // How much this device holds, and the room the browser gives this site.
+  await wait('#storageUsage', 'Notes: 3 · Attachments: 1 · ');
+  await wait('#storageUsage', 'free in this browser');
   assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
   await wait('#installApp', 'Create shortcut');
   await page.locator('#installApp').click();
@@ -183,6 +186,7 @@ try {
   await page.locator('#cloudAccountDialog').waitFor({state: 'visible'});
   await page.locator('#driveConnect').click();
   await wait('#driveStatus', 'On · last synced');
+  await wait('#driveUsage', 'In Google Drive: ');
   assert.equal(await page.locator('#driveStatus').evaluate(el => getComputedStyle(el).fontWeight), '400');
   assert.match(await page.locator('#driveStatus').evaluate(el => el.parentElement.className), /\bon\b/);
   const order = await page.locator('#cloudAccountDialog .drive-actions button:visible').allTextContents();

@@ -179,5 +179,11 @@
  "busy": "処理中…",
  "saveFailed": "保存できませんでした。テキストをコピーするか、もう一度編集して再試行してください。",
  "issues": "{n} 個のノートファイルを読み取れません。元のファイルを確認してください。",
- "missingImage": "画像を表示できません。"
+ "missingImage": "画像を表示できません。",
+ "usageNotes": "ノート {n} 件",
+ "usageFiles": "添付ファイル {n} 件",
+ "usageSize": "{size} 使用中",
+ "usageFree": "このブラウザの空き 約 {size}",
+ "usageLow": "このブラウザの空き容量が少なくなっています。Google ドライブ同期をオンにするか、バックアップを書き出してください。",
+ "driveUsage": "Google ドライブ：{n} ファイル · {size}"
 }

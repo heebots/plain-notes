@@ -179,5 +179,11 @@
  "busy": "Pracuję…",
  "saveFailed": "Nie udało się zapisać. Skopiuj tekst albo edytuj ponownie, aby spróbować jeszcze raz.",
  "issues": "Nie można odczytać plików notatek: {n}. Sprawdź pliki źródłowe.",
- "missingImage": "Obraz niedostępny."
+ "missingImage": "Obraz niedostępny.",
+ "usageNotes": "Notatki: {n}",
+ "usageFiles": "Załączniki: {n}",
+ "usageSize": "Zajęte: {size}",
+ "usageFree": "wolne w tej przeglądarce: ok. {size}",
+ "usageLow": "W tej przeglądarce kończy się miejsce: włącz synchronizację z Dyskiem Google lub wyeksportuj kopię.",
+ "driveUsage": "Na Dysku Google: plików {n} · {size}"
 }
