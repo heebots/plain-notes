@@ -10,7 +10,7 @@ import { webLink } from './rich-format.mjs';
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLInputElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLButtonElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLInputElement, welcomeFolderStep: HTMLDialogElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * confirmExport: HTMLButtonElement, welcomeFolder: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
@@ -1532,6 +1532,24 @@ $('settings').onclick = () => void run(async () => {
   $('settingsDialog').showModal();
 });
 $('settingsClose').onclick = () => $('settingsDialog').close();
+// A click outside a window (on the dimmed page) closes it, like Esc. Not the first-run
+// windows, which need an answer. A press that starts inside (selecting text) does not count.
+for (const dialog of document.querySelectorAll('dialog')) {
+  if (dialog.id.startsWith('welcome')) continue;
+  const outside = event => {
+    const box = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
+  dialog.addEventListener('click', event => {
+    if (!pressedOutside || !outside(event)) return;
+    pressedOutside = false;
+    // Finish a field being typed in (its change saves it) before the window goes.
+    if (dialog.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
+    dialog.close();
+  });
+}
 $('settingsForm').onsubmit = event => {
   event.preventDefault();
   $('settingsDialog').close();
@@ -1702,7 +1720,8 @@ function showSyncBadge(state) {
 function showDrive(state) {
   driveState = state;
   $('driveAttachments').hidden = !state.connected;
-  $('keepAttachments').checked = preference('keepAttachments') === 'on';
+  // Pressed while this device keeps every attachment.
+  $('keepAttachments').setAttribute('aria-pressed', String(preference('keepAttachments') === 'on'));
   const usage = state.connected && state.driveUsage;
   $('driveUsage').hidden = !usage;
   if (usage) $('driveUsage').textContent = t('driveUsage', usage.files).replace('{size}', size(usage.bytes));
@@ -1805,11 +1824,16 @@ $('driveDisconnect').onclick = async () => {
 };
 // Attachments from other devices download when opened; a device can keep them all instead,
 // or give back the space of attachments that are safely in Drive.
-$('keepAttachments').onchange = () => {
-  preference('keepAttachments', $('keepAttachments').checked ? 'on' : 'off');
-  if ($('keepAttachments').checked) void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
+// Download all: keep every attachment here from now on, starting with a sync that fetches them.
+$('keepAttachments').onclick = () => {
+  preference('keepAttachments', 'on');
+  $('keepAttachments').setAttribute('aria-pressed', 'true');
+  void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
 };
+// Remove downloaded: back to downloading on open, and give back the space they use.
 $('releaseSpace').onclick = () => void run(async () => {
+  preference('keepAttachments', 'off');
+  $('keepAttachments').setAttribute('aria-pressed', 'false');
   const freed = await api('attachments/release', {method: 'POST', data: {}});
   $('message').textContent = t('releaseDone', freed.released).replace('{size}', size(freed.bytes));
   if ($('settingsDialog').open) void showUsage();

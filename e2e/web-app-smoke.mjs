@@ -254,7 +254,7 @@ try {
   assert.equal(await page.locator('#driveStatus').evaluate(el => getComputedStyle(el).fontWeight), '400');
   assert.match(await page.locator('#driveStatus').evaluate(el => el.parentElement.className), /\bon\b/);
   const order = await page.locator('#cloudAccountDialog .drive-actions button:visible').allTextContents();
-  assert.deepEqual(order, ['Sync now', 'Disconnect', 'Delete synced notes', 'Close']);
+  assert.deepEqual(order, ['Sync now', 'Disconnect', 'Delete Drive copy', 'Close']);
   assert.equal(drive.byName('Plain Notes').length, 1);
   // Drive is readable: notes by title in their folders, attachments by name.
   const tree = drive.tree();
@@ -316,7 +316,7 @@ try {
   await wait('#driveStatus', 'Off');
   assert.equal([...drive.files.values()].filter(file => file.data).length, 0, 'Drive copy deleted');
   assert.equal(drive.files.size, 0, 'folders too');
-  await wait('#message', 'Deleted the synced notes');
+  await wait('#message', 'Deleted the copy in Google Drive');
   await page.locator('#cloudAccountDialog [data-close]').click();
   await wait('#list', 'Browser note');
 
@@ -337,6 +337,10 @@ try {
   assert.equal(await page.locator('#folderChange').isVisible(), true);
   assert.equal(await page.locator('#folderChoose').isVisible(), false);
   // The × closes Settings.
+  // A click outside a window closes it.
+  await page.mouse.click(5, 5);
+  assert.equal(await page.locator('#settingsDialog').isVisible(), false, 'clicking outside closes Settings');
+  await page.locator('#settings').click();
   await page.locator('#settingsClose').click();
   await page.locator('#settingsDialog').waitFor({state: 'hidden'});
   await page.locator('#list').getByText('Browser note').first().click();
