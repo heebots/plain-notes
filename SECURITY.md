@@ -9,9 +9,9 @@ This is an alpha. Review changes to these controls before sharing the app more w
 - **Imports are untrusted input.** Files are read into memory with size limits. ZIP handling validates paths, compression and CRCs and bounds expansion. ENEX never resolves external entities. Import parsing never runs Markdown, HTML or script contents. HTML is sanitised repeatedly until stable.
 - **Integrity.** Note writes carry a SHA-256 revision, so stale writes are refused. Attachments are content-addressed and verified on read and after download.
 - **Google Drive** uses only the `drive.file` scope: Plain Notes reaches the folder and files it created and nothing else in the user's Drive.
-  - Google Identity Services issues short-lived access tokens, kept in memory only. The browser stores no refresh token.
+  - Google Identity Services issues short-lived access tokens (about an hour, `drive.file` only). The current one is kept in the site's browser storage until it expires, so reopening the app does not ask Google again; it is removed on Disconnect or when Google refuses it. The browser stores no refresh token.
   - The web OAuth client accepts only the `https://heebots.github.io` origin, so the public client ID cannot be used from another site.
-  - Every Drive request has a deadline. Deletions move files to Drive's trash (restorable for 30 days); **Delete synced notes** deletes the folder permanently.
+  - Every Drive request has a deadline. Deletions move files to Drive's trash (restorable for 30 days); **Delete Drive copy** deletes the folder permanently.
 - **Notes folder (computers).** Folder access is granted by the person through the browser's picker, only for that folder, and can be withdrawn in the browser's site settings. Plain Notes writes only its own files there and never overwrites a file it did not write.
 - **Browser extension.**
   - It has no host permissions; it only receives text the user selects and explicitly sends with the context menu.

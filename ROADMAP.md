@@ -11,7 +11,7 @@
 
 ## Before public beta
 
-1. **Device validation.** Install on Windows (Chrome, Edge), Mac, Android and iPhone. On each, sync two devices, check offline use, conflict copies, deletion and **Delete synced notes**, and import and export.
+1. **Device validation.** Install on Windows (Chrome, Edge), Mac, Android and iPhone. On each, sync two devices, check offline use, conflict copies, deletion and **Delete Drive copy**, and import and export.
 2. Publish the Chrome extension in the Chrome Web Store so it no longer needs Developer mode.
 3. A small beta: 10 to 30 people for a few weeks without data loss.
 

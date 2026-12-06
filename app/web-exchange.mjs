@@ -118,11 +118,12 @@ export async function restoreBackup(vault, file, progress = (done, total) => {})
     const note = backupNote(vault, raw, entry.name);
     if (note) notes.push({note, keepId: titleOf(entry.name)}); else unchanged++;
   }
-  // The same notes as ones already here (restored before under other ids) are skipped too.
+  // The same notes as ones already here (restored before under other ids) are skipped too;
+  // identical notes within the backup itself all come in.
   const known = new Set([...vault.notes.values()].filter(note => !note.deleted).map(sameNote));
   for (let at = notes.length - 1; at >= 0; at--) {
     const key = sameNote(notes[at].note);
-    if (known.has(key)) { notes.splice(at, 1); unchanged++; } else known.add(key);
+    if (known.has(key)) { notes.splice(at, 1); unchanged++; }
   }
   // Attachments: each one read, checked and stored on its own.
   const names = new Map(notes.flatMap(({note}) => note.attachments.map(file => [file.hash, file.name])));
@@ -249,8 +250,8 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false, pro
   const items = [];
   for (const item of found.filter(item => !item.path || !claimed.has(item.path))) {
     const key = sameNote(item.note);
+    // Only notes already in Plain Notes count: two identical notes within one export both come in.
     if (known.has(key)) { unchanged++; continue; }
-    known.add(key);
     items.push(item);
   }
   const notes = items.map(item => item.note);

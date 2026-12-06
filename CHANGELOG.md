@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-alpha.28
+
+- **Identical notes inside one export both come in.** Skipping duplicates on import now compares only with notes already in Plain Notes, so two notes with the same folder, title and text in one export are no longer merged into one.
+- Coming back to the window schedules one follow-up check, however often the window gains focus.
+- **Website status updated for the public alpha:** what is done (real-device tests on Windows, Mac and Android), what is still to do (iPhone, report forms, Chrome Web Store, a small beta), and what to know now (first sync time, hourly Google confirmation, edits outside the notes folder, Firefox's storage prompt).
+- Documentation brought up to date: button names (Delete Drive copy, Download all attachments to this device, Remove downloaded attachments), six transfers at a time, the Drive token kept until it expires, and how to switch notes folders.
+
 ## 0.5.0-alpha.27
 
 - **Back stays inside Plain Notes on phones and tablets.** The Back button now closes an open window (Settings, Sync, Export…) first, then goes from a note or the menu to the list. At the list, it asks you to press Back again within two seconds before leaving, instead of leaving at once.

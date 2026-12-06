@@ -2237,6 +2237,7 @@ window.addEventListener('plain-notes-synced', event => {
   if (detail.downloaded || detail.deletedHere || detail.conflicts) void checkCloudUpdates(true);
   void pollDrive();
 });
+let focusFollow = 0;
 // Changes held back while editing show once the note is saved (a local read, no network).
 window.setInterval(() => { if (cloudPending) void checkCloudUpdates(true); }, 5000);
 // A dialog closed: show any changes that arrived while it was open.
@@ -2245,8 +2246,10 @@ document.addEventListener('close', event => {
 }, true);
 window.addEventListener('focus', () => {
   if (!locked && !draggedNotes.length) void refresh().catch(failed);
-  // Another device may still be sending what was just done there: look once more shortly.
-  window.setTimeout(() => {
+  // Another device may still be sending what was just done there: look once more shortly
+  // (one follow-up, however often the window gains focus).
+  clearTimeout(focusFollow);
+  focusFollow = window.setTimeout(() => {
     if (driveState?.connected && !driveState.syncing && document.hasFocus()) void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
   }, 20_000);
   // Coming back to the window: catch up with other devices now rather than at the next minute.
