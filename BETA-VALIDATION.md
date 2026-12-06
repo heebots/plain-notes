@@ -10,5 +10,5 @@
 The web app on Chrome and Edge (Windows, Mac), Chrome on Android, and Safari on iPhone. On each:
 - install it with **Create shortcut**;
 - connect Drive and sync with another device;
-- check offline use, conflict copies, Trash and the 30-day purge, and **Delete synced notes**;
+- check offline use, conflict copies, Trash and the 30-day purge, and **Delete Drive copy**;
 - check import and export, the Chrome extension, and the Android share menu.

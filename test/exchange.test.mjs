@@ -434,4 +434,8 @@ test('importing the same files again adds nothing: a restored backup keeps its i
   assert.equal((await importIntoVault(third, new Map([['m.zip', markdown]]))).imported, 2);
   assert.deepEqual(await importIntoVault(third, new Map([['m.zip', markdown]])), {imported: 0, unchanged: 2});
   assert.equal(third.list('').length, 2);
+  // Two identical notes inside one export are both kept.
+  const {vault: fourth} = await memoryVault();
+  const twice = new TextEncoder().encode('same text');
+  assert.equal((await importIntoVault(fourth, new Map([['Same.txt', twice], ['Same.md', twice]]))).imported, 2);
 });
