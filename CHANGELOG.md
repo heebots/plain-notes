@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.21
+
+- **Skip on the first screen.** The name question has **Skip** beside Continue (styled like Later on the next screen), so giving a name never feels required. Skipping moves on without a name.
+
 ## 0.5.0-alpha.20
 
 - **Right-click menu on notes.** Right-click a note (or a selection of notes), or long-press on a phone: Move to Trash, Add to / Remove from Favorites, Move to folder…, Add tag…, Export…. In Trash: Restore and Delete forever (after asking). Right-clicking a note outside the selection selects just that note, as in a file manager. **Delete** in the note list moves the selected notes to Trash.

@@ -412,7 +412,12 @@ try {
   const phoneContext = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'});
   const phone = await phoneContext.newPage();
   await phone.goto(app);
-  await phone.locator('#welcomeContinue').click();
+  // Skip beside Continue: the name is optional.
+  await phone.locator('#welcomeSkip').waitFor({state: 'visible'});
+  await phone.waitForFunction(() => document.getElementById('welcomeContinue')?.textContent);
+  assert.deepEqual(await phone.locator('#welcomeDialog .dialog-actions button').allTextContents(), ['Skip', 'Continue']);
+  await phone.locator('#welcomeName').fill('ignored');
+  await phone.locator('#welcomeSkip').click();
   await phone.locator('#welcomeBrowserWarning').waitFor({state: 'visible'});
   assert.match(await phone.locator('#welcomeBrowserWarning').textContent() || '', /clear this browser's history and site data/);
   assert.equal(await phone.locator('#welcomeFolder').isVisible(), false);

@@ -242,5 +242,6 @@
  "askFolder": "{n} notu bu klasöre taşı",
  "askTag": "Bu etiketi {n} nota ekle",
  "menuApply": "Uygula",
- "confirmDeleteForeverMany": "{n} not kalıcı olarak silinsin mi? Google Drive eşitlemesi açıksa diğer cihazlarınızdan da silinir ve Drive’da çöp kutusuna gider; orada 30 gün geri yüklenebilir. Eşitleme yoksa geri alınamaz."
+ "confirmDeleteForeverMany": "{n} not kalıcı olarak silinsin mi? Google Drive eşitlemesi açıksa diğer cihazlarınızdan da silinir ve Drive’da çöp kutusuna gider; orada 30 gün geri yüklenebilir. Eşitleme yoksa geri alınamaz.",
+ "skip": "Atla"
 }

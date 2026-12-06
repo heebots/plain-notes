@@ -242,5 +242,6 @@
  "askFolder": "{n} notities naar deze map verplaatsen",
  "askTag": "Deze tag aan {n} notities toevoegen",
  "menuApply": "Toepassen",
- "confirmDeleteForeverMany": "{n} notities definitief verwijderen? Met Google Drive-synchronisatie worden ze ook van je andere apparaten verwijderd en gaan ze in Drive naar de prullenbak, waar ze 30 dagen te herstellen zijn. Zonder synchronisatie is dit niet ongedaan te maken."
+ "confirmDeleteForeverMany": "{n} notities definitief verwijderen? Met Google Drive-synchronisatie worden ze ook van je andere apparaten verwijderd en gaan ze in Drive naar de prullenbak, waar ze 30 dagen te herstellen zijn. Zonder synchronisatie is dit niet ongedaan te maken.",
+ "skip": "Overslaan"
 }

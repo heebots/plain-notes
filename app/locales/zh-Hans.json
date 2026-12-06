@@ -242,5 +242,6 @@
  "askFolder": "将 {n} 条笔记移到此文件夹",
  "askTag": "为 {n} 条笔记添加此标签",
  "menuApply": "应用",
- "confirmDeleteForeverMany": "永久删除 {n} 条笔记？使用 Google 云端硬盘同步时，它们也会从你的其他设备中删除，并在云端硬盘中进入回收站，30 天内可恢复。未同步时无法撤销。"
+ "confirmDeleteForeverMany": "永久删除 {n} 条笔记？使用 Google 云端硬盘同步时，它们也会从你的其他设备中删除，并在云端硬盘中进入回收站，30 天内可恢复。未同步时无法撤销。",
+ "skip": "跳过"
 }

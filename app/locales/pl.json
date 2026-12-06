@@ -242,5 +242,6 @@
  "askFolder": "Przenieś {n} notatek do tego folderu",
  "askTag": "Dodaj ten tag do {n} notatek",
  "menuApply": "Zastosuj",
- "confirmDeleteForeverMany": "Trwale usunąć {n} notatek? Z synchronizacją z Dyskiem Google znikną też z innych urządzeń, a na Dysku trafią do kosza, gdzie można je przywrócić przez 30 dni. Bez synchronizacji nie da się tego cofnąć."
+ "confirmDeleteForeverMany": "Trwale usunąć {n} notatek? Z synchronizacją z Dyskiem Google znikną też z innych urządzeń, a na Dysku trafią do kosza, gdzie można je przywrócić przez 30 dni. Bez synchronizacji nie da się tego cofnąć.",
+ "skip": "Pomiń"
 }

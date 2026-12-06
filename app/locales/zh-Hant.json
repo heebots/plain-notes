@@ -242,5 +242,6 @@
  "askFolder": "將 {n} 則筆記移到此資料夾",
  "askTag": "為 {n} 則筆記新增此標籤",
  "menuApply": "套用",
- "confirmDeleteForeverMany": "永久刪除 {n} 則筆記？使用 Google 雲端硬碟同步時，它們也會從你的其他裝置中刪除，並在雲端硬碟中移到垃圾桶，30 天內可復原。未同步時無法復原。"
+ "confirmDeleteForeverMany": "永久刪除 {n} 則筆記？使用 Google 雲端硬碟同步時，它們也會從你的其他裝置中刪除，並在雲端硬碟中移到垃圾桶，30 天內可復原。未同步時無法復原。",
+ "skip": "略過"
 }

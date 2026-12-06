@@ -242,5 +242,6 @@
  "askFolder": "{n} Notizen in diesen Ordner verschieben",
  "askTag": "Diesen Tag zu {n} Notizen hinzufügen",
  "menuApply": "Übernehmen",
- "confirmDeleteForeverMany": "{n} Notizen endgültig löschen? Mit Google-Drive-Synchronisierung werden sie auch auf deinen anderen Geräten entfernt und landen in Drive im Papierkorb, wo sie 30 Tage wiederherstellbar sind. Ohne Synchronisierung lässt sich das nicht rückgängig machen."
+ "confirmDeleteForeverMany": "{n} Notizen endgültig löschen? Mit Google-Drive-Synchronisierung werden sie auch auf deinen anderen Geräten entfernt und landen in Drive im Papierkorb, wo sie 30 Tage wiederherstellbar sind. Ohne Synchronisierung lässt sich das nicht rückgängig machen.",
+ "skip": "Überspringen"
 }
