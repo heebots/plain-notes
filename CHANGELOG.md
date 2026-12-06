@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-alpha.26
+
+- **"Change folder" is gone.** Moving thousands of files between folders took far too long and held up sync. To use another folder, choose **Stop using the folder**, then choose the new one; Plain Notes saves everything there and leaves the old files where they are. Saving into a newly chosen folder no longer holds up sync, and works faster with many files.
+- **Fewer Google prompts on phones.** The Drive access token (valid for about an hour, Plain Notes folder only) is kept until it expires, so reopening the app, which phones do often, no longer asks Google again each time.
+- **Back on Android returns to the list.** From a note or the menu, the Back button goes back to the note list instead of leaving Plain Notes; an unsaved edit is saved first.
+- **Clearer status lines.** The note list footer shows attachments too ("1,270 notes · 579 attachments"). Under the note, the latest message sits on its own line above where notes are saved and how sync is doing, and an old message clears after 20 seconds instead of staying beside a new sync. On a phone, the list shows sync progress and the latest message, which were only visible under a note before.
+
 ## 0.5.0-alpha.25
 
 - **Importing the same file again adds nothing.** Notes already in Plain Notes (same folder, title and text) are skipped and counted as unchanged, and notes restored from a backup keep their ids, so importing or restoring the same backup twice no longer makes copies.

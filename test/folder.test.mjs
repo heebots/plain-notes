@@ -77,7 +77,11 @@ test('stopping the folder brings attachments back into the browser first', async
   await pc.vault.create({title: 'A', body: '', attachments: [file]});
   await pc.mirror.settle();
   assert.equal(pc.storage.files.get('files/' + file.hash).bytes, null);
+  const steps = [];
+  pc.mirror.onProgress((done, total) => steps.push([done, total]));
   await pc.mirror.release();
+  pc.mirror.onProgress(null);
+  assert.deepEqual(steps.at(-1), [1, 1], 'stopping reports how far it has come');
   assert.equal(text(pc.storage.files.get('files/' + file.hash).bytes), 'attachment');
   assert.equal(pc.mirror.chosen, false);
 });
@@ -104,33 +108,6 @@ test('an attachment that arrives before its note waits for the note, so it keeps
   await pc.mirror.settle();
   assert.ok(folder.tree().includes('Attachments/beach.jpg'), folder.tree().join());
   assert.equal(text(await pc.vault.readFile(photo.hash)), 'a photo');
-});
-
-test('changing folders moves the notes and removes Plain Notes files from the old folder', async () => {
-  const before = fakeFolder('Old'), after = fakeFolder('New');
-  const pc = await computer(before);
-  const photo = await pc.vault.addFile('beach.jpg', bytes('a photo'));
-  await pc.vault.create({title: 'Trip', folder: 'Travel', body: '![p](attachment:' + photo.hash + ')', attachments: [photo]});
-  await pc.vault.createFolder('Empty');
-  await pc.mirror.settle();
-  // Files the person put in the old folder themselves.
-  await folderStore(before).write('my list.txt', bytes('mine'));
-  await folderStore(before).write('Travel/tickets.pdf', bytes('pdf'));
-  const steps = [];
-  pc.mirror.onProgress((done, total) => steps.push([done, total]));
-  assert.deepEqual(await pc.mirror.moveTo(folderStore(after)), {left: 0});
-  pc.mirror.onProgress(null);
-  assert.ok(steps.length > 0 && steps.at(-1)[0] === steps.at(-1)[1], 'the move reports how far it has come: ' + JSON.stringify(steps));
-  await pc.mirror.settle();
-  assert.deepEqual(after.tree(), ['Attachments/', 'Attachments/beach.jpg', 'Empty/', 'Travel/', 'Travel/Trip.md']);
-  assert.deepEqual(before.tree(), ['Travel/', 'Travel/tickets.pdf', 'my list.txt'], 'only the person\'s own files stay');
-  assert.equal(text(await pc.vault.readFile(photo.hash)), 'a photo', 'the attachment is read from the new folder');
-  // Choosing the same folder again changes nothing; a folder inside the current one is refused.
-  assert.deepEqual(await pc.mirror.moveTo(folderStore(after)), {left: 0});
-  assert.ok(after.tree().includes('Travel/Trip.md'));
-  const inner = await after.getDirectoryHandle('Inner', {create: true});
-  await assert.rejects(pc.mirror.moveTo(folderStore(inner)), {code: 'nested'});
-  assert.ok(after.tree().includes('Attachments/beach.jpg'), 'nothing was removed');
 });
 
 test('stop using the folder, then choose it again: its files are taken back, not written twice', async () => {

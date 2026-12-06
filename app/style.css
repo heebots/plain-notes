@@ -275,8 +275,12 @@ a { color: var(--accent); }
 #emptyImport { --button-padding: .52rem; border-color: var(--line); color: var(--accent); padding-inline: .78rem; }
 .big { width: 2.5rem; height: 2.55rem; }
 .big .disk { width: 1.95rem; height: 2rem; border-radius: .22rem .52rem .22rem .22rem; }
-#statusBar { display: flex; gap: .75rem; justify-content: space-between; padding: .65rem 1.5rem; border-top: 1px solid var(--line); margin-top: auto; font-size: .79rem; color: var(--muted); overflow-wrap: anywhere; }
+#statusBar { display: flex; flex-direction: column; gap: .2rem; padding: .65rem 1.5rem; border-top: 1px solid var(--line); margin-top: auto; font-size: .79rem; color: var(--muted); overflow-wrap: anywhere; }
 .vault-info { display: flex; flex-wrap: wrap; gap: .15rem .6rem; }
+#message:empty { display: none; }
+#message { color: var(--text); }
+.phone-status { margin: 0; padding: 0 .95rem .45rem; color: var(--muted); font-size: .75rem; white-space: pre-line; overflow-wrap: anywhere; }
+.phone-status:empty { display: none !important; }
 #createdNote { white-space: nowrap; }
 #createdNote::before { content: "·"; margin-inline-end: .6rem; }
 dialog { width: min(92vw, 35rem); max-height: 88dvh; border: 1px solid var(--line); border-radius: 1rem; padding: 1.55rem; background: var(--paper); color: var(--text); box-shadow: var(--card-shadow); }

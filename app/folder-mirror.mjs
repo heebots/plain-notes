@@ -58,15 +58,18 @@ export function folderMirror(raw, vault) {
 
   /** Folder paths Plain Notes' own files use, to tell them from the person's files quickly. */
   const used = new Set();
+  /** The same paths in lower case, with how many entries use each: names are unique ignoring case. */
+  const lower = new Map();
+  const count = (rel, by) => { const key = rel.toLowerCase(), n = (lower.get(key) || 0) + by; if (n > 0) lower.set(key, n); else lower.delete(key); };
   async function loadIndex() {
     if (loaded) return;
-    for (const [key, value] of await raw.syncEntries('f:')) { index.set(key.slice(2), value); used.add(value.rel); }
+    for (const [key, value] of await raw.syncEntries('f:')) { index.set(key.slice(2), value); used.add(value.rel); count(value.rel, 1); }
     loaded = true;
   }
   const remember = (path, value) => {
     const old = index.get(path);
-    if (old) used.delete(old.rel);
-    if (value) { index.set(path, value); used.add(value.rel); } else index.delete(path);
+    if (old) { used.delete(old.rel); count(old.rel, -1); }
+    if (value) { index.set(path, value); used.add(value.rel); count(value.rel, 1); } else index.delete(path);
     changes.push(['f:' + path, value]);
   };
   async function saveIndex() {
@@ -92,8 +95,9 @@ export function folderMirror(raw, vault) {
       const name = readableName(note?.title) + (copy ? ' (' + readableName(copy, 'conflict') + ')' : '') + '.md';
       rel = (note?.deleted ? 'Trash/' : note?.folder ? folderDirectory(note.folder) + '/' : '') + name;
     }
-    const taken = new Set([...index].filter(([other]) => other !== path).map(([, entry]) => entry.rel.toLowerCase()));
     const current = index.get(path);
+    // Taken by another entry (this path's own name does not count).
+    const taken = {has: name => (lower.get(name) || 0) - (current && current.rel.toLowerCase() === name ? 1 : 0) > 0};
     if (current && current.rel.replace(/ \(\d+\)(\.[^./]*)?$/, '$1').toLowerCase() === rel.toLowerCase() && !taken.has(current.rel.toLowerCase())) return current.rel;
     const dot = rel.lastIndexOf('.');
     const slash = rel.lastIndexOf('/');
@@ -301,49 +305,6 @@ export function folderMirror(raw, vault) {
     async folderNames() {
       if (!ready || !folder) return [];
       return (await folder.topFolders()).filter(name => !SYSTEM.has(name.toLowerCase()));
-    },
-    /** Copy everything to another folder, then use that one. */
-    /**
-     * Move the notes to another folder: copy everything Plain Notes wrote, check each copy, then
-     * remove it from the old folder, with the folders it made there once they are empty. Files
-     * the person added to the old folder stay. Returns how many files could not be moved (they
-     * stay in the old folder).
-     */
-    async moveTo(store) {
-      await loadIndex();
-      let left = 0;
-      if (folder && ready && folder.handle && store.handle) {
-        if (await folder.handle.isSameEntry?.(store.handle)) return {left: 0};
-        // One folder inside the other: copies could land on files about to be removed.
-        if ((await store.handle.resolve?.(folder.handle)) || (await folder.handle.resolve?.(store.handle))) {
-          throw Object.assign(new Error('Choose a folder that is not inside your notes folder and does not contain it.'), {status: 409, code: 'nested'});
-        }
-      }
-      if (folder && ready) {
-        const moved = [];
-        const entries = [...index.values()];
-        let done = 0;
-        for (const entry of entries) {
-          report(++done, entries.length);
-          if (entry.rel.endsWith('/')) { await store.makeDirectory(entry.rel); continue; }
-          const bytes = await folder.read(entry.rel);
-          if (!bytes) continue; // Already gone from the old folder: nothing to move.
-          await store.write(entry.rel, bytes);
-          if ((await store.read(entry.rel))?.length === bytes.length) moved.push(entry.rel); else left++;
-        }
-        for (const rel of moved) await folder.remove(rel);
-        // The folders Plain Notes made, deepest first; any the person put files in stay.
-        const dirs = new Set();
-        for (const {rel} of index.values()) {
-          const parts = rel.split('/').filter(Boolean);
-          for (let depth = rel.endsWith('/') ? parts.length : parts.length - 1; depth > 0; depth--) dirs.add(parts.slice(0, depth).join('/'));
-        }
-        for (const dir of [...dirs].sort((a, b) => b.split('/').length - a.split('/').length)) await folder.removeDirectory(dir);
-      }
-      folder = store;
-      ready = (await store.permission(false)) === 'granted';
-      if (ready) await this.reconcile();
-      return {left};
     },
     /** Stop saving to the folder: attachments kept only there come back into the browser first. */
     async release() {
