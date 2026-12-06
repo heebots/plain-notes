@@ -1516,8 +1516,6 @@ $('exportForm').onsubmit = event => {
     const response = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids, format, scope: exportScope()})});
     if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || response.statusText);
     download(await response.blob(), decodeURIComponent(response.headers.get('X-Filename') || 'Plain-Notes.zip'));
-    // Only a full Plain Notes backup counts for the backup reminder.
-    if (format === 'zip' && ids === undefined) preference('lastBackup', new Date().toISOString());
     $('exportDialog').close();
     const missing = Number(response.headers.get('X-Missing-Files')) || 0;
     if (missing) $('message').textContent = t('exportMissing', missing);
@@ -1683,8 +1681,14 @@ function showSyncBadge(state) {
   const badge = $('syncBadge');
   const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
   badge.hidden = !state?.connected && !expired;
-  // Status bar: always where the notes are saved, plus the online copy when synced.
-  const suffix = !state?.connected ? '' : state.syncing ? t('syncingSuffix') : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
+  // Status bar: always where the notes are saved, plus what sync is doing: how far a sync or a
+  // delete of the Drive copy has come, then whether the Drive copy is up to date.
+  const number = n => n.toLocaleString(language);
+  const count = step => step?.total ? number(step.done) + ' / ' + number(step.total) : '';
+  const step = state?.deleting;
+  const syncing = state?.syncing && state.progress?.total > 20 ? t('syncingSuffix') + ' ' + count(state.progress) : t('syncingSuffix');
+  const suffix = step ? (step.phase === 'download' ? t('driveDeletingDownload', count(step)) : count(step) ? t('driveDeletingFiles', count(step)) : t('driveDeleting'))
+    : !state?.connected ? '' : state.syncing ? syncing : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
   $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
   if (badge.hidden) return;
   const problem = expired || (Boolean(state.lastError) && !state.syncing);
@@ -1820,14 +1824,12 @@ $('driveDeleteConfirm').onclick = async () => {
   if (deletingDrive) return;
   deletingDrive = true;
   $('driveDeleteSynced').disabled = true;
-  // Show what is happening, and warn before the window closes, which would stop it halfway.
-  $('message').textContent = t('driveDeleting');
-  const number = n => n.toLocaleString(language);
+  // Progress shows in the status bar; closing the window meanwhile asks first, since that
+  // would stop the delete halfway.
+  showSyncBadge({...driveState, deleting: {phase: 'download', done: 0, total: 0}});
   const watch = setInterval(async () => {
-    const step = (await api('sync').catch(() => null))?.deleting;
-    if (!step) return;
-    const count = step.total ? number(step.done) + ' / ' + number(step.total) : '';
-    $('message').textContent = step.phase === 'download' ? t('driveDeletingDownload', count) : count ? t('driveDeletingFiles', count) : t('driveDeleting');
+    const state = await api('sync').catch(() => null);
+    if (state?.deleting) showSyncBadge(state);
   }, 1000);
   const stay = event => { event.preventDefault(); event.returnValue = ''; };
   addEventListener('beforeunload', stay);
@@ -2055,10 +2057,5 @@ export async function start() {
     polled = Date.now();
     void pollDrive();
   }, 5000);
-  // In the browser app, notes without sync live only in this browser: remind about backups.
-  const lastBackup = Date.parse(preference('lastBackup') || '') || 0;
-  if (!driveState?.connected && collection.length && Date.now() - lastBackup > 14 * 86_400_000) {
-    explain('backupReminder');
-  }
 }
 

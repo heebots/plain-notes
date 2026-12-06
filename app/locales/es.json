@@ -138,7 +138,6 @@
  "installHelpIos": "En iPhone y iPad: en Safari, toca Compartir y luego Añadir a pantalla de inicio.",
  "installHelpManual": "Chrome: menú ⋮ → Enviar, guardar y compartir → Instalar página como aplicación. Edge: menú … → Aplicaciones → Instalar este sitio como aplicación. Android: menú ⋮ → Añadir a pantalla de inicio.",
  "installDone": "Plain Notes está instalado como app en este dispositivo.",
- "backupReminder": "Estas notas solo están guardadas en este dispositivo. Activa la sincronización con Google Drive o haz una copia con Exportar todas las notas.",
  "driveExpired": "Tu sesión de Google caducó. Elige Conectar Google Drive para volver a conectar; tus notas no cambian.",
  "driveFirstSync": "Conectado. Primera sincronización en curso; puede tardar si tienes muchas notas.",
  "driveAuto": "Activada · última sincronización {n}",

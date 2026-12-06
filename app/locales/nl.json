@@ -138,7 +138,6 @@
  "installHelpIos": "Op iPhone en iPad: tik in Safari op Deel en dan op Zet op beginscherm.",
  "installHelpManual": "Chrome: menu ⋮ → Casten, opslaan en delen → Pagina installeren als app. Edge: menu … → Apps → Deze site installeren als app. Android: menu ⋮ → Toevoegen aan startscherm.",
  "installDone": "Plain Notes is op dit apparaat als app geïnstalleerd.",
- "backupReminder": "Deze notities staan alleen op dit apparaat. Zet Google Drive-synchronisatie aan of maak een back-up met Alle notities exporteren.",
  "driveExpired": "Je Google-aanmelding is verlopen. Kies Google Drive koppelen om opnieuw te verbinden; je notities zijn ongewijzigd.",
  "driveFirstSync": "Gekoppeld. Eerste synchronisatie bezig — met veel notities kan dat even duren.",
  "driveAuto": "Aan · laatst gesynchroniseerd {n}",

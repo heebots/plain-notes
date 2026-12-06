@@ -138,7 +138,6 @@
  "installHelpIos": "iPhone 和 iPad：在 Safari 中點一下「分享」，再選「加入主畫面」。",
  "installHelpManual": "Chrome：選單 ⋮ → 投放、儲存及分享 → 將網頁安裝為應用程式。Edge：選單 … → 應用程式 → 將此網站安裝為應用程式。Android：選單 ⋮ → 加到主畫面。",
  "installDone": "Plain Notes 已以應用程式的形式安裝在這個裝置上。",
- "backupReminder": "這些筆記只儲存在這個裝置上。請開啟 Google 雲端硬碟同步，或用「匯出所有筆記」備份。",
  "driveExpired": "你的 Google 登入已過期。請選擇「連結 Google 雲端硬碟」重新連結；筆記沒有變化。",
  "driveFirstSync": "已連結。正在進行首次同步——筆記較多時可能需要一些時間。",
  "driveAuto": "已開啟 · 上次同步 {n}",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0-alpha.18
+
+- **Sync progress in the status bar.** The line under the note ("Saved on this device · …") now shows how far a sync has come ("Syncing… 120 / 3,200"), then "Synced to Google Drive". Delete synced notes shows its progress there too, and only its result appears as a message.
+- The reminder to back up notes kept only on this device no longer appears.
+
 ## 0.5.0-alpha.17
 
 - **After Delete synced notes, other devices stop syncing instead of filling Drive again.** A device that had synced before and finds the "Plain Notes" folder gone no longer makes a new one from its own notes: it turns sync off and says why. Its notes stay; Connect Google Drive puts them back in Drive. This is what the delete window already promised.

@@ -138,7 +138,6 @@
  "installHelpIos": "Di iPhone dan iPad: di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama.",
  "installHelpManual": "Chrome: menu ⋮ → Transmisikan, simpan, dan bagikan → Instal halaman sebagai aplikasi. Edge: menu … → Aplikasi → Instal situs ini sebagai aplikasi. Android: menu ⋮ → Tambahkan ke layar utama.",
  "installDone": "Plain Notes terpasang sebagai aplikasi di perangkat ini.",
- "backupReminder": "Catatan ini hanya disimpan di perangkat ini. Aktifkan sinkronisasi Google Drive atau cadangkan dengan Ekspor semua catatan.",
  "driveExpired": "Masuk Google Anda kedaluwarsa. Pilih Hubungkan Google Drive untuk menghubungkan lagi; catatan Anda tidak berubah.",
  "driveFirstSync": "Terhubung. Sinkronisasi pertama sedang berjalan — bisa memakan waktu jika catatannya banyak.",
  "driveAuto": "Aktif · terakhir disinkronkan {n}",
