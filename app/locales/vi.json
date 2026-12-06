@@ -100,7 +100,7 @@
  "driveFolderHelp": "Kết nối Google Drive của bạn để dùng cùng ghi chú trên các thiết bị khác. Ghi chú nằm trong thư mục “Plain Notes”, và Plain Notes không thấy gì khác trong Drive của bạn. Sau đó việc đồng bộ tự chạy.",
  "driveHelpFolder": "Ghi chú của bạn nằm trong thư mục “Plain Notes” trên Google Drive của bạn.",
  "driveHelpPrivacy": "Plain Notes chỉ thấy thư mục đó, không thấy gì khác trong Drive của bạn.",
- "driveHelpAuto": "Đồng bộ tự chạy: vài giây sau khi bạn sửa và mỗi phút.",
+ "driveHelpAuto": "Đồng bộ tự chạy: vài giây sau khi bạn sửa, và trong lúc Plain Notes đang mở thì mỗi phút khi đang dùng hoặc mỗi 5 phút khi không dùng.",
  "driveHelpOffline": "Mỗi thiết bị giữ mọi ghi chú và dùng được khi ngoại tuyến. Nếu một ghi chú được sửa ở hai nơi, cả hai phiên bản đều được giữ.",
  "driveConnect": "Kết nối Google Drive",
  "driveManage": "Quản lý đồng bộ",

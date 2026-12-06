@@ -100,7 +100,7 @@
  "driveFolderHelp": "Collega il tuo Google Drive per usare le stesse note sugli altri dispositivi. Sono conservate in una cartella “Plain Notes”, e Plain Notes non vede nient’altro nel tuo Drive. Poi la sincronizzazione procede da sola.",
  "driveHelpFolder": "Le tue note sono conservate in una cartella “Plain Notes” del tuo Google Drive.",
  "driveHelpPrivacy": "Plain Notes vede solo quella cartella, nient’altro nel tuo Drive.",
- "driveHelpAuto": "La sincronizzazione procede da sola: pochi secondi dopo una modifica e ogni minuto.",
+ "driveHelpAuto": "La sincronizzazione avviene da sola: pochi secondi dopo una modifica e, finché Plain Notes è aperto, ogni minuto durante l’uso o ogni 5 minuti quando è inattivo.",
  "driveHelpOffline": "Ogni dispositivo ha tutte le note e funziona offline. Se una nota viene modificata in due posti, si conservano entrambe le versioni.",
  "driveConnect": "Collega Google Drive",
  "driveManage": "Gestisci sincronizzazione",

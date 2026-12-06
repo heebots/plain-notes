@@ -100,7 +100,7 @@
  "driveFolderHelp": "Conecte seu próprio Google Drive para usar as mesmas notas nos seus outros dispositivos. Elas ficam em uma pasta “Plain Notes”, e o Plain Notes não vê mais nada no seu Drive. Depois disso, a sincronização acontece sozinha.",
  "driveHelpFolder": "Suas notas ficam em uma pasta “Plain Notes” no seu Google Drive.",
  "driveHelpPrivacy": "O Plain Notes vê apenas essa pasta, nada mais no seu Drive.",
- "driveHelpAuto": "A sincronização acontece sozinha: alguns segundos depois de editar e a cada minuto.",
+ "driveHelpAuto": "A sincronização acontece sozinha: alguns segundos depois de editar e, enquanto o Plain Notes está aberto, a cada minuto durante o uso ou a cada 5 minutos quando parado.",
  "driveHelpOffline": "Cada dispositivo guarda todas as notas e funciona off-line. Se uma nota for editada em dois lugares, as duas versões são mantidas.",
  "driveConnect": "Conectar Google Drive",
  "driveManage": "Gerenciar sincronização",

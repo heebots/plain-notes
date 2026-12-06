@@ -100,7 +100,7 @@
  "driveFolderHelp": "Aynı notları diğer cihazlarınızda kullanmak için kendi Google Drive'ınızı bağlayın. Notlar orada bir “Plain Notes” klasöründe durur ve Plain Notes Drive'ınızdaki başka hiçbir şeyi göremez. Sonrasında eşitleme kendiliğinden çalışır.",
  "driveHelpFolder": "Notlarınız Google Drive'ınızdaki bir “Plain Notes” klasöründe durur.",
  "driveHelpPrivacy": "Plain Notes yalnızca bu klasörü görür, Drive'ınızdaki başka hiçbir şeyi görmez.",
- "driveHelpAuto": "Eşitleme kendiliğinden çalışır: düzenlemeden birkaç saniye sonra ve her dakika.",
+ "driveHelpAuto": "Eşitleme kendiliğinden çalışır: düzenlemeden birkaç saniye sonra ve Plain Notes açıkken kullanımda her dakika, boştayken her 5 dakikada bir.",
  "driveHelpOffline": "Her cihazda tüm notlar bulunur ve çevrimdışı çalışır. Bir not iki yerde düzenlenirse iki sürüm de saklanır.",
  "driveConnect": "Google Drive'ı bağla",
  "driveManage": "Eşitlemeyi yönet",

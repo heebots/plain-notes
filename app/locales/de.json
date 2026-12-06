@@ -100,7 +100,7 @@
  "driveFolderHelp": "Verbinde dein eigenes Google Drive, um dieselben Notizen auf deinen anderen Geräten zu nutzen. Sie liegen dort in einem Ordner „Plain Notes“, und Plain Notes sieht nichts anderes in deinem Drive. Die Synchronisierung läuft dann von selbst.",
  "driveHelpFolder": "Deine Notizen liegen in einem Ordner „Plain Notes“ in deinem Google Drive.",
  "driveHelpPrivacy": "Plain Notes sieht nur diesen Ordner, sonst nichts in deinem Drive.",
- "driveHelpAuto": "Die Synchronisierung läuft von selbst: wenige Sekunden nach einer Änderung und jede Minute.",
+ "driveHelpAuto": "Die Synchronisierung läuft von selbst: wenige Sekunden nach einer Änderung und, solange Plain Notes geöffnet ist, jede Minute bei Benutzung oder alle 5 Minuten im Leerlauf.",
  "driveHelpOffline": "Jedes Gerät hat alle Notizen und funktioniert offline. Wird eine Notiz an zwei Orten bearbeitet, bleiben beide Fassungen erhalten.",
  "driveConnect": "Google Drive verbinden",
  "driveManage": "Synchronisierung verwalten",

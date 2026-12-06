@@ -11,7 +11,13 @@ import { folderStore } from './folder-store.mjs';
 import { folderMirror, attachmentNames } from './folder-mirror.mjs';
 
 const TRASH_LIFETIME = 30 * 24 * 60 * 60 * 1000;
-const SYNC_INTERVAL = 60_000;
+// Checking Drive for changes from other devices, while the window is visible: every minute
+// for a while after activity (edits come in bursts, and timely checks avoid conflict copies),
+// every five minutes when idle. Edits sync a few seconds after they are made, and opening the
+// app, returning to its window or coming back online check at once.
+const SYNC_BUSY = 60_000;
+const SYNC_IDLE = 5 * 60_000;
+const ACTIVE_FOR = 10 * 60_000;
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();
 const now = () => new Date().toISOString();
@@ -470,13 +476,19 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       return accessToken;
     },
   });
+  /** When this device last checked Drive, and when someone last edited (here or elsewhere). */
+  let lastCheck = 0, lastActivity = Date.now();
   /** One sync pass, run by whichever tab holds the sync lock. */
   async function syncPass() {
     /** @type {any} */ (window).dispatchEvent(new Event('plain-notes-sync-start'));
     try {
       // With a notes folder, every attachment is kept there; otherwise it follows the setting.
       const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on' || mirror.chosen;
+      lastCheck = Date.now();
       status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
+      // Changes from another device count as activity: more may follow soon.
+      const summary = status.summary || {};
+      if (summary.downloaded || summary.deletedHere || summary.conflicts) lastActivity = Date.now();
       channel?.postMessage({type: 'synced', status});
       /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
     } catch (error) {
@@ -527,8 +539,13 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       if (changed) /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: {downloaded: changed}}));
     }
   };
-  const touch = () => { clearTimeout(settle); settle = window.setTimeout(() => void sync(true), 4000); };
-  setInterval(() => { if (document.visibilityState === 'visible') void sync(); }, SYNC_INTERVAL);
+  const touch = () => { lastActivity = Date.now(); clearTimeout(settle); settle = window.setTimeout(() => void sync(true), 4000); };
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    const every = Date.now() - lastActivity < ACTIVE_FOR ? SYNC_BUSY : SYNC_IDLE;
+    if (Date.now() - lastCheck >= every - 5000) void sync();
+  }, 30_000);
+  addEventListener('online', () => void sync());
   // Notes kept in Trash past the retention period are removed while the app stays open too,
   // not only at start-up; the removal then reaches the other devices through Drive.
   setInterval(() => void vault.purgeExpiredTrash().then(touch).catch(() => null), 60 * 60_000);

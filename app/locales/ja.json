@@ -100,7 +100,7 @@
  "driveFolderHelp": "ご自分の Google ドライブを接続すると、ほかの端末でも同じノートを使えます。ノートは「Plain Notes」フォルダに保存され、Plain Notes はドライブのほかのものを見られません。あとは自動で同期されます。",
  "driveHelpFolder": "ノートは Google ドライブの「Plain Notes」フォルダに保存されます。",
  "driveHelpPrivacy": "Plain Notes が見られるのはそのフォルダだけで、ドライブのほかのものは見えません。",
- "driveHelpAuto": "同期は自動です。編集の数秒後と、1 分ごとに行われます。",
+ "driveHelpAuto": "同期は自動で行われます。編集の数秒後に、また Plain Notes を開いている間は、使用中は 1 分ごと、操作がないときは 5 分ごとに確認します。",
  "driveHelpOffline": "各端末にすべてのノートがあり、オフラインでも使えます。同じノートを 2 か所で編集した場合は、両方のバージョンが残ります。",
  "driveConnect": "Google ドライブを接続",
  "driveManage": "同期を管理",

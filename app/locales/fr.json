@@ -100,7 +100,7 @@
  "driveFolderHelp": "Connectez votre propre Google Drive pour retrouver les mêmes notes sur vos autres appareils. Elles sont rangées dans un dossier « Plain Notes », et Plain Notes ne voit rien d’autre dans votre Drive. La synchronisation se fait ensuite toute seule.",
  "driveHelpFolder": "Vos notes sont rangées dans un dossier « Plain Notes » de votre Google Drive.",
  "driveHelpPrivacy": "Plain Notes ne voit que ce dossier, rien d’autre dans votre Drive.",
- "driveHelpAuto": "La synchronisation se fait toute seule : quelques secondes après une modification, et chaque minute.",
+ "driveHelpAuto": "La synchronisation se fait toute seule : quelques secondes après une modification et, tant que Plain Notes est ouvert, chaque minute en cours d’utilisation ou toutes les 5 minutes au repos.",
  "driveHelpOffline": "Chaque appareil garde toutes les notes et fonctionne hors ligne. Si une note est modifiée à deux endroits, les deux versions sont conservées.",
  "driveConnect": "Connecter Google Drive",
  "driveManage": "Gérer la synchronisation",
