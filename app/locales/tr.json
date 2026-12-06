@@ -138,7 +138,6 @@
  "installHelpIos": "iPhone ve iPad'de: Safari'de Paylaş'a, ardından Ana Ekrana Ekle'ye dokunun.",
  "installHelpManual": "Chrome: menü ⋮ → Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle. Edge: menü … → Uygulamalar → Bu siteyi uygulama olarak yükle. Android: menü ⋮ → Ana ekrana ekle.",
  "installDone": "Plain Notes bu cihazda uygulama olarak yüklü.",
- "backupReminder": "Bu notlar yalnızca bu cihazda saklanıyor. Google Drive eşitlemesini açın veya Tüm notları dışa aktar ile yedek alın.",
  "driveExpired": "Google oturumunuzun süresi doldu. Yeniden bağlanmak için Google Drive'ı bağla'yı seçin; notlarınız değişmedi.",
  "driveFirstSync": "Bağlandı. İlk eşitleme sürüyor — çok sayıda not varsa biraz zaman alabilir.",
  "driveAuto": "Açık · son eşitleme {n}",
