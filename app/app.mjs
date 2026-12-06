@@ -600,6 +600,7 @@ function openNoteMenu(id, x, y) {
   const ids = selectedIds(id);
   if (!ids.length) return;
   const notes = visibleNotes.filter(note => ids.includes(note.id));
+  /** @type {Array<[string, () => void, string?]>} */
   const items = view.kind === 'trash'
     ? [['restore', () => void applyDrop(ids, 'restore')], ['deleteForever', () => deleteForeverMany(ids), 'danger']]
     : [['menuTrash', () => void applyDrop(ids, 'trash'), 'danger'],
