@@ -247,5 +247,6 @@
  "folderStopped": "Se dejó de guardar en la carpeta. Tus notas vuelven a guardarse en este navegador; los archivos de la carpeta se quedan donde están.",
  "syncCountNotes": "notas {n}",
  "syncCountFiles": "adjuntos {n}",
- "countFiles": "{n} adjuntos"
+ "countFiles": "{n} adjuntos",
+ "backAgainToExit": "Pulsa Atrás otra vez para salir de Plain Notes."
 }

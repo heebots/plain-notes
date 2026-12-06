@@ -247,5 +247,6 @@
  "folderStopped": "ফোল্ডারে সংরক্ষণ বন্ধ হয়েছে। আপনার নোট আবার এই ব্রাউজারে থাকবে; ফোল্ডারের ফাইল যেমন আছে তেমনই থাকবে।",
  "syncCountNotes": "নোট {n}",
  "syncCountFiles": "সংযুক্তি {n}",
- "countFiles": "{n}টি সংযুক্তি"
+ "countFiles": "{n}টি সংযুক্তি",
+ "backAgainToExit": "Plain Notes থেকে বের হতে আবার ফিরে যান চাপুন।"
 }

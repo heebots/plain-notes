@@ -247,5 +247,6 @@
  "folderStopped": "Klasöre kaydetme durduruldu. Notlarınız yeniden bu tarayıcıda tutulur; klasördeki dosyalar yerinde kalır.",
  "syncCountNotes": "notlar {n}",
  "syncCountFiles": "ekler {n}",
- "countFiles": "{n} ek"
+ "countFiles": "{n} ek",
+ "backAgainToExit": "Plain Notes’tan çıkmak için Geri’ye bir kez daha basın."
 }

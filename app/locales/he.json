@@ -247,5 +247,6 @@
  "folderStopped": "השמירה בתיקייה הופסקה. הפתקים נשמרים שוב בדפדפן הזה, והקבצים בתיקייה נשארים במקומם.",
  "syncCountNotes": "פתקים {n}",
  "syncCountFiles": "קבצים מצורפים {n}",
- "countFiles": "{n} קבצים מצורפים"
+ "countFiles": "{n} קבצים מצורפים",
+ "backAgainToExit": "לחץ שוב על חזרה כדי לצאת מ-Plain Notes."
 }

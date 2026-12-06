@@ -247,5 +247,6 @@
  "folderStopped": "フォルダへの保存を停止しました。ノートは再びこのブラウザに保存され、フォルダ内のファイルはそのまま残ります。",
  "syncCountNotes": "ノート {n}",
  "syncCountFiles": "添付ファイル {n}",
- "countFiles": "添付ファイル {n} 件"
+ "countFiles": "添付ファイル {n} 件",
+ "backAgainToExit": "もう一度戻るを押すと Plain Notes を閉じます。"
 }

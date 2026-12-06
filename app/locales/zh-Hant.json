@@ -247,5 +247,6 @@
  "folderStopped": "已停止儲存到資料夾。筆記重新保存在此瀏覽器中，資料夾中的檔案維持不變。",
  "syncCountNotes": "筆記 {n}",
  "syncCountFiles": "附件 {n}",
- "countFiles": "{n} 個附件"
+ "countFiles": "{n} 個附件",
+ "backAgainToExit": "再按一次返回即可離開 Plain Notes。"
 }

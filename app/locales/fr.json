@@ -247,5 +247,6 @@
  "folderStopped": "L’enregistrement dans le dossier est arrêté. Vos notes sont de nouveau gardées dans ce navigateur ; les fichiers du dossier restent où ils sont.",
  "syncCountNotes": "notes {n}",
  "syncCountFiles": "pièces jointes {n}",
- "countFiles": "{n} pièces jointes"
+ "countFiles": "{n} pièces jointes",
+ "backAgainToExit": "Appuyez encore sur Retour pour quitter Plain Notes."
 }

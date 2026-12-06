@@ -247,5 +247,6 @@
  "folderStopped": "Das Speichern im Ordner wurde beendet. Deine Notizen liegen wieder in diesem Browser; die Dateien im Ordner bleiben, wo sie sind.",
  "syncCountNotes": "Notizen {n}",
  "syncCountFiles": "Anhänge {n}",
- "countFiles": "{n} Anhänge"
+ "countFiles": "{n} Anhänge",
+ "backAgainToExit": "Noch einmal Zurück drücken, um Plain Notes zu verlassen."
 }

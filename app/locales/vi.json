@@ -247,5 +247,6 @@
  "folderStopped": "Đã ngừng lưu vào thư mục. Ghi chú lại được giữ trong trình duyệt này; các tệp trong thư mục vẫn ở nguyên chỗ.",
  "syncCountNotes": "ghi chú {n}",
  "syncCountFiles": "tệp đính kèm {n}",
- "countFiles": "{n} tệp đính kèm"
+ "countFiles": "{n} tệp đính kèm",
+ "backAgainToExit": "Nhấn Quay lại lần nữa để thoát Plain Notes."
 }

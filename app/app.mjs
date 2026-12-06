@@ -226,26 +226,59 @@ async function restoreDraft() {
   explain('draftRecovered');
   if (!conflict) void flush();
 }
-// On a phone the note and the menu are a step forward in the browser's history, so the Back
-// button (Android) returns to the list instead of leaving Plain Notes.
+// The Back button (Android) works inside Plain Notes: it closes an open window (Settings, Sync…),
+// then goes from a note or the menu back to the list; at the list, pressing it twice within two
+// seconds leaves. Each of these is a step in the browser's history.
 const phoneLayout = () => matchMedia('(max-width: 760px)').matches;
+const touchDevice = () => phoneLayout() || matchMedia('(pointer: coarse)').matches;
+/** history.back() calls of Plain Notes' own, whose popstate is not a press of Back. */
+let ownBack = 0;
+let exitAsked = 0;
+function stepBack() { ownBack++; history.back(); }
+if (touchDevice() && history.state?.plain !== 'guard') {
+  history.replaceState({plain: 'root'}, '');
+  history.pushState({plain: 'guard'}, '');
+}
 function mobilePane(pane, fromBack = false) {
   /** @type {HTMLElement} */ (document.querySelector('.shell')).dataset.mobilePane = pane;
   if (fromBack || !phoneLayout()) return;
-  const forward = history.state?.plainPane === true;
-  if (pane !== 'list' && !forward) history.pushState({plainPane: true}, '');
-  else if (pane === 'list' && forward) history.back();
+  const forward = history.state?.plain === 'pane';
+  if (pane !== 'list' && !forward) history.pushState({plain: 'pane'}, '');
+  else if (pane === 'list' && forward) stepBack();
 }
+const openDialog = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () {
+  openDialog.call(this);
+  if (touchDevice()) history.pushState({plain: 'dialog'}, '');
+};
+document.addEventListener('close', event => {
+  const dialog = event.target;
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  if (dialog.dataset.closedByBack) { delete dialog.dataset.closedByBack; return; }
+  if (history.state?.plain === 'dialog') stepBack();
+}, true);
 window.addEventListener('popstate', () => {
+  if (ownBack) { ownBack--; return; }
+  const dialogs = /** @type {HTMLDialogElement[]} */ ([...document.querySelectorAll('dialog[open]')]);
+  const top = dialogs.at(-1);
+  if (top) { top.dataset.closedByBack = '1'; top.close(); return; }
   const shell = /** @type {HTMLElement} */ (document.querySelector('.shell'));
-  if (shell.dataset.mobilePane === 'list') return;
-  const fromNote = shell.dataset.mobilePane === 'editor';
-  if (fromNote && dirty && !conflict) void flush();
-  mobilePane('list', true);
-  if (fromNote) {
-    const row = Array.from($('list').querySelectorAll('button')).find(button => button.dataset.id === active?.id);
-    (row || $('search')).focus();
-  } else $('mobileMenu').focus();
+  if (shell.dataset.mobilePane !== 'list') {
+    const fromNote = shell.dataset.mobilePane === 'editor';
+    if (fromNote && dirty && !conflict) void flush();
+    mobilePane('list', true);
+    if (fromNote) {
+      const row = Array.from($('list').querySelectorAll('button')).find(button => button.dataset.id === active?.id);
+      (row || $('search')).focus();
+    } else $('mobileMenu').focus();
+    return;
+  }
+  if (history.state?.plain !== 'root') return;
+  if (Date.now() - exitAsked < 2000) { history.back(); return; }
+  exitAsked = Date.now();
+  if (dirty && !conflict) void flush();
+  explain('backAgainToExit');
+  history.pushState({plain: 'guard'}, '');
 });
 function updateCreatedDate() {
   const date = active?.created ? new Date(active.created) : null;
@@ -2166,7 +2199,7 @@ function takeSharedText() {
   const text = (params.get('share-text') || '').trim();
   const sharedUrl = (params.get('share-url') || '').trim() || text.match(/https?:\/\/\S+/)?.[0] || '';
   if (!text && !sharedUrl) return;
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(history.state, '', location.pathname);
   const source = sharedUrl && webLink(sharedUrl) || '';
   const title = (params.get('share-title') || '').trim().slice(0, 300) || (source ? new URL(source).hostname : t('sharedNote'));
   awaitingCapture = {title, source, body: text || sharedUrl, shortened: false};
