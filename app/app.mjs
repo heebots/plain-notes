@@ -10,7 +10,7 @@ import { webLink } from './rich-format.mjs';
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
  * workspaceScroll: HTMLInputElement,
  * textColor: HTMLButtonElement, customTextColor: HTMLInputElement, highlightColor: HTMLInputElement,
- * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLButtonElement, exportForm: HTMLFormElement,
+ * exportFormat: HTMLSelectElement, exportDialog: HTMLDialogElement, driveDeleteDialog: HTMLDialogElement, updateReload: HTMLButtonElement, keepAttachments: HTMLButtonElement, askDialog: HTMLDialogElement, askForm: HTMLFormElement, askInput: HTMLInputElement, exportForm: HTMLFormElement,
  * language: HTMLSelectElement, theme: HTMLSelectElement, editorSize: HTMLInputElement, welcomeFolderStep: HTMLDialogElement,
  * attach: HTMLButtonElement, favorite: HTMLButtonElement, trash: HTMLButtonElement, deleteForever: HTMLButtonElement,
  * confirmExport: HTMLButtonElement, welcomeFolder: HTMLButtonElement, exportFolder: HTMLSelectElement, exportScopeSelected: HTMLInputElement, exportScopeFolder: HTMLInputElement, exportScopeAll: HTMLInputElement,
@@ -568,6 +568,100 @@ async function applyDrop(ids, action, value) {
     $('message').textContent = [t('batchUpdated', result.changed), result.skipped ? t('batchSkipped', result.skipped) : ''].filter(Boolean).join(' ');
   });
 }
+// Right-click (or a long press on a phone) on notes: what can be done with the selected ones.
+// Right-clicking a note outside the selection selects just that note first, as in a file manager.
+const noteMenu = $('noteMenu');
+let longPressAt = 0;
+const closeNoteMenu = () => { noteMenu.hidden = true; };
+function selectedIds(id) {
+  if (!checkedNotes.has(id)) { checkedNotes.clear(); selectionAnchor = ''; selectNote(id, true); }
+  return visibleNotes.filter(note => checkedNotes.has(note.id) && !note.fileConflict).map(note => note.id);
+}
+function deleteForeverMany(ids) {
+  if (!ids.length || !window.confirm(ids.length > 1 ? t('confirmDeleteForeverMany', ids.length) : t('confirmDeleteForever'))) return;
+  void applyDrop(ids, 'deleteForever');
+}
+function askAndApply(kind, ids) {
+  const names = kind === 'folder' ? [...new Set(collection.map(note => note.folder).filter(Boolean))] : [...new Set(collection.flatMap(note => note.tags || []))];
+  $('askOptions').replaceChildren(...names.sort((a, b) => a.localeCompare(b, language)).map(value => new Option(value, value)));
+  $('askHeading').textContent = t(kind === 'folder' ? 'askFolder' : 'askTag', ids.length);
+  $('askInput').value = '';
+  $('askForm').onsubmit = event => {
+    event.preventDefault();
+    const value = $('askInput').value.trim();
+    if (!value) return;
+    $('askDialog').close();
+    void applyDrop(ids, kind, value);
+  };
+  $('askDialog').showModal();
+}
+function openNoteMenu(id, x, y) {
+  if (locked || !id) return;
+  const ids = selectedIds(id);
+  if (!ids.length) return;
+  const notes = visibleNotes.filter(note => ids.includes(note.id));
+  const items = view.kind === 'trash'
+    ? [['restore', () => void applyDrop(ids, 'restore')], ['deleteForever', () => deleteForeverMany(ids), 'danger']]
+    : [['menuTrash', () => void applyDrop(ids, 'trash'), 'danger'],
+      notes.every(note => note.favorite) ? ['menuUnfavorite', () => void applyDrop(ids, 'unfavorite')] : ['menuFavorite', () => void applyDrop(ids, 'favorites')],
+      ['menuFolder', () => askAndApply('folder', ids)], ['menuTag', () => askAndApply('tag', ids)], ['exportNotes', () => openExport(ids)]];
+  noteMenu.replaceChildren(...items.map(([key, action, kind]) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.setAttribute('role', 'menuitem');
+    item.textContent = t(key);
+    if (kind) item.className = kind;
+    item.onclick = () => { closeNoteMenu(); action(); };
+    return item;
+  }));
+  noteMenu.hidden = false;
+  // Next to the pointer, kept inside the window.
+  const box = noteMenu.getBoundingClientRect();
+  noteMenu.style.left = Math.max(8, Math.min(x, innerWidth - box.width - 8)) + 'px';
+  noteMenu.style.top = Math.max(8, Math.min(y, innerHeight - box.height - 8)) + 'px';
+  /** @type {HTMLElement | null} */ (noteMenu.querySelector('button'))?.focus();
+}
+$('list').addEventListener('contextmenu', event => {
+  const row = event.target instanceof Element ? event.target.closest('.note') : null;
+  if (!(row instanceof HTMLElement)) return;
+  event.preventDefault();
+  if (Date.now() - longPressAt < 800) return; // Android also sends this after our long press.
+  // From the keyboard (menu key, Shift+F10) there is no pointer: open by the note.
+  const box = row.getBoundingClientRect();
+  const fromKeyboard = !event.clientX && !event.clientY;
+  openNoteMenu(row.dataset.id || '', fromKeyboard ? box.left + 24 : event.clientX, fromKeyboard ? box.bottom - 4 : event.clientY);
+});
+// A long press on a phone or tablet opens the same menu (iPhone sends no right-click).
+let pressTimer = 0, pressStart = null, pressed = false;
+$('list').addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch') return;
+  const row = event.target instanceof Element ? event.target.closest('.note') : null;
+  if (!(row instanceof HTMLElement)) return;
+  pressStart = {x: event.clientX, y: event.clientY};
+  pressed = false;
+  clearTimeout(pressTimer);
+  pressTimer = window.setTimeout(() => { pressed = true; longPressAt = Date.now(); openNoteMenu(row.dataset.id || '', pressStart.x, pressStart.y); }, 550);
+});
+for (const type of ['pointerup', 'pointercancel']) $('list').addEventListener(type, () => clearTimeout(pressTimer));
+$('list').addEventListener('pointermove', event => {
+  if (pressStart && Math.hypot(event.clientX - pressStart.x, event.clientY - pressStart.y) > 10) clearTimeout(pressTimer);
+});
+// The tap that ends a long press does not also open the note.
+$('list').addEventListener('click', event => { if (pressed) { pressed = false; event.preventDefault(); event.stopPropagation(); } }, true);
+document.addEventListener('pointerdown', event => { if (!noteMenu.hidden && !(event.target instanceof Node && noteMenu.contains(event.target))) closeNoteMenu(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !noteMenu.hidden) closeNoteMenu(); });
+for (const type of ['resize', 'blur']) addEventListener(type, closeNoteMenu);
+$('list').addEventListener('scroll', closeNoteMenu);
+// Delete in the list: the selected notes go to Trash (in Trash: deleted forever, after asking).
+$('list').addEventListener('keydown', event => {
+  if (event.key !== 'Delete' || locked) return;
+  const row = event.target instanceof Element ? event.target.closest('.note') : null;
+  if (!(row instanceof HTMLElement)) return;
+  event.preventDefault();
+  const ids = selectedIds(row.dataset.id || '');
+  if (view.kind === 'trash') deleteForeverMany(ids);
+  else if (ids.length) void applyDrop(ids, 'trash');
+});
 function selectNote(id, checked, extend = false) {
   const from = visibleNotes.findIndex(note => note.id === selectionAnchor);
   const to = visibleNotes.findIndex(note => note.id === id);
@@ -1698,7 +1792,10 @@ function driveText(state) {
 function showSyncBadge(state) {
   const badge = $('syncBadge');
   const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
-  badge.hidden = !state?.connected && !expired;
+  // Sync off: the same place offers to turn it on, opening the sync window in one click.
+  const off = Boolean(state) && !state.connected && !expired && !state.deleting;
+  badge.hidden = !state?.configured && !state?.connected;
+  badge.classList.toggle('off', off);
   // Status bar: always where the notes are saved, plus what sync is doing: how far a sync or a
   // delete of the Drive copy has come, then whether the Drive copy is up to date.
   const number = n => n.toLocaleString(language);
@@ -1709,6 +1806,12 @@ function showSyncBadge(state) {
     : !state?.connected ? '' : state.syncing ? syncing : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
   $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
   if (badge.hidden) return;
+  if (off) {
+    badge.classList.remove('busy', 'problem');
+    $('syncBadgeText').textContent = t('connectCloud');
+    badge.title = driveText(state);
+    return;
+  }
   const problem = expired || (Boolean(state.lastError) && !state.syncing);
   badge.classList.toggle('busy', Boolean(state.syncing));
   badge.classList.toggle('problem', problem);

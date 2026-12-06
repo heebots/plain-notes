@@ -233,5 +233,14 @@
  "driveDeleting": "正在从 Google 云端硬盘删除同步笔记… 可能需要几分钟，请不要关闭此窗口。",
  "driveDeletingDownload": "正在先下载只存在于 Google 云端硬盘中的附件… {n}。请不要关闭此窗口。",
  "driveDeletingFiles": "正在从 Google 云端硬盘删除… {n} 个文件。请不要关闭此窗口。",
- "driveVaultGone": "已关闭 — 你的 Google 云端硬盘中的“Plain Notes”文件夹已被删除（在其他设备上或在云端硬盘中），因此此设备已停止同步。此设备上的笔记保持不变；选择“连接 Google 云端硬盘”即可将它们放回云端硬盘。"
+ "driveVaultGone": "已关闭 — 你的 Google 云端硬盘中的“Plain Notes”文件夹已被删除（在其他设备上或在云端硬盘中），因此此设备已停止同步。此设备上的笔记保持不变；选择“连接 Google 云端硬盘”即可将它们放回云端硬盘。",
+ "menuTrash": "移到回收站",
+ "menuFavorite": "添加到收藏",
+ "menuUnfavorite": "从收藏中移除",
+ "menuFolder": "移到文件夹…",
+ "menuTag": "添加标签…",
+ "askFolder": "将 {n} 条笔记移到此文件夹",
+ "askTag": "为 {n} 条笔记添加此标签",
+ "menuApply": "应用",
+ "confirmDeleteForeverMany": "永久删除 {n} 条笔记？使用 Google 云端硬盘同步时，它们也会从你的其他设备中删除，并在云端硬盘中进入回收站，30 天内可恢复。未同步时无法撤销。"
 }
