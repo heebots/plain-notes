@@ -134,9 +134,6 @@
  "storageWhereLabel": "Lokasi catatan Anda",
  "driveNotConnected": "Mati — catatan hanya ada di perangkat ini.",
  "installApp": "Pakai sebagai aplikasi",
- "installHelp": "Membuka Plain Notes di jendelanya sendiri, dengan ikon di desktop atau layar utama.",
- "installHelpIos": "Di iPhone dan iPad: di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama.",
- "installHelpManual": "Chrome: menu ⋮ → Transmisikan, simpan, dan bagikan → Instal halaman sebagai aplikasi. Edge: menu … → Aplikasi → Instal situs ini sebagai aplikasi. Android: menu ⋮ → Tambahkan ke layar utama.",
  "installDone": "Plain Notes terpasang sebagai aplikasi di perangkat ini.",
  "driveExpired": "Masuk Google Anda kedaluwarsa. Pilih Hubungkan Google Drive untuk menghubungkan lagi; catatan Anda tidak berubah.",
  "driveFirstSync": "Terhubung. Sinkronisasi pertama sedang berjalan — bisa memakan waktu jika catatannya banyak.",
@@ -243,5 +240,11 @@
  "askTag": "Tambahkan tag ini ke {n} catatan",
  "menuApply": "Terapkan",
  "confirmDeleteForeverMany": "Hapus {n} catatan secara permanen? Dengan sinkronisasi Google Drive, catatan juga dihapus dari perangkat lain dan masuk ke sampah Drive, tempat catatan dapat dipulihkan selama 30 hari. Tanpa sinkronisasi, tindakan ini tidak dapat dibatalkan.",
- "skip": "Lewati"
+ "skip": "Lewati",
+ "installIntro": "Anda bisa memasang Plain Notes sebagai aplikasi: terbuka di jendelanya sendiri, dengan ikon di desktop atau layar utama. Caranya di tiap browser:",
+ "installWayChrome": "Chrome di komputer: menu ⋮ → Transmisikan, simpan, dan bagikan → Instal halaman sebagai aplikasi.",
+ "installWayEdge": "Edge: menu … → Aplikasi → Instal situs ini sebagai aplikasi.",
+ "installWayAndroid": "Android (Chrome): menu ⋮ → Tambahkan ke layar utama → Instal.",
+ "installWayIos": "iPhone dan iPad (Safari): Bagikan → Tambah ke Layar Utama.",
+ "installWaySafari": "Safari di Mac: File → Tambahkan ke Dock."
 }

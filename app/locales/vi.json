@@ -134,9 +134,6 @@
  "storageWhereLabel": "Ghi chú của bạn ở đâu",
  "driveNotConnected": "Tắt — ghi chú chỉ ở trên thiết bị này.",
  "installApp": "Dùng như ứng dụng",
- "installHelp": "Mở Plain Notes trong cửa sổ riêng, có biểu tượng trên màn hình nền hoặc màn hình chính.",
- "installHelpIos": "Trên iPhone và iPad: trong Safari, chạm Chia sẻ rồi Thêm vào Màn hình chính.",
- "installHelpManual": "Chrome: menu ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng. Edge: menu … → Ứng dụng → Cài đặt trang web này dưới dạng ứng dụng. Android: menu ⋮ → Thêm vào màn hình chính.",
  "installDone": "Plain Notes đã được cài làm ứng dụng trên thiết bị này.",
  "driveExpired": "Phiên đăng nhập Google đã hết hạn. Chọn Kết nối Google Drive để kết nối lại; ghi chú của bạn không thay đổi.",
  "driveFirstSync": "Đã kết nối. Đang đồng bộ lần đầu — có thể mất một lúc nếu có nhiều ghi chú.",
@@ -243,5 +240,11 @@
  "askTag": "Thêm thẻ này cho {n} ghi chú",
  "menuApply": "Áp dụng",
  "confirmDeleteForeverMany": "Xóa vĩnh viễn {n} ghi chú? Khi đồng bộ Google Drive, chúng cũng bị xóa khỏi các thiết bị khác và trên Drive sẽ vào thùng rác, nơi có thể khôi phục trong 30 ngày. Nếu không đồng bộ thì không thể hoàn tác.",
- "skip": "Bỏ qua"
+ "skip": "Bỏ qua",
+ "installIntro": "Bạn có thể cài Plain Notes như một ứng dụng: ứng dụng mở trong cửa sổ riêng, có biểu tượng trên màn hình nền hoặc màn hình chính. Cách làm trên từng trình duyệt:",
+ "installWayChrome": "Chrome trên máy tính: trình đơn ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng.",
+ "installWayEdge": "Edge: trình đơn … → Ứng dụng → Cài đặt trang này dưới dạng ứng dụng.",
+ "installWayAndroid": "Android (Chrome): trình đơn ⋮ → Thêm vào màn hình chính → Cài đặt.",
+ "installWayIos": "iPhone và iPad (Safari): Chia sẻ → Thêm vào MH chính.",
+ "installWaySafari": "Safari trên Mac: Tệp → Thêm vào Dock."
 }

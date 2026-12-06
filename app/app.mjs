@@ -1983,19 +1983,19 @@ $('cloudAccountDialog').addEventListener('close', () => { clearInterval(driveWat
 // iPad installs through Share → Add to Home Screen.
 let installPrompt = null;
 const installed = () => matchMedia('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone === true;
+// Settings → Use it as an app: installed, or how to install it in each browser, with a
+// one-click button where the browser offers it.
 function showInstall() {
   $('installSettings').hidden = false;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  $('installApp').hidden = installed();
-  $('installHint').textContent = installed() ? t('installDone') : t('installHelp');
-  installHowTo = ios ? t('installHelpIos') : t('installHelpManual');
+  const done = installed();
+  $('installHint').textContent = t(done ? 'installDone' : 'installIntro');
+  $('installWays').hidden = done;
+  $('installApp').hidden = done || !installPrompt;
 }
-let installHowTo = '';
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; showInstall(); });
 window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); });
 $('installApp').onclick = () => void run(async () => {
-  // Browsers that do not offer an install prompt get the steps for their menu instead.
-  if (!installPrompt) { $('installHint').textContent = installHowTo; return; }
+  if (!installPrompt) return;
   installPrompt.prompt();
   await installPrompt.userChoice.catch(() => null);
   installPrompt = null;

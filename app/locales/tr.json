@@ -134,9 +134,6 @@
  "storageWhereLabel": "Notlarınız nerede",
  "driveNotConnected": "Kapalı — notlar yalnızca bu cihazda.",
  "installApp": "Uygulama gibi kullan",
- "installHelp": "Plain Notes'u kendi penceresinde, masaüstünde veya ana ekranda bir simgeyle açar.",
- "installHelpIos": "iPhone ve iPad'de: Safari'de Paylaş'a, ardından Ana Ekrana Ekle'ye dokunun.",
- "installHelpManual": "Chrome: menü ⋮ → Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle. Edge: menü … → Uygulamalar → Bu siteyi uygulama olarak yükle. Android: menü ⋮ → Ana ekrana ekle.",
  "installDone": "Plain Notes bu cihazda uygulama olarak yüklü.",
  "driveExpired": "Google oturumunuzun süresi doldu. Yeniden bağlanmak için Google Drive'ı bağla'yı seçin; notlarınız değişmedi.",
  "driveFirstSync": "Bağlandı. İlk eşitleme sürüyor — çok sayıda not varsa biraz zaman alabilir.",
@@ -243,5 +240,11 @@
  "askTag": "Bu etiketi {n} nota ekle",
  "menuApply": "Uygula",
  "confirmDeleteForeverMany": "{n} not kalıcı olarak silinsin mi? Google Drive eşitlemesi açıksa diğer cihazlarınızdan da silinir ve Drive’da çöp kutusuna gider; orada 30 gün geri yüklenebilir. Eşitleme yoksa geri alınamaz.",
- "skip": "Atla"
+ "skip": "Atla",
+ "installIntro": "Plain Notes’u uygulama olarak yükleyebilirsiniz: kendi penceresinde açılır, masaüstünde veya ana ekranda simgesi olur. Her tarayıcıda yöntemi:",
+ "installWayChrome": "Bilgisayarda Chrome: menü ⋮ → Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle.",
+ "installWayEdge": "Edge: menü … → Uygulamalar → Bu siteyi uygulama olarak yükle.",
+ "installWayAndroid": "Android (Chrome): menü ⋮ → Ana ekrana ekle → Yükle.",
+ "installWayIos": "iPhone ve iPad (Safari): Paylaş → Ana Ekrana Ekle.",
+ "installWaySafari": "Mac’te Safari: Dosya → Dock’a Ekle."
 }

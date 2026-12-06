@@ -234,9 +234,10 @@ try {
   await wait('#storageUsage', 'Notes: 5 · Attachments: 1 · ');
   await wait('#storageUsage', 'free in this browser');
   assert.equal(await page.locator('#installSettings').getByText('Nothing to download').count(), 0);
-  await wait('#installApp', 'Install as an app');
-  await page.locator('#installApp').click();
-  await wait('#installHint', 'Install page as app');
+  // Not installed: how to install it in each browser, shown right away.
+  await wait('#installHint', 'You can install Plain Notes as an app');
+  await wait('#installWays', 'Install page as app');
+  await wait('#installWays', 'Add to Home Screen');
   await wait('#driveSettingsStatus', 'Off');
   // Every menu language is complete: Japanese loads its full text, offline included.
   await page.locator('#language').selectOption('ja');
