@@ -8,7 +8,7 @@
 <body>
   <header class="header wrap"><a class="wordmark" href="index.html"><span aria-hidden="true">≡</span> Plain Notes</a><nav aria-label="Site"><a href="index.html#features">Features</a><a href="install.html">Guide</a><a href="index.html#status">Status</a><a href="privacy.html" aria-current="page">Privacy</a><a href="app/">Open the app</a></nav></header>
   <main class="wrap guide">
-    <p class="eyebrow">PRIVACY POLICY · 2026-12-05</p>
+    <p class="eyebrow">PRIVACY POLICY · 2026-12-06</p>
     <h1>Privacy policy</h1>
     <div>
       <p class="lede">Plain Notes runs no server. The developers never receive or see your notes or personal information.</p>
@@ -16,7 +16,7 @@
       <p>Notes and attachments are stored on each of your devices: on a computer, in a folder you choose (with a working copy in the browser's storage for this site); on a phone, inside the browser's storage for this site; and, if you turn on Google Drive sync, in a "Plain Notes" folder in your own Google Drive, as ordinary files named after your notes. The website only serves the app's files; it receives no notes. The optional Chrome extension passes text you select only to the Plain Notes app page on your device.</p>
       <h2>Google user data</h2>
       <p>Google Drive sync requests only the <code>https://www.googleapis.com/auth/drive.file</code> scope. With it, Plain Notes can create, read, change and delete only the "Plain Notes" folder and files it created; it cannot see anything else in your Drive. This data moves only between your devices and your Google Drive. It is never transferred, shared or sold to the developers or third parties, and is not used for advertising or AI training. Plain Notes' use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
-      <p>The app keeps its Google access token (valid about an hour) in memory only and stores no long-lived Google credentials.</p>
+      <p>The app keeps its current Google access token (valid about an hour, for the Plain Notes folder only) in this site's browser storage on your device until it expires, so reopening the app does not ask Google again. It stores no long-lived Google credentials, and Disconnect removes the token.</p>
       <h2>What is not collected</h2>
       <p>No account sign-up, analytics, tracking, advertising, usage statistics or crash reporting.</p>
       <h2>Deletion</h2>

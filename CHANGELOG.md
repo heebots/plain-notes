@@ -3,6 +3,7 @@
 ## 0.5.0-alpha.27
 
 - **Back stays inside Plain Notes on phones and tablets.** The Back button now closes an open window (Settings, Sync, Export…) first, then goes from a note or the menu to the list. At the list, it asks you to press Back again within two seconds before leaving, instead of leaving at once.
+- **Privacy policy updated** to say that the Google access token (about an hour, Plain Notes folder only) is kept in the browser's storage until it expires, as of 0.5.0-alpha.26.
 
 ## 0.5.0-alpha.26
 
