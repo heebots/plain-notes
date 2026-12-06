@@ -100,7 +100,7 @@
  "driveFolderHelp": "اربط Google Drive الخاص بك لاستخدام الملاحظات نفسها على أجهزتك الأخرى. تُحفظ في مجلد «Plain Notes»، ولا يرى Plain Notes أي شيء آخر في Drive. بعد ذلك تعمل المزامنة تلقائيًا.",
  "driveHelpFolder": "تُحفظ ملاحظاتك في مجلد «Plain Notes» في Google Drive الخاص بك.",
  "driveHelpPrivacy": "يرى Plain Notes ذلك المجلد فقط، ولا شيء غيره في Drive.",
- "driveHelpAuto": "تعمل المزامنة تلقائيًا: بعد ثوانٍ من التعديل، وكل دقيقة.",
+ "driveHelpAuto": "تعمل المزامنة تلقائيًا: بعد ثوانٍ من التعديل، وأثناء فتح Plain Notes كل دقيقة عند الاستخدام أو كل 5 دقائق عند الخمول.",
  "driveHelpOffline": "يحتفظ كل جهاز بكل الملاحظات ويعمل دون اتصال. إذا عُدّلت ملاحظة في مكانين، تُحفظ النسختان.",
  "driveConnect": "ربط Google Drive",
  "driveManage": "إدارة المزامنة",

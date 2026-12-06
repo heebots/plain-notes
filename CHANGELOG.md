@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.24
+
+- **Fewer checks with Drive when idle.** While Plain Notes is open, it checks for changes from other devices every minute for ten minutes after activity (an edit here, or changes arriving from another device), then every five minutes. Edits still sync a few seconds after they are made; opening the app, returning to its window and coming back online check at once; a hidden window does not check. An idle check is one small request (about 1.5 KB).
+
 ## 0.5.0-alpha.23
 
 - **"Use it as an app" moves to the bottom of Settings** and shows how to install right away: one line of what it does, then one line each for Chrome, Edge, Android, iPhone and iPad, and Safari on a Mac. Where the browser offers one-click install, the **Install as an app** button appears too. Once installed, it just says so.

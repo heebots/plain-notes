@@ -100,7 +100,7 @@
  "driveFolderHelp": "Połącz własny Dysk Google, aby używać tych samych notatek na innych urządzeniach. Są tam w folderze „Plain Notes”, a Plain Notes nie widzi niczego innego na Twoim Dysku. Potem synchronizacja działa sama.",
  "driveHelpFolder": "Twoje notatki są w folderze „Plain Notes” na Twoim Dysku Google.",
  "driveHelpPrivacy": "Plain Notes widzi tylko ten folder, nic innego na Twoim Dysku.",
- "driveHelpAuto": "Synchronizacja działa sama: kilka sekund po edycji i co minutę.",
+ "driveHelpAuto": "Synchronizacja działa sama: kilka sekund po edycji, a gdy Plain Notes jest otwarty — co minutę podczas używania lub co 5 minut w bezczynności.",
  "driveHelpOffline": "Każde urządzenie ma wszystkie notatki i działa offline. Jeśli notatka zostanie zmieniona w dwóch miejscach, obie wersje zostaną zachowane.",
  "driveConnect": "Połącz Dysk Google",
  "driveManage": "Zarządzaj synchronizacją",

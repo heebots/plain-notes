@@ -100,7 +100,7 @@
  "driveFolderHelp": "连接你自己的 Google 云端硬盘，即可在其他设备上使用同样的笔记。笔记保存在“Plain Notes”文件夹中，Plain Notes 看不到云端硬盘中的其他内容。之后会自动同步。",
  "driveHelpFolder": "你的笔记保存在 Google 云端硬盘的“Plain Notes”文件夹中。",
  "driveHelpPrivacy": "Plain Notes 只能看到这个文件夹，看不到云端硬盘中的其他内容。",
- "driveHelpAuto": "同步会自动进行：编辑后几秒钟内，以及每分钟一次。",
+ "driveHelpAuto": "同步会自动进行：编辑后几秒内，以及在 Plain Notes 打开期间，使用时每分钟、闲置时每 5 分钟检查一次。",
  "driveHelpOffline": "每台设备都保存全部笔记，离线也能使用。如果同一条笔记在两处被编辑，两个版本都会保留。",
  "driveConnect": "连接 Google 云端硬盘",
  "driveManage": "管理同步",

@@ -100,7 +100,7 @@
  "driveFolderHelp": "Koppel je eigen Google Drive om dezelfde notities op je andere apparaten te gebruiken. Ze staan daar in een map ‘Plain Notes’ en Plain Notes ziet verder niets in je Drive. Daarna synchroniseert het vanzelf.",
  "driveHelpFolder": "Je notities staan in een map ‘Plain Notes’ in je Google Drive.",
  "driveHelpPrivacy": "Plain Notes ziet alleen die map, verder niets in je Drive.",
- "driveHelpAuto": "Synchroniseren gaat vanzelf: een paar seconden na een wijziging en elke minuut.",
+ "driveHelpAuto": "Synchroniseren gaat vanzelf: een paar seconden na een wijziging en, zolang Plain Notes open is, elke minuut tijdens gebruik of elke 5 minuten als het stil is.",
  "driveHelpOffline": "Elk apparaat heeft alle notities en werkt offline. Wordt een notitie op twee plekken bewerkt, dan blijven beide versies bewaard.",
  "driveConnect": "Google Drive koppelen",
  "driveManage": "Synchronisatie beheren",

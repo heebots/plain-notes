@@ -114,7 +114,7 @@ export const strings = {
     driveFolderHelp: '내 Google Drive를 연결하면 다른 기기에서도 같은 노트를 쓸 수 있습니다. 노트는 Drive의 "Plain Notes" 폴더에 보관되고, Plain Notes는 그 폴더 외에는 볼 수 없습니다. 연결 후에는 동기화가 저절로 진행됩니다.',
     driveHelpFolder: '노트는 내 Google Drive의 "Plain Notes" 폴더에 보관됩니다.',
     driveHelpPrivacy: 'Plain Notes는 그 폴더만 볼 수 있고, Drive의 다른 파일은 볼 수 없습니다.',
-    driveHelpAuto: '동기화는 저절로 됩니다. 편집하면 몇 초 안에, 그 외에는 1분마다.',
+    driveHelpAuto: '동기화는 저절로 됩니다. 편집하면 몇 초 안에, 앱이 열려 있는 동안은 사용 중이면 1분마다, 가만히 있으면 5분마다 확인합니다.',
     driveHelpOffline: '각 기기에 모든 노트가 있어 오프라인에서도 쓸 수 있습니다. 같은 노트를 두 곳에서 고치면 두 버전 모두 남습니다.',
     
     driveConnect: 'Google Drive 연결', driveManage: '동기화 관리', driveSyncNow: '지금 동기화', driveDisconnect: '연결 해제',
@@ -178,7 +178,7 @@ export const strings = {
     driveFolderHelp: 'Connect your own Google Drive to use the same notes on your other devices. They are kept in a "Plain Notes" folder there, and Plain Notes cannot see anything else in your Drive. Sync then runs on its own.',
     driveHelpFolder: 'Your notes are kept in a "Plain Notes" folder in your Google Drive.',
     driveHelpPrivacy: 'Plain Notes can see only that folder, nothing else in your Drive.',
-    driveHelpAuto: 'Sync runs on its own: a few seconds after you edit, and every minute.',
+    driveHelpAuto: 'Sync runs on its own: a few seconds after you edit, and while Plain Notes is open, every minute when in use or every 5 minutes when idle.',
     driveHelpOffline: 'Each device keeps all notes and works offline. If a note is edited in two places, both versions are kept.',
     
     driveConnect: 'Connect Google Drive', driveManage: 'Manage sync', driveSyncNow: 'Sync now', driveDisconnect: 'Disconnect',

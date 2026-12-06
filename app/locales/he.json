@@ -100,7 +100,7 @@
  "driveFolderHelp": "חברו את ה-Google Drive שלכם כדי להשתמש באותם פתקים במכשירים האחרים. הם נשמרים בתיקייה „Plain Notes”, ו-Plain Notes לא רואה שום דבר אחר ב-Drive שלכם. מכאן הסנכרון פועל לבד.",
  "driveHelpFolder": "הפתקים שלכם נשמרים בתיקייה „Plain Notes” ב-Google Drive שלכם.",
  "driveHelpPrivacy": "Plain Notes רואה רק את התיקייה הזו, ושום דבר אחר ב-Drive שלכם.",
- "driveHelpAuto": "הסנכרון פועל לבד: כמה שניות אחרי עריכה, ובכל דקה.",
+ "driveHelpAuto": "הסנכרון פועל לבד: כמה שניות אחרי עריכה, וכל עוד Plain Notes פתוח — כל דקה בזמן שימוש או כל 5 דקות במצב מנוחה.",
  "driveHelpOffline": "בכל מכשיר נמצאים כל הפתקים, והוא עובד גם בלי חיבור. אם פתק נערך בשני מקומות, שתי הגרסאות נשמרות.",
  "driveConnect": "חיבור Google Drive",
  "driveManage": "ניהול הסנכרון",

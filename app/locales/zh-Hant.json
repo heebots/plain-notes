@@ -100,7 +100,7 @@
  "driveFolderHelp": "連結你自己的 Google 雲端硬碟，就能在其他裝置上使用同樣的筆記。筆記存放在「Plain Notes」資料夾中，Plain Notes 看不到雲端硬碟裡的其他內容。之後會自動同步。",
  "driveHelpFolder": "你的筆記存放在 Google 雲端硬碟的「Plain Notes」資料夾中。",
  "driveHelpPrivacy": "Plain Notes 只能看到這個資料夾，看不到雲端硬碟裡的其他內容。",
- "driveHelpAuto": "同步會自動進行：編輯後幾秒內，以及每分鐘一次。",
+ "driveHelpAuto": "同步會自動進行：編輯後幾秒內，以及在 Plain Notes 開啟期間，使用時每分鐘、閒置時每 5 分鐘檢查一次。",
  "driveHelpOffline": "每個裝置都保有全部筆記，離線也能使用。如果同一則筆記在兩處被編輯，兩個版本都會保留。",
  "driveConnect": "連結 Google 雲端硬碟",
  "driveManage": "管理同步",

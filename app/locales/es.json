@@ -100,7 +100,7 @@
  "driveFolderHelp": "Conecta tu propio Google Drive para usar las mismas notas en tus otros dispositivos. Se guardan en una carpeta «Plain Notes» y Plain Notes no puede ver nada más de tu Drive. Después, la sincronización funciona sola.",
  "driveHelpFolder": "Tus notas se guardan en una carpeta «Plain Notes» de tu Google Drive.",
  "driveHelpPrivacy": "Plain Notes solo puede ver esa carpeta, nada más de tu Drive.",
- "driveHelpAuto": "La sincronización funciona sola: unos segundos después de editar y cada minuto.",
+ "driveHelpAuto": "La sincronización funciona sola: unos segundos después de editar y, mientras Plain Notes está abierto, cada minuto si lo estás usando o cada 5 minutos si está inactivo.",
  "driveHelpOffline": "Cada dispositivo guarda todas las notas y funciona sin conexión. Si una nota se edita en dos lugares, se conservan ambas versiones.",
  "driveConnect": "Conectar Google Drive",
  "driveManage": "Gestionar sincronización",

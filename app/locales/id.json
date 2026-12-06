@@ -100,7 +100,7 @@
  "driveFolderHelp": "Hubungkan Google Drive Anda sendiri untuk memakai catatan yang sama di perangkat lain. Catatan disimpan di folder “Plain Notes”, dan Plain Notes tidak dapat melihat apa pun lainnya di Drive Anda. Setelah itu sinkronisasi berjalan sendiri.",
  "driveHelpFolder": "Catatan Anda disimpan di folder “Plain Notes” di Google Drive Anda.",
  "driveHelpPrivacy": "Plain Notes hanya melihat folder itu, tidak ada yang lain di Drive Anda.",
- "driveHelpAuto": "Sinkronisasi berjalan sendiri: beberapa detik setelah Anda mengedit, dan setiap menit.",
+ "driveHelpAuto": "Sinkronisasi berjalan sendiri: beberapa detik setelah Anda mengedit, dan selama Plain Notes terbuka, setiap menit saat dipakai atau setiap 5 menit saat diam.",
  "driveHelpOffline": "Setiap perangkat menyimpan semua catatan dan bisa dipakai offline. Jika catatan diedit di dua tempat, kedua versi disimpan.",
  "driveConnect": "Hubungkan Google Drive",
  "driveManage": "Kelola sinkronisasi",
