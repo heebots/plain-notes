@@ -251,5 +251,7 @@
  "folderWorkMove": "正在把筆記移到新資料夾… {n}。請不要關閉此視窗。",
  "folderWorkWrite": "正在把筆記儲存到資料夾… {n}。請不要關閉此視窗。",
  "folderWorkRelease": "正在把附件取回此瀏覽器… {n}。請不要關閉此視窗。",
- "folderStopped": "已停止儲存到資料夾。筆記重新保存在此瀏覽器中，資料夾中的檔案維持不變。"
+ "folderStopped": "已停止儲存到資料夾。筆記重新保存在此瀏覽器中，資料夾中的檔案維持不變。",
+ "syncCountNotes": "筆記 {n}",
+ "syncCountFiles": "附件 {n}"
 }

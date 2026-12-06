@@ -27,6 +27,8 @@ const $ = id => /** @type {Id extends keyof Controls ? Controls[Id] : HTMLElemen
 let attachmentTarget = null;
 let selectedImage = null;
 let checkingCloud = false;
+/** Changes arrived while a dialog was open or a note was being edited: show them afterwards. */
+let cloudPending = false;
 let browserDraft = '';
 const dark = matchMedia('(prefers-color-scheme: dark)');
 // Preferences live in the on-device backend and are handed to the page at start-up.
@@ -795,8 +797,10 @@ async function refresh() {
   return all;
 }
 async function checkCloudUpdates(force = false) {
-  if (!force || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
-      document.hidden || document.querySelector('dialog[open]')) return;
+  if (!force) return;
+  if (checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
+      document.hidden || document.querySelector('dialog[open]')) { cloudPending = true; return; }
+  cloudPending = false;
   checkingCloud = true;
   try {
     const current = active;
@@ -1823,11 +1827,19 @@ function syncAgo(iso) {
   if (minutes < 60) return t('timeMinutes', minutes);
   return new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(iso));
 }
+/** How far a sync has come, as notes and attachments (the numbers Settings shows), or as files. */
+function syncCount(progress) {
+  if (!(progress?.total > 20)) return '';
+  const number = n => n.toLocaleString(language);
+  const part = (key, step) => step?.total ? t(key, number(step.done) + ' / ' + number(step.total)) : '';
+  const split = [part('syncCountNotes', progress.notes), part('syncCountFiles', progress.files)].filter(Boolean).join(' · ');
+  return split || number(progress.done) + ' / ' + number(progress.total);
+}
 function driveText(state) {
   if (!state.configured) return t('driveNotConfigured');
   if (!state.connected) return state.vaultGone ? t('driveVaultGone') : /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
   if (state.syncing) {
-    const progress = state.progress && state.progress.total > 20 ? tx('driveProgress', state.progress.done.toLocaleString(language) + ' / ' + state.progress.total.toLocaleString(language)) : '';
+    const progress = syncCount(state.progress) ? t('syncingSuffix') + ' ' + syncCount(state.progress) : '';
     if (!state.lastSync) return t('driveFirstSync') + (progress ? ' ' + progress : '');
     return progress || t('driveSyncing');
   }
@@ -1846,7 +1858,7 @@ function showSyncBadge(state) {
   const number = n => n.toLocaleString(language);
   const count = step => step?.total ? number(step.done) + ' / ' + number(step.total) : '';
   const step = state?.deleting;
-  const syncing = state?.syncing && state.progress?.total > 20 ? t('syncingSuffix') + ' ' + count(state.progress) : t('syncingSuffix');
+  const syncing = state?.syncing && syncCount(state.progress) ? t('syncingSuffix') + ' ' + syncCount(state.progress) : t('syncingSuffix');
   const suffix = step ? (step.phase === 'download' ? t('driveDeletingDownload', count(step)) : count(step) ? t('driveDeletingFiles', count(step)) : t('driveDeleting'))
     : !state?.connected ? '' : state.syncing ? syncing : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
   $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
@@ -2168,8 +2180,18 @@ window.addEventListener('plain-notes-synced', event => {
   if (detail.downloaded || detail.deletedHere || detail.conflicts) void checkCloudUpdates(true);
   void pollDrive();
 });
+// Changes held back while editing show once the note is saved (a local read, no network).
+window.setInterval(() => { if (cloudPending) void checkCloudUpdates(true); }, 5000);
+// A dialog closed: show any changes that arrived while it was open.
+document.addEventListener('close', event => {
+  if (cloudPending && event.target instanceof HTMLDialogElement) window.setTimeout(() => void checkCloudUpdates(true), 0);
+}, true);
 window.addEventListener('focus', () => {
   if (!locked && !draggedNotes.length) void refresh().catch(failed);
+  // Another device may still be sending what was just done there: look once more shortly.
+  window.setTimeout(() => {
+    if (driveState?.connected && !driveState.syncing && document.hasFocus()) void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
+  }, 20_000);
   // Coming back to the window: catch up with other devices now rather than at the next minute.
   if (driveState?.connected && !driveState.syncing &&
       (!driveState.lastSync || Date.now() - Date.parse(driveState.lastSync) > 15_000)) {

@@ -251,5 +251,7 @@
  "folderWorkMove": "Movendo suas notas para a nova pasta… {n}. Mantenha esta janela aberta.",
  "folderWorkWrite": "Salvando suas notas na pasta… {n}. Mantenha esta janela aberta.",
  "folderWorkRelease": "Trazendo os anexos de volta para este navegador… {n}. Mantenha esta janela aberta.",
- "folderStopped": "Parou de salvar na pasta. Suas notas voltam a ficar neste navegador; os arquivos da pasta continuam onde estão."
+ "folderStopped": "Parou de salvar na pasta. Suas notas voltam a ficar neste navegador; os arquivos da pasta continuam onde estão.",
+ "syncCountNotes": "notas {n}",
+ "syncCountFiles": "anexos {n}"
 }

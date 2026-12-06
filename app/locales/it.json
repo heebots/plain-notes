@@ -251,5 +251,7 @@
  "folderWorkMove": "Spostamento delle note nella nuova cartella… {n}. Tieni aperta questa finestra.",
  "folderWorkWrite": "Salvataggio delle note nella cartella… {n}. Tieni aperta questa finestra.",
  "folderWorkRelease": "Ritorno degli allegati in questo browser… {n}. Tieni aperta questa finestra.",
- "folderStopped": "Salvataggio nella cartella interrotto. Le note sono di nuovo conservate in questo browser; i file nella cartella restano dove sono."
+ "folderStopped": "Salvataggio nella cartella interrotto. Le note sono di nuovo conservate in questo browser; i file nella cartella restano dove sono.",
+ "syncCountNotes": "note {n}",
+ "syncCountFiles": "allegati {n}"
 }

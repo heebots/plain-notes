@@ -251,5 +251,7 @@
  "folderWorkMove": "正在把笔记移到新文件夹… {n}。请不要关闭此窗口。",
  "folderWorkWrite": "正在把笔记保存到文件夹… {n}。请不要关闭此窗口。",
  "folderWorkRelease": "正在把附件取回此浏览器… {n}。请不要关闭此窗口。",
- "folderStopped": "已停止保存到文件夹。笔记重新保存在此浏览器中，文件夹中的文件保持不变。"
+ "folderStopped": "已停止保存到文件夹。笔记重新保存在此浏览器中，文件夹中的文件保持不变。",
+ "syncCountNotes": "笔记 {n}",
+ "syncCountFiles": "附件 {n}"
 }

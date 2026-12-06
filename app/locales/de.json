@@ -251,5 +251,7 @@
  "folderWorkMove": "Deine Notizen werden in den neuen Ordner verschoben … {n}. Lass dieses Fenster offen.",
  "folderWorkWrite": "Deine Notizen werden im Ordner gespeichert … {n}. Lass dieses Fenster offen.",
  "folderWorkRelease": "Anhänge werden zurück in diesen Browser geholt … {n}. Lass dieses Fenster offen.",
- "folderStopped": "Das Speichern im Ordner wurde beendet. Deine Notizen liegen wieder in diesem Browser; die Dateien im Ordner bleiben, wo sie sind."
+ "folderStopped": "Das Speichern im Ordner wurde beendet. Deine Notizen liegen wieder in diesem Browser; die Dateien im Ordner bleiben, wo sie sind.",
+ "syncCountNotes": "Notizen {n}",
+ "syncCountFiles": "Anhänge {n}"
 }

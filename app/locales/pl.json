@@ -251,5 +251,7 @@
  "folderWorkMove": "Przenoszenie notatek do nowego folderu… {n}. Nie zamykaj tego okna.",
  "folderWorkWrite": "Zapisywanie notatek w folderze… {n}. Nie zamykaj tego okna.",
  "folderWorkRelease": "Przywracanie załączników do tej przeglądarki… {n}. Nie zamykaj tego okna.",
- "folderStopped": "Zatrzymano zapisywanie w folderze. Notatki znów są przechowywane w tej przeglądarce; pliki w folderze zostają na miejscu."
+ "folderStopped": "Zatrzymano zapisywanie w folderze. Notatki znów są przechowywane w tej przeglądarce; pliki w folderze zostają na miejscu.",
+ "syncCountNotes": "notatki {n}",
+ "syncCountFiles": "załączniki {n}"
 }

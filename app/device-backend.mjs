@@ -487,7 +487,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       // With a notes folder, every attachment is kept there; otherwise it follows the setting.
       const keepAttachments = (await storage.meta('preferences'))?.keepAttachments === 'on' || mirror.chosen;
       lastCheck = Date.now();
-      status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total) => { progress = {done, total}; }})};
+      status = {lastSync: now(), lastError: '', summary: await syncOnce(syncStore, drive(), {device, keepAttachments, progress: (done, total, parts) => { progress = {done, total, ...parts}; }})};
       // Changes from another device count as activity: more may follow soon.
       const summary = status.summary || {};
       if (summary.downloaded || summary.deletedHere || summary.conflicts) lastActivity = Date.now();
@@ -557,7 +557,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   // Notes kept in Trash past the retention period are removed while the app stays open too,
   // not only at start-up; the removal then reaches the other devices through Drive.
   setInterval(() => void vault.purgeExpiredTrash().then(touch).catch(() => null), 60 * 60_000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lastActivity = Date.now(); void sync(); } });
   await vault.purgeExpiredTrash();
 
   const json = (value, status = 200) => new Response(JSON.stringify(value), {status, headers: {
@@ -634,6 +634,8 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (p === '/api/sync/run' && method === 'POST') {
       // "Sync now" is a click, so a sign-in prompt the browser would block otherwise can open here.
       if (tokens && !accessToken && await connected()) accessToken = await tokens.request(true).catch(() => '');
+      // Someone is looking at the app (Sync now, or back at its window): check every minute for a while.
+      lastActivity = Date.now();
       return json(await sync());
     }
     if (p === '/api/attachments/release' && method === 'POST') {

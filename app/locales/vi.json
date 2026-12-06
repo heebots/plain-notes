@@ -251,5 +251,7 @@
  "folderWorkMove": "Đang chuyển ghi chú sang thư mục mới… {n}. Hãy giữ cửa sổ này mở.",
  "folderWorkWrite": "Đang lưu ghi chú vào thư mục… {n}. Hãy giữ cửa sổ này mở.",
  "folderWorkRelease": "Đang đưa tệp đính kèm trở lại trình duyệt này… {n}. Hãy giữ cửa sổ này mở.",
- "folderStopped": "Đã ngừng lưu vào thư mục. Ghi chú lại được giữ trong trình duyệt này; các tệp trong thư mục vẫn ở nguyên chỗ."
+ "folderStopped": "Đã ngừng lưu vào thư mục. Ghi chú lại được giữ trong trình duyệt này; các tệp trong thư mục vẫn ở nguyên chỗ.",
+ "syncCountNotes": "ghi chú {n}",
+ "syncCountFiles": "tệp đính kèm {n}"
 }
