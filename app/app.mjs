@@ -19,7 +19,7 @@ import { webLink } from './rich-format.mjs';
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
  * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, folderDialog: HTMLDialogElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
- * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement
+ * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement, folderChoose: HTMLButtonElement, folderChange: HTMLButtonElement, folderStop: HTMLButtonElement
  * }} Controls
  */
 /** @template {string} Id @param {Id} id @returns {Id extends keyof Controls ? Controls[Id] : HTMLElement} */
@@ -88,7 +88,7 @@ function size(bytes) {
   const [unit, value] = bytes >= 1e9 ? ['gigabyte', bytes / 1e9] : bytes >= 1e6 ? ['megabyte', bytes / 1e6] : ['kilobyte', Math.max(bytes, 1000) / 1e3];
   return new Intl.NumberFormat(language, {style: 'unit', unit, maximumFractionDigits: value < 10 ? 1 : 0}).format(value);
 }
-const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : new Intl.NumberFormat(language).format(n));
+const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : typeof n === 'string' ? n : new Intl.NumberFormat(language).format(n));
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
   const text = t('failed') + ' · ' + error.message;
@@ -1127,6 +1127,16 @@ async function importSelection(files, isFolder = false) {
   await idle();
   await run(async () => {
     explain('importing');
+    // How far the import has come, in the message line.
+    const watch = setInterval(async () => {
+      const step = (await api('sync').catch(() => null))?.importing;
+      if (step?.total) $('message').textContent = t('importing') + ' ' + step.done.toLocaleString(language) + ' / ' + step.total.toLocaleString(language);
+    }, 700);
+    try { await importBatches(files, isFolder); } finally { clearInterval(watch); }
+  });
+}
+async function importBatches(files, isFolder) {
+  {
     const notebooks = files.filter(file => /\.enex$/i.test(file.name));
     const remaining = files.filter(file => !/\.enex$/i.test(file.name));
     // Keep companion files together, but send each self-contained ENEX independently.
@@ -1154,7 +1164,7 @@ async function importSelection(files, isFolder = false) {
     const result = !imported && folders ? t('importedFolders', folders) : t('imported', imported);
     const notes = [unchanged && t('importUnchanged', unchanged), missing && t('importMissing', missing)].filter(Boolean);
     $('message').textContent = [result, ...notes, ...errors].join(' · ');
-  });
+  }
 }
 
 $('new').onclick = $('emptyNew').onclick = $('mobileNew').onclick = () => void newNote();
@@ -1757,13 +1767,45 @@ $('welcomeFolder').onclick = async () => {
     showWelcomeStorage();
   });
 };
+// Moving notes between folders, writing them all to a new one, or stopping can take a while
+// with many files. It runs beside the app (Settings and the notes stay usable), shows how far
+// it has come, and waits for a sync that is under way; sync waits for it in turn.
+let folderBusy = false;
+const folderButtons = /** @type {const} */ (['folderChoose', 'folderChange', 'folderStop']);
+async function folderAction(task) {
+  if (folderBusy) return;
+  if (folderApi.status().syncing) { $('message').textContent = t('folderWaitSync'); return; }
+  folderBusy = true;
+  for (const id of folderButtons) $(id).disabled = true;
+  $('driveSyncNow').disabled = true;
+  const stay = event => { event.preventDefault(); event.returnValue = ''; };
+  addEventListener('beforeunload', stay);
+  const watch = setInterval(() => {
+    const work = folderApi.status().work;
+    if (!work) return;
+    const count = work.total ? work.done.toLocaleString(language) + ' / ' + work.total.toLocaleString(language) : '';
+    $('message').textContent = t(work.phase === 'move' ? 'folderWorkMove' : work.phase === 'release' ? 'folderWorkRelease' : 'folderWorkWrite', count);
+  }, 500);
+  try { await task(); } catch (error) { failed(error); }
+  finally {
+    clearInterval(watch);
+    removeEventListener('beforeunload', stay);
+    folderBusy = false;
+    for (const id of folderButtons) $(id).disabled = false;
+    $('driveSyncNow').disabled = false;
+    showStorageWhere();
+    showFolderNotice();
+    if ($('settingsDialog').open) void showUsage();
+  }
+}
 for (const id of ['folderChoose', 'folderChange']) $(id).onclick = async () => {
+  if (folderBusy) return;
   const handle = await pickFolder();
-  if (handle) void run(() => useFolder(handle));
+  if (handle) void folderAction(() => useFolder(handle));
 };
 $('folderStop').onclick = () => {
-  if (!window.confirm(t('folderStopConfirm'))) return;
-  void run(async () => { await folderApi.stop(); showStorageWhere(); showFolderNotice(); void showUsage(); });
+  if (folderBusy || !window.confirm(t('folderStopConfirm'))) return;
+  void folderAction(async () => { await folderApi.stop(); explain('folderStopped'); });
 };
 $('folderAllow').onclick = () => void run(async () => {
   if (await folderApi.allow()) { showFolderNotice(); showStorageWhere(); }
@@ -1845,6 +1887,8 @@ function showDrive(state) {
   $('driveConnect').hidden = connected;
   $('driveConnect').disabled = !state.configured;
   $('driveSyncNow').hidden = !connected;
+  // While notes move between folders, sync waits.
+  $('driveSyncNow').disabled = Boolean(folderApi?.status?.().work);
   $('driveSyncNow').disabled = Boolean(state.syncing);
   $('driveDisconnect').hidden = !connected;
   $('driveDeleteSynced').hidden = !connected;

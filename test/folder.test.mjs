@@ -116,7 +116,11 @@ test('changing folders moves the notes and removes Plain Notes files from the ol
   // Files the person put in the old folder themselves.
   await folderStore(before).write('my list.txt', bytes('mine'));
   await folderStore(before).write('Travel/tickets.pdf', bytes('pdf'));
+  const steps = [];
+  pc.mirror.onProgress((done, total) => steps.push([done, total]));
   assert.deepEqual(await pc.mirror.moveTo(folderStore(after)), {left: 0});
+  pc.mirror.onProgress(null);
+  assert.ok(steps.length > 0 && steps.at(-1)[0] === steps.at(-1)[1], 'the move reports how far it has come: ' + JSON.stringify(steps));
   await pc.mirror.settle();
   assert.deepEqual(after.tree(), ['Attachments/', 'Attachments/beach.jpg', 'Empty/', 'Travel/', 'Travel/Trip.md']);
   assert.deepEqual(before.tree(), ['Travel/', 'Travel/tickets.pdf', 'my list.txt'], 'only the person\'s own files stay');

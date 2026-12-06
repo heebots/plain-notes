@@ -248,8 +248,10 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
   return {
     notes, list, get, trashSnapshot, load, unload,
     folders: () => [...folders].sort((a, b) => a.localeCompare(b)),
-    async create(input = {}) {
-      return commit(normalize({...input, parentRevision: undefined, deleted: false}, crypto.randomUUID()));
+    /** @param {any} input @param {{keepId?: string}} [options] keepId: a restored note keeps its id when it is free */
+    async create(input = {}, {keepId} = {}) {
+      const id = keepId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(keepId) && !notes.has(keepId) ? keepId : crypto.randomUUID();
+      return commit(normalize({...input, parentRevision: undefined, deleted: false}, id));
     },
     async update(id, patch, revision) {
       const previous = get(id);
@@ -505,10 +507,16 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   /** @param {boolean} [afterEdit] an edit during a running sync needs one more pass; other triggers just join it */
   /** Deleting the Drive copy: {phase: 'download' | 'delete', done, total}, for the progress line. */
   let deleting = null;
+  /** An import under way: notes saved so far, of how many, for the message line. */
+  let importing = null;
+  /** Folder work under way (moving, writing everything, stopping): {phase, done, total}. */
+  /** @type {{phase: string, done: number, total: number} | null} */
+  let folderWork = null;
   async function sync(afterEdit = false) {
     if (!tokens || !(await connected())) return status;
-    // While the Drive copy is being deleted, a sync would upload the notes again.
-    if (deleting) return status;
+    // While the Drive copy is being deleted, a sync would upload the notes again; while files
+    // move between folders, a sync waits too.
+    if (deleting || folderWork) return status;
     if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
       try {
@@ -614,7 +622,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     }
     if (p === '/api/sync' && method === 'GET') {
       const driveUsage = (await storage.meta('syncState'))?.driveUsage || null;
-      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, driveUsage, progress: running ? progress : null, deleting});
+      return json({configured: Boolean(tokens), connected: await connected(), syncing: Boolean(running), ...status, driveUsage, progress: running ? progress : null, deleting, importing});
     }
     if (p === '/api/sync/connect' && method === 'POST') {
       if (!tokens) throw problem(409, 'Google sign-in is not available in this build.');
@@ -687,14 +695,20 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (p === '/api/import-batch' && method === 'POST') {
       const bytes = new Uint8Array(await new Response(init.body).arrayBuffer());
       const {importIntoVault, readBatch} = await exchange();
-      const result = await importIntoVault(vault, readBatch(bytes), url.searchParams.get('notebooks') === '1');
-      touch();
-      return json(result, 201);
+      importing = {done: 0, total: 0};
+      try {
+        const result = await importIntoVault(vault, readBatch(bytes), url.searchParams.get('notebooks') === '1', (done, total) => { importing = {done, total}; });
+        touch();
+        return json(result, 201);
+      } finally { importing = null; }
     }
     if (p === '/api/restore-backup' && method === 'POST') {
       // The File itself, read piece by piece: a backup of any size.
       if (!(init.body instanceof Blob)) throw problem(400, 'Choose a backup file');
-      const result = await (await exchange()).restoreBackup(vault, init.body);
+      importing = {done: 0, total: 0};
+      let result;
+      try { result = await (await exchange()).restoreBackup(vault, init.body, (done, total) => { importing = {done, total}; }); }
+      finally { importing = null; }
       touch();
       return json(result, 201);
     }
@@ -720,33 +734,55 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   void sync();
   // The notes folder on a computer. The page calls these directly: a folder handle cannot travel
   // through the /api routes.
+  /** Long folder work: sync waits for it (and it for a sync already running), with progress. */
+  async function folderTask(phase, task) {
+    if (folderWork) throw problem(409, 'Plain Notes is still working on the folder. Try again when it is done.');
+    folderWork = {phase, done: 0, total: 0};
+    mirror.onProgress((done, total) => { if (folderWork) folderWork = {...folderWork, done, total}; });
+    try {
+      if (running) await running;
+      return await task();
+    } finally {
+      folderWork = null;
+      mirror.onProgress(null);
+    }
+  }
   const folder = {
     supported: typeof (/** @type {any} */ (globalThis).showDirectoryPicker) === 'function' && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
-    status: () => ({chosen: mirror.chosen, name: mirror.name, ready: mirror.ready}),
+    status: () => ({chosen: mirror.chosen, name: mirror.name, ready: mirror.ready, work: folderWork ? {...folderWork} : null, syncing: Boolean(running)}),
     /** Use a folder the person picked. Returns how many notes in it could be brought back. */
     async choose(handle) {
-      const store = folderStore(handle);
-      const moved = mirror.chosen ? await mirror.moveTo(store) : null;
-      if (!moved) await mirror.use(store);
-      await storage.meta('folderHandle', handle);
-      return {restorable: await mirror.restorable(), moved: Boolean(moved), left: moved?.left || 0};
+      return folderTask(mirror.chosen ? 'move' : 'write', async () => {
+        const store = folderStore(handle);
+        const moved = mirror.chosen ? await mirror.moveTo(store) : null;
+        if (!moved) await mirror.use(store);
+        await storage.meta('folderHandle', handle);
+        return {restorable: await mirror.restorable(), moved: Boolean(moved), left: moved?.left || 0};
+      });
     },
     /** After choosing: optionally bring notes back from the folder, then write everything to it. */
     async start({restore = false} = {}) {
-      let restored = 0;
-      if (restore) {
-        restored = await mirror.restore();
-        for (const name of await mirror.folderNames()) if (!vault.folders().includes(name)) await vault.createFolder(name).catch(() => null);
-        touch();
-      }
-      // Files Plain Notes wrote here before are its own again, not written twice.
-      await mirror.adopt();
-      await mirror.reconcile();
+      const result = await folderTask('write', async () => {
+        let restored = 0;
+        if (restore) {
+          restored = await mirror.restore();
+          for (const name of await mirror.folderNames()) if (!vault.folders().includes(name)) await vault.createFolder(name).catch(() => null);
+          touch();
+        }
+        // Files Plain Notes wrote here before are its own again, not written twice.
+        await mirror.adopt();
+        await mirror.reconcile();
+        return {restored};
+      });
       void sync();
-      return {restored};
+      return result;
     },
     async allow() { const ok = await mirror.allow(); if (ok) void sync(); return ok; },
-    async stop() { await mirror.settle(); await mirror.release(); await storage.meta('folderHandle', null); },
+    async stop() {
+      await folderTask('release', async () => { await mirror.settle(); await mirror.release(); await storage.meta('folderHandle', null); });
+      void sync();
+    },
   };
+
   return {vault, storage, sync, folder, preferences: await storage.meta('preferences') || {}};
 }

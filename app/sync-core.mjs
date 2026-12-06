@@ -68,7 +68,7 @@ const layoutFromState = saved => ({...saved, folders: new Map(Object.entries(sav
  *   keepAttachments: download every attachment instead of leaving placeholders
  */
 export async function syncOnce(store, drive, options = {}) {
-  const {device = 'device', log = () => {}, progress = () => {}, parallel = 4, keepAttachments = false, full = false} = options;
+  const {device = 'device', log = () => {}, progress = () => {}, parallel = 6, keepAttachments = false, full = false} = options;
   const state = (await store.loadState()) || {};
   /** @type {Record<string, {local: string, md5: string, id: string, folder?: string}>} */
   let base = state.base || {};

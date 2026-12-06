@@ -246,5 +246,10 @@
  "installWayEdge": "Edge：選單 … →「應用程式」→「將此網站安裝為應用程式」",
  "installWayAndroid": "Android（Chrome）：選單 ⋮ →「新增至主畫面」→「安裝」",
  "installWayIos": "iPhone 和 iPad（Safari）：分享 →「加入主畫面」",
- "installWaySafari": "Mac 上的 Safari：「檔案」→「加入 Dock」"
+ "installWaySafari": "Mac 上的 Safari：「檔案」→「加入 Dock」",
+ "folderWaitSync": "正在同步，完成後再變更資料夾。",
+ "folderWorkMove": "正在把筆記移到新資料夾… {n}。請不要關閉此視窗。",
+ "folderWorkWrite": "正在把筆記儲存到資料夾… {n}。請不要關閉此視窗。",
+ "folderWorkRelease": "正在把附件取回此瀏覽器… {n}。請不要關閉此視窗。",
+ "folderStopped": "已停止儲存到資料夾。筆記重新保存在此瀏覽器中，資料夾中的檔案維持不變。"
 }

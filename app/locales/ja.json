@@ -246,5 +246,10 @@
  "installWayEdge": "Edge：メニュー … →［アプリ］→［このサイトをアプリとしてインストール］",
  "installWayAndroid": "Android（Chrome）：メニュー ⋮ →［ホーム画面に追加］→［インストール］",
  "installWayIos": "iPhone・iPad（Safari）：共有 →［ホーム画面に追加］",
- "installWaySafari": "Mac の Safari：［ファイル］→［Dock に追加］"
+ "installWaySafari": "Mac の Safari：［ファイル］→［Dock に追加］",
+ "folderWaitSync": "同期中です。終わってからフォルダを変更してください。",
+ "folderWorkMove": "ノートを新しいフォルダに移動しています… {n}。このウィンドウを閉じないでください。",
+ "folderWorkWrite": "ノートをフォルダに保存しています… {n}。このウィンドウを閉じないでください。",
+ "folderWorkRelease": "添付ファイルをこのブラウザに戻しています… {n}。このウィンドウを閉じないでください。",
+ "folderStopped": "フォルダへの保存を停止しました。ノートは再びこのブラウザに保存され、フォルダ内のファイルはそのまま残ります。"
 }

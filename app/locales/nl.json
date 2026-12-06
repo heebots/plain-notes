@@ -246,5 +246,10 @@
  "installWayEdge": "Edge: menu … → Apps → Deze site als app installeren.",
  "installWayAndroid": "Android (Chrome): menu ⋮ → Toevoegen aan startscherm → Installeren.",
  "installWayIos": "iPhone en iPad (Safari): Deel → Zet op beginscherm.",
- "installWaySafari": "Safari op een Mac: Archief → Voeg toe aan Dock."
+ "installWaySafari": "Safari op een Mac: Archief → Voeg toe aan Dock.",
+ "folderWaitSync": "Er wordt gesynchroniseerd. Wijzig de map als dat klaar is.",
+ "folderWorkMove": "Je notities worden naar de nieuwe map verplaatst… {n}. Houd dit venster open.",
+ "folderWorkWrite": "Je notities worden in de map opgeslagen… {n}. Houd dit venster open.",
+ "folderWorkRelease": "Bijlagen worden teruggezet in deze browser… {n}. Houd dit venster open.",
+ "folderStopped": "Opslaan in de map is gestopt. Je notities worden weer in deze browser bewaard; de bestanden in de map blijven staan."
 }

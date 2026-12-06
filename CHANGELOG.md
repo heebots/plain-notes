@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-alpha.25
+
+- **Importing the same file again adds nothing.** Notes already in Plain Notes (same folder, title and text) are skipped and counted as unchanged, and notes restored from a backup keep their ids, so importing or restoring the same backup twice no longer makes copies.
+- **Import shows progress.** Large imports and backup restores show "Importing… n / total" in the message line.
+- **Folder work no longer locks the app.** Changing the folder, writing everything to a new folder, and **Stop using the folder** run beside the app with progress ("Moving your notes to the new folder… n / total"), so Settings and the notes stay usable. The folder buttons and **Sync now** are turned off until it finishes, closing the window asks first, and sync waits for folder work (and folder work for a sync already running), so the two never run at once.
+- **Faster sync of many files.** Sync sends and fetches six files at a time instead of four. Google Drive allows about three new files per second per account, so a first upload of a large vault still takes a while.
+
 ## 0.5.0-alpha.24
 
 - **Fewer checks with Drive when idle.** While Plain Notes is open, it checks for changes from other devices every minute for ten minutes after activity (an edit here, or changes arriving from another device), then every five minutes. Edits still sync a few seconds after they are made; opening the app, returning to its window and coming back online check at once; a hidden window does not check. An idle check is one small request (about 1.5 KB).

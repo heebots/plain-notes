@@ -246,5 +246,10 @@
  "installWayEdge": "Edge: Menü … → Apps → Diese Website als App installieren.",
  "installWayAndroid": "Android (Chrome): Menü ⋮ → Zum Startbildschirm hinzufügen → Installieren.",
  "installWayIos": "iPhone und iPad (Safari): Teilen → Zum Home-Bildschirm.",
- "installWaySafari": "Safari auf dem Mac: Ablage → Zum Dock hinzufügen."
+ "installWaySafari": "Safari auf dem Mac: Ablage → Zum Dock hinzufügen.",
+ "folderWaitSync": "Die Synchronisierung läuft. Ändere den Ordner, wenn sie fertig ist.",
+ "folderWorkMove": "Deine Notizen werden in den neuen Ordner verschoben … {n}. Lass dieses Fenster offen.",
+ "folderWorkWrite": "Deine Notizen werden im Ordner gespeichert … {n}. Lass dieses Fenster offen.",
+ "folderWorkRelease": "Anhänge werden zurück in diesen Browser geholt … {n}. Lass dieses Fenster offen.",
+ "folderStopped": "Das Speichern im Ordner wurde beendet. Deine Notizen liegen wieder in diesem Browser; die Dateien im Ordner bleiben, wo sie sind."
 }

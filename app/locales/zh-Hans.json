@@ -246,5 +246,10 @@
  "installWayEdge": "Edge：菜单 … →“应用”→“将此站点作为应用安装”",
  "installWayAndroid": "Android（Chrome）：菜单 ⋮ →“添加到主屏幕”→“安装”",
  "installWayIos": "iPhone 和 iPad（Safari）：共享 →“添加到主屏幕”",
- "installWaySafari": "Mac 上的 Safari：“文件”→“添加到程序坞”"
+ "installWaySafari": "Mac 上的 Safari：“文件”→“添加到程序坞”",
+ "folderWaitSync": "正在同步，完成后再更改文件夹。",
+ "folderWorkMove": "正在把笔记移到新文件夹… {n}。请不要关闭此窗口。",
+ "folderWorkWrite": "正在把笔记保存到文件夹… {n}。请不要关闭此窗口。",
+ "folderWorkRelease": "正在把附件取回此浏览器… {n}。请不要关闭此窗口。",
+ "folderStopped": "已停止保存到文件夹。笔记重新保存在此浏览器中，文件夹中的文件保持不变。"
 }

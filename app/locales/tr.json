@@ -246,5 +246,10 @@
  "installWayEdge": "Edge: menü … → Uygulamalar → Bu siteyi uygulama olarak yükle.",
  "installWayAndroid": "Android (Chrome): menü ⋮ → Ana ekrana ekle → Yükle.",
  "installWayIos": "iPhone ve iPad (Safari): Paylaş → Ana Ekrana Ekle.",
- "installWaySafari": "Mac’te Safari: Dosya → Dock’a Ekle."
+ "installWaySafari": "Mac’te Safari: Dosya → Dock’a Ekle.",
+ "folderWaitSync": "Eşitleme sürüyor. Bitince klasörü değiştirin.",
+ "folderWorkMove": "Notlarınız yeni klasöre taşınıyor… {n}. Bu pencereyi açık tutun.",
+ "folderWorkWrite": "Notlarınız klasöre kaydediliyor… {n}. Bu pencereyi açık tutun.",
+ "folderWorkRelease": "Ekler bu tarayıcıya geri alınıyor… {n}. Bu pencereyi açık tutun.",
+ "folderStopped": "Klasöre kaydetme durduruldu. Notlarınız yeniden bu tarayıcıda tutulur; klasördeki dosyalar yerinde kalır."
 }
