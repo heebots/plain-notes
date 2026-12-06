@@ -722,6 +722,8 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
         for (const name of await mirror.folderNames()) if (!vault.folders().includes(name)) await vault.createFolder(name).catch(() => null);
         touch();
       }
+      // Files Plain Notes wrote here before are its own again, not written twice.
+      await mirror.adopt();
       await mirror.reconcile();
       void sync();
       return {restored};
