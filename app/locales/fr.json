@@ -134,9 +134,6 @@
  "storageWhereLabel": "Où sont vos notes",
  "driveNotConnected": "Désactivée — les notes restent uniquement sur cet appareil.",
  "installApp": "L’utiliser comme une app",
- "installHelp": "Ouvre Plain Notes dans sa propre fenêtre, avec une icône sur le bureau ou l’écran d’accueil.",
- "installHelpIos": "Sur iPhone et iPad : dans Safari, touchez Partager, puis Sur l’écran d’accueil.",
- "installHelpManual": "Chrome : menu ⋮ → Caster, enregistrer et partager → Installer la page en tant qu’application. Edge : menu … → Applications → Installer ce site en tant qu’application. Android : menu ⋮ → Ajouter à l’écran d’accueil.",
  "installDone": "Plain Notes est installé comme app sur cet appareil.",
  "driveExpired": "Votre connexion Google a expiré. Choisissez Connecter Google Drive pour vous reconnecter ; vos notes sont inchangées.",
  "driveFirstSync": "Connecté. Première synchronisation en cours — cela peut prendre du temps avec beaucoup de notes.",
@@ -243,5 +240,11 @@
  "askTag": "Ajouter cette étiquette à {n} notes",
  "menuApply": "Appliquer",
  "confirmDeleteForeverMany": "Supprimer définitivement {n} notes ? Avec la synchronisation Google Drive, elles sont aussi retirées de vos autres appareils et vont dans la corbeille de Drive, où elles restent récupérables 30 jours. Sans synchronisation, c’est irréversible.",
- "skip": "Passer"
+ "skip": "Passer",
+ "installIntro": "Vous pouvez installer Plain Notes comme une application : elle s’ouvre dans sa propre fenêtre, avec une icône sur le bureau ou l’écran d’accueil. Voici comment dans chaque navigateur :",
+ "installWayChrome": "Chrome sur ordinateur : menu ⋮ → Caster, enregistrer et partager → Installer la page en tant qu’application.",
+ "installWayEdge": "Edge : menu … → Applications → Installer ce site en tant qu’application.",
+ "installWayAndroid": "Android (Chrome) : menu ⋮ → Ajouter à l’écran d’accueil → Installer.",
+ "installWayIos": "iPhone et iPad (Safari) : Partager → Sur l’écran d’accueil.",
+ "installWaySafari": "Safari sur Mac : Fichier → Ajouter au Dock."
 }

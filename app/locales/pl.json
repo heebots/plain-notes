@@ -134,9 +134,6 @@
  "storageWhereLabel": "Gdzie są Twoje notatki",
  "driveNotConnected": "Wyłączona — notatki są tylko na tym urządzeniu.",
  "installApp": "Używaj jak aplikacji",
- "installHelp": "Otwiera Plain Notes we własnym oknie, z ikoną na pulpicie lub ekranie głównym.",
- "installHelpIos": "Na iPhonie i iPadzie: w Safari stuknij Udostępnij, a potem Do ekranu początkowego.",
- "installHelpManual": "Chrome: menu ⋮ → Przesyłaj, zapisz i udostępnij → Zainstaluj stronę jako aplikację. Edge: menu … → Aplikacje → Zainstaluj tę witrynę jako aplikację. Android: menu ⋮ → Dodaj do ekranu głównego.",
  "installDone": "Plain Notes jest zainstalowane jako aplikacja na tym urządzeniu.",
  "driveExpired": "Logowanie do Google wygasło. Wybierz Połącz Dysk Google, aby połączyć ponownie; notatki się nie zmieniły.",
  "driveFirstSync": "Połączono. Trwa pierwsza synchronizacja — przy wielu notatkach może to chwilę potrwać.",
@@ -243,5 +240,11 @@
  "askTag": "Dodaj ten tag do {n} notatek",
  "menuApply": "Zastosuj",
  "confirmDeleteForeverMany": "Trwale usunąć {n} notatek? Z synchronizacją z Dyskiem Google znikną też z innych urządzeń, a na Dysku trafią do kosza, gdzie można je przywrócić przez 30 dni. Bez synchronizacji nie da się tego cofnąć.",
- "skip": "Pomiń"
+ "skip": "Pomiń",
+ "installIntro": "Plain Notes możesz zainstalować jako aplikację: otwiera się we własnym oknie, z ikoną na pulpicie lub ekranie głównym. Jak to zrobić w każdej przeglądarce:",
+ "installWayChrome": "Chrome na komputerze: menu ⋮ → Przesyłaj, zapisz i udostępnij → Zainstaluj stronę jako aplikację.",
+ "installWayEdge": "Edge: menu … → Aplikacje → Zainstaluj tę witrynę jako aplikację.",
+ "installWayAndroid": "Android (Chrome): menu ⋮ → Dodaj do ekranu głównego → Zainstaluj.",
+ "installWayIos": "iPhone i iPad (Safari): Udostępnij → Do ekranu początk.",
+ "installWaySafari": "Safari na Macu: Plik → Dodaj do Docka."
 }

@@ -134,9 +134,6 @@
  "storageWhereLabel": "笔记保存位置",
  "driveNotConnected": "关闭 — 笔记只保存在此设备上。",
  "installApp": "像应用一样使用",
- "installHelp": "在独立窗口中打开 Plain Notes，并在桌面或主屏幕上放一个图标。",
- "installHelpIos": "iPhone 和 iPad：在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。",
- "installHelpManual": "Chrome：菜单 ⋮ → 投放、保存和分享 → 将网页作为应用安装。Edge：菜单 … → 应用 → 将此站点作为应用安装。Android：菜单 ⋮ → 添加到主屏幕。",
  "installDone": "Plain Notes 已作为应用安装在此设备上。",
  "driveExpired": "你的 Google 登录已过期。请选择“连接 Google 云端硬盘”重新连接；笔记没有变化。",
  "driveFirstSync": "已连接。正在进行首次同步——笔记较多时可能需要一些时间。",
@@ -243,5 +240,11 @@
  "askTag": "为 {n} 条笔记添加此标签",
  "menuApply": "应用",
  "confirmDeleteForeverMany": "永久删除 {n} 条笔记？使用 Google 云端硬盘同步时，它们也会从你的其他设备中删除，并在云端硬盘中进入回收站，30 天内可恢复。未同步时无法撤销。",
- "skip": "跳过"
+ "skip": "跳过",
+ "installIntro": "可以把 Plain Notes 安装为应用：它会在自己的窗口中打开，并在桌面或主屏幕上显示图标。各浏览器的方法：",
+ "installWayChrome": "电脑上的 Chrome：菜单 ⋮ →“投放、保存和分享”→“将网页作为应用安装”",
+ "installWayEdge": "Edge：菜单 … →“应用”→“将此站点作为应用安装”",
+ "installWayAndroid": "Android（Chrome）：菜单 ⋮ →“添加到主屏幕”→“安装”",
+ "installWayIos": "iPhone 和 iPad（Safari）：共享 →“添加到主屏幕”",
+ "installWaySafari": "Mac 上的 Safari：“文件”→“添加到程序坞”"
 }

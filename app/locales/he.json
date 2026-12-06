@@ -134,9 +134,6 @@
  "storageWhereLabel": "איפה הפתקים שלכם",
  "driveNotConnected": "כבוי — הפתקים נמצאים במכשיר הזה בלבד.",
  "installApp": "שימוש כאפליקציה",
- "installHelp": "פותח את Plain Notes בחלון משלו, עם סמל בשולחן העבודה או במסך הבית.",
- "installHelpIos": "ב-iPhone וב-iPad: ב-Safari הקישו על „שיתוף” ואז על „הוספה למסך הבית”.",
- "installHelpManual": "Chrome: תפריט ⋮ ← העברה, שמירה ושיתוף ← התקנת הדף כאפליקציה. Edge: תפריט … ← אפליקציות ← התקנת אתר זה כאפליקציה. Android: תפריט ⋮ ← הוספה למסך הבית.",
  "installDone": "Plain Notes מותקן כאפליקציה במכשיר הזה.",
  "driveExpired": "תוקף ההתחברות ל-Google פג. בחרו „חיבור Google Drive” כדי להתחבר מחדש; הפתקים לא השתנו.",
  "driveFirstSync": "מחובר. הסנכרון הראשון מתבצע — עם הרבה פתקים זה עשוי לקחת זמן.",
@@ -243,5 +240,11 @@
  "askTag": "הוספת התגית הזו ל-{n} פתקים",
  "menuApply": "החלה",
  "confirmDeleteForeverMany": "למחוק לצמיתות {n} פתקים? עם סנכרון Google Drive הם יימחקו גם מהמכשירים האחרים שלך, וב-Drive יעברו לאשפה, שם אפשר לשחזר אותם במשך 30 יום. בלי סנכרון אי אפשר לבטל זאת.",
- "skip": "דלג"
+ "skip": "דלג",
+ "installIntro": "אפשר להתקין את Plain Notes כאפליקציה: היא נפתחת בחלון משלה, עם סמל בשולחן העבודה או במסך הבית. כך עושים זאת בכל דפדפן:",
+ "installWayChrome": "Chrome במחשב: תפריט ⋮ ← העברה, שמירה ושיתוף ← התקנת הדף כאפליקציה.",
+ "installWayEdge": "Edge: תפריט … ← אפליקציות ← התקנת אתר זה כאפליקציה.",
+ "installWayAndroid": "Android‏ (Chrome): תפריט ⋮ ← הוספה למסך הבית ← התקנה.",
+ "installWayIos": "iPhone ו-iPad‏ (Safari): שיתוף ← הוספה למסך הבית.",
+ "installWaySafari": "Safari ב-Mac: קובץ ← הוספה ל-Dock."
 }

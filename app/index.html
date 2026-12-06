@@ -241,16 +241,23 @@
           <button id="folderStop" type="button" class="secondary" data-text="folderStop" hidden></button>
         </div>
       </fieldset>
-      <fieldset id="installSettings" class="drive-settings" hidden>
-        <legend data-text="installApp"></legend>
-        <p class="hint" id="installHint" data-text="installHelp"></p>
-        <div><button id="installApp" type="button" class="secondary" data-text="installAdd"></button></div>
-      </fieldset>
       <fieldset id="driveSettings" class="drive-settings">
         <legend data-text="connectCloud"></legend>
         <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveSettingsDot" aria-hidden="true"></span> <span id="driveSettingsStatus" role="status"></span></p>
         <p class="hint" data-text="driveFolderHelp"></p>
         <div><button id="settingsAccountCloud" type="button" class="primary" data-text="driveConnect"></button></div>
+      </fieldset>
+      <fieldset id="installSettings" class="drive-settings" hidden>
+        <legend data-text="installApp"></legend>
+        <p class="hint" id="installHint" data-text="installIntro"></p>
+        <ul id="installWays" class="install-ways hint">
+          <li data-text="installWayChrome"></li>
+          <li data-text="installWayEdge"></li>
+          <li data-text="installWayAndroid"></li>
+          <li data-text="installWayIos"></li>
+          <li data-text="installWaySafari"></li>
+        </ul>
+        <div><button id="installApp" type="button" class="secondary" data-text="installAdd" hidden></button></div>
       </fieldset>
       <p class="dialog-error attention" role="status"></p>
       <div class="dialog-actions"><button id="setVault" data-text="close"></button></div>

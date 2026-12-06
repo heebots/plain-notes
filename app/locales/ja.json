@@ -134,9 +134,6 @@
  "storageWhereLabel": "ノートの保存場所",
  "driveNotConnected": "オフ — ノートはこの端末にだけあります。",
  "installApp": "アプリとして使う",
- "installHelp": "Plain Notes を専用のウィンドウで開き、デスクトップやホーム画面にアイコンを置きます。",
- "installHelpIos": "iPhone と iPad：Safari で共有ボタンをタップし、［ホーム画面に追加］を選びます。",
- "installHelpManual": "Chrome：メニュー ⋮ →［キャスト、保存、共有］→［ページをアプリとしてインストール］。Edge：メニュー … →［アプリ］→［このサイトをアプリとしてインストール］。Android：メニュー ⋮ →［ホーム画面に追加］。",
  "installDone": "Plain Notes はこの端末にアプリとしてインストールされています。",
  "driveExpired": "Google のログインの有効期限が切れました。［Google ドライブを接続］で接続し直してください。ノートは変わっていません。",
  "driveFirstSync": "接続しました。最初の同期中です。ノートが多いと時間がかかります。",
@@ -243,5 +240,11 @@
  "askTag": "{n} 件のノートに追加するタグ",
  "menuApply": "適用",
  "confirmDeleteForeverMany": "{n} 件のノートを完全に削除しますか？ Google ドライブ同期を使っている場合は他のデバイスからも削除され、ドライブではゴミ箱に移動して 30 日間は復元できます。同期を使っていない場合は元に戻せません。",
- "skip": "スキップ"
+ "skip": "スキップ",
+ "installIntro": "Plain Notes はアプリとしてインストールできます。専用のウィンドウで開き、デスクトップやホーム画面にアイコンができます。ブラウザごとの方法：",
+ "installWayChrome": "パソコンの Chrome：メニュー ⋮ →［キャスト、保存、共有］→［ページをアプリとしてインストール］",
+ "installWayEdge": "Edge：メニュー … →［アプリ］→［このサイトをアプリとしてインストール］",
+ "installWayAndroid": "Android（Chrome）：メニュー ⋮ →［ホーム画面に追加］→［インストール］",
+ "installWayIos": "iPhone・iPad（Safari）：共有 →［ホーム画面に追加］",
+ "installWaySafari": "Mac の Safari：［ファイル］→［Dock に追加］"
 }

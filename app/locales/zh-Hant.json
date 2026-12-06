@@ -134,9 +134,6 @@
  "storageWhereLabel": "筆記存放位置",
  "driveNotConnected": "關閉 — 筆記只存放在這個裝置上。",
  "installApp": "當作應用程式使用",
- "installHelp": "在獨立視窗中開啟 Plain Notes，並在桌面或主畫面放一個圖示。",
- "installHelpIos": "iPhone 和 iPad：在 Safari 中點一下「分享」，再選「加入主畫面」。",
- "installHelpManual": "Chrome：選單 ⋮ → 投放、儲存及分享 → 將網頁安裝為應用程式。Edge：選單 … → 應用程式 → 將此網站安裝為應用程式。Android：選單 ⋮ → 加到主畫面。",
  "installDone": "Plain Notes 已以應用程式的形式安裝在這個裝置上。",
  "driveExpired": "你的 Google 登入已過期。請選擇「連結 Google 雲端硬碟」重新連結；筆記沒有變化。",
  "driveFirstSync": "已連結。正在進行首次同步——筆記較多時可能需要一些時間。",
@@ -243,5 +240,11 @@
  "askTag": "為 {n} 則筆記新增此標籤",
  "menuApply": "套用",
  "confirmDeleteForeverMany": "永久刪除 {n} 則筆記？使用 Google 雲端硬碟同步時，它們也會從你的其他裝置中刪除，並在雲端硬碟中移到垃圾桶，30 天內可復原。未同步時無法復原。",
- "skip": "略過"
+ "skip": "略過",
+ "installIntro": "可以把 Plain Notes 安裝為應用程式：它會在自己的視窗中開啟，並在桌面或主畫面上顯示圖示。各瀏覽器的方法：",
+ "installWayChrome": "電腦上的 Chrome：選單 ⋮ →「投放、儲存及分享」→「將網頁安裝為應用程式」",
+ "installWayEdge": "Edge：選單 … →「應用程式」→「將此網站安裝為應用程式」",
+ "installWayAndroid": "Android（Chrome）：選單 ⋮ →「新增至主畫面」→「安裝」",
+ "installWayIos": "iPhone 和 iPad（Safari）：分享 →「加入主畫面」",
+ "installWaySafari": "Mac 上的 Safari：「檔案」→「加入 Dock」"
 }

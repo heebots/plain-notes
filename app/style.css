@@ -452,3 +452,5 @@ dialog::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-active); 
 .context-menu button.danger { color: var(--warning); }
 .note { -webkit-touch-callout: none; }
 #askDialog { width: min(92vw, 26rem); }
+.install-ways { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: .3rem; }
+.install-ways[hidden] { display: none; }

@@ -134,9 +134,6 @@
  "storageWhereLabel": "Waar je notities staan",
  "driveNotConnected": "Uit — notities blijven alleen op dit apparaat.",
  "installApp": "Gebruiken als app",
- "installHelp": "Opent Plain Notes in een eigen venster, met een pictogram op je bureaublad of startscherm.",
- "installHelpIos": "Op iPhone en iPad: tik in Safari op Deel en dan op Zet op beginscherm.",
- "installHelpManual": "Chrome: menu ⋮ → Casten, opslaan en delen → Pagina installeren als app. Edge: menu … → Apps → Deze site installeren als app. Android: menu ⋮ → Toevoegen aan startscherm.",
  "installDone": "Plain Notes is op dit apparaat als app geïnstalleerd.",
  "driveExpired": "Je Google-aanmelding is verlopen. Kies Google Drive koppelen om opnieuw te verbinden; je notities zijn ongewijzigd.",
  "driveFirstSync": "Gekoppeld. Eerste synchronisatie bezig — met veel notities kan dat even duren.",
@@ -243,5 +240,11 @@
  "askTag": "Deze tag aan {n} notities toevoegen",
  "menuApply": "Toepassen",
  "confirmDeleteForeverMany": "{n} notities definitief verwijderen? Met Google Drive-synchronisatie worden ze ook van je andere apparaten verwijderd en gaan ze in Drive naar de prullenbak, waar ze 30 dagen te herstellen zijn. Zonder synchronisatie is dit niet ongedaan te maken.",
- "skip": "Overslaan"
+ "skip": "Overslaan",
+ "installIntro": "Je kunt Plain Notes als app installeren: hij opent in een eigen venster, met een pictogram op je bureaublad of startscherm. Zo werkt het per browser:",
+ "installWayChrome": "Chrome op een computer: menu ⋮ → Casten, opslaan en delen → Pagina installeren als app.",
+ "installWayEdge": "Edge: menu … → Apps → Deze site als app installeren.",
+ "installWayAndroid": "Android (Chrome): menu ⋮ → Toevoegen aan startscherm → Installeren.",
+ "installWayIos": "iPhone en iPad (Safari): Deel → Zet op beginscherm.",
+ "installWaySafari": "Safari op een Mac: Archief → Voeg toe aan Dock."
 }

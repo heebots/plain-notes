@@ -134,9 +134,6 @@
  "storageWhereLabel": "Dónde están tus notas",
  "driveNotConnected": "Desactivada: las notas solo están en este dispositivo.",
  "installApp": "Usarlo como app",
- "installHelp": "Abre Plain Notes en su propia ventana, con un icono en el escritorio o la pantalla de inicio.",
- "installHelpIos": "En iPhone y iPad: en Safari, toca Compartir y luego Añadir a pantalla de inicio.",
- "installHelpManual": "Chrome: menú ⋮ → Enviar, guardar y compartir → Instalar página como aplicación. Edge: menú … → Aplicaciones → Instalar este sitio como aplicación. Android: menú ⋮ → Añadir a pantalla de inicio.",
  "installDone": "Plain Notes está instalado como app en este dispositivo.",
  "driveExpired": "Tu sesión de Google caducó. Elige Conectar Google Drive para volver a conectar; tus notas no cambian.",
  "driveFirstSync": "Conectado. Primera sincronización en curso; puede tardar si tienes muchas notas.",
@@ -243,5 +240,11 @@
  "askTag": "Añadir esta etiqueta a {n} notas",
  "menuApply": "Aplicar",
  "confirmDeleteForeverMany": "¿Eliminar {n} notas para siempre? Con la sincronización de Google Drive también se quitan de tus otros dispositivos y en Drive van a la papelera, donde se pueden restaurar durante 30 días. Sin sincronización no se puede deshacer.",
- "skip": "Omitir"
+ "skip": "Omitir",
+ "installIntro": "Puedes instalar Plain Notes como aplicación: se abre en su propia ventana, con un icono en el escritorio o la pantalla de inicio. Así se hace en cada navegador:",
+ "installWayChrome": "Chrome en un ordenador: menú ⋮ → Enviar, guardar y compartir → Instalar página como aplicación.",
+ "installWayEdge": "Edge: menú … → Aplicaciones → Instalar este sitio como una aplicación.",
+ "installWayAndroid": "Android (Chrome): menú ⋮ → Añadir a pantalla de inicio → Instalar.",
+ "installWayIos": "iPhone y iPad (Safari): Compartir → Añadir a pantalla de inicio.",
+ "installWaySafari": "Safari en Mac: Archivo → Añadir al Dock."
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.23
+
+- **"Use it as an app" moves to the bottom of Settings** and shows how to install right away: one line of what it does, then one line each for Chrome, Edge, Android, iPhone and iPad, and Safari on a Mac. Where the browser offers one-click install, the **Install as an app** button appears too. Once installed, it just says so.
+
 ## 0.5.0-alpha.22
 
 - **Choosing the same folder again no longer doubles the notes.** After **Stop using the folder**, choosing that folder again wrote every note and attachment a second time ("Trip (2).md", "beach (2).jpg"), because Plain Notes no longer recognised the files as its own. It now takes back its files (a note file with the same note, an attachment with the same contents) and updates them in place.
