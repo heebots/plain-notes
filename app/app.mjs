@@ -19,7 +19,7 @@ import { webLink } from './rich-format.mjs';
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
  * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, folderDialog: HTMLDialogElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
- * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement
+ * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement, folderChoose: HTMLButtonElement, folderChange: HTMLButtonElement, folderStop: HTMLButtonElement
  * }} Controls
  */
 /** @template {string} Id @param {Id} id @returns {Id extends keyof Controls ? Controls[Id] : HTMLElement} */
@@ -27,6 +27,8 @@ const $ = id => /** @type {Id extends keyof Controls ? Controls[Id] : HTMLElemen
 let attachmentTarget = null;
 let selectedImage = null;
 let checkingCloud = false;
+/** Changes arrived while a dialog was open or a note was being edited: show them afterwards. */
+let cloudPending = false;
 let browserDraft = '';
 const dark = matchMedia('(prefers-color-scheme: dark)');
 // Preferences live in the on-device backend and are handed to the page at start-up.
@@ -88,7 +90,7 @@ function size(bytes) {
   const [unit, value] = bytes >= 1e9 ? ['gigabyte', bytes / 1e9] : bytes >= 1e6 ? ['megabyte', bytes / 1e6] : ['kilobyte', Math.max(bytes, 1000) / 1e3];
   return new Intl.NumberFormat(language, {style: 'unit', unit, maximumFractionDigits: value < 10 ? 1 : 0}).format(value);
 }
-const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : new Intl.NumberFormat(language).format(n));
+const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : typeof n === 'string' ? n : new Intl.NumberFormat(language).format(n));
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
   const text = t('failed') + ' · ' + error.message;
@@ -795,8 +797,10 @@ async function refresh() {
   return all;
 }
 async function checkCloudUpdates(force = false) {
-  if (!force || checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
-      document.hidden || document.querySelector('dialog[open]')) return;
+  if (!force) return;
+  if (checkingCloud || locked || dirty || conflict || currentSave || draggedNotes.length ||
+      document.hidden || document.querySelector('dialog[open]')) { cloudPending = true; return; }
+  cloudPending = false;
   checkingCloud = true;
   try {
     const current = active;
@@ -1127,6 +1131,16 @@ async function importSelection(files, isFolder = false) {
   await idle();
   await run(async () => {
     explain('importing');
+    // How far the import has come, in the message line.
+    const watch = setInterval(async () => {
+      const step = (await api('sync').catch(() => null))?.importing;
+      if (step?.total) $('message').textContent = t('importing') + ' ' + step.done.toLocaleString(language) + ' / ' + step.total.toLocaleString(language);
+    }, 700);
+    try { await importBatches(files, isFolder); } finally { clearInterval(watch); }
+  });
+}
+async function importBatches(files, isFolder) {
+  {
     const notebooks = files.filter(file => /\.enex$/i.test(file.name));
     const remaining = files.filter(file => !/\.enex$/i.test(file.name));
     // Keep companion files together, but send each self-contained ENEX independently.
@@ -1154,7 +1168,7 @@ async function importSelection(files, isFolder = false) {
     const result = !imported && folders ? t('importedFolders', folders) : t('imported', imported);
     const notes = [unchanged && t('importUnchanged', unchanged), missing && t('importMissing', missing)].filter(Boolean);
     $('message').textContent = [result, ...notes, ...errors].join(' · ');
-  });
+  }
 }
 
 $('new').onclick = $('emptyNew').onclick = $('mobileNew').onclick = () => void newNote();
@@ -1757,13 +1771,45 @@ $('welcomeFolder').onclick = async () => {
     showWelcomeStorage();
   });
 };
+// Moving notes between folders, writing them all to a new one, or stopping can take a while
+// with many files. It runs beside the app (Settings and the notes stay usable), shows how far
+// it has come, and waits for a sync that is under way; sync waits for it in turn.
+let folderBusy = false;
+const folderButtons = /** @type {const} */ (['folderChoose', 'folderChange', 'folderStop']);
+async function folderAction(task) {
+  if (folderBusy) return;
+  if (folderApi.status().syncing) { $('message').textContent = t('folderWaitSync'); return; }
+  folderBusy = true;
+  for (const id of folderButtons) $(id).disabled = true;
+  $('driveSyncNow').disabled = true;
+  const stay = event => { event.preventDefault(); event.returnValue = ''; };
+  addEventListener('beforeunload', stay);
+  const watch = setInterval(() => {
+    const work = folderApi.status().work;
+    if (!work) return;
+    const count = work.total ? work.done.toLocaleString(language) + ' / ' + work.total.toLocaleString(language) : '';
+    $('message').textContent = t(work.phase === 'move' ? 'folderWorkMove' : work.phase === 'release' ? 'folderWorkRelease' : 'folderWorkWrite', count);
+  }, 500);
+  try { await task(); } catch (error) { failed(error); }
+  finally {
+    clearInterval(watch);
+    removeEventListener('beforeunload', stay);
+    folderBusy = false;
+    for (const id of folderButtons) $(id).disabled = false;
+    $('driveSyncNow').disabled = false;
+    showStorageWhere();
+    showFolderNotice();
+    if ($('settingsDialog').open) void showUsage();
+  }
+}
 for (const id of ['folderChoose', 'folderChange']) $(id).onclick = async () => {
+  if (folderBusy) return;
   const handle = await pickFolder();
-  if (handle) void run(() => useFolder(handle));
+  if (handle) void folderAction(() => useFolder(handle));
 };
 $('folderStop').onclick = () => {
-  if (!window.confirm(t('folderStopConfirm'))) return;
-  void run(async () => { await folderApi.stop(); showStorageWhere(); showFolderNotice(); void showUsage(); });
+  if (folderBusy || !window.confirm(t('folderStopConfirm'))) return;
+  void folderAction(async () => { await folderApi.stop(); explain('folderStopped'); });
 };
 $('folderAllow').onclick = () => void run(async () => {
   if (await folderApi.allow()) { showFolderNotice(); showStorageWhere(); }
@@ -1781,11 +1827,19 @@ function syncAgo(iso) {
   if (minutes < 60) return t('timeMinutes', minutes);
   return new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(iso));
 }
+/** How far a sync has come, as notes and attachments (the numbers Settings shows), or as files. */
+function syncCount(progress) {
+  if (!(progress?.total > 20)) return '';
+  const number = n => n.toLocaleString(language);
+  const part = (key, step) => step?.total ? t(key, number(step.done) + ' / ' + number(step.total)) : '';
+  const split = [part('syncCountNotes', progress.notes), part('syncCountFiles', progress.files)].filter(Boolean).join(' · ');
+  return split || number(progress.done) + ' / ' + number(progress.total);
+}
 function driveText(state) {
   if (!state.configured) return t('driveNotConfigured');
   if (!state.connected) return state.vaultGone ? t('driveVaultGone') : /sign-in expired/i.test(state.lastError || '') ? t('driveExpired') : t('driveNotConnected');
   if (state.syncing) {
-    const progress = state.progress && state.progress.total > 20 ? tx('driveProgress', state.progress.done.toLocaleString(language) + ' / ' + state.progress.total.toLocaleString(language)) : '';
+    const progress = syncCount(state.progress) ? t('syncingSuffix') + ' ' + syncCount(state.progress) : '';
     if (!state.lastSync) return t('driveFirstSync') + (progress ? ' ' + progress : '');
     return progress || t('driveSyncing');
   }
@@ -1804,7 +1858,7 @@ function showSyncBadge(state) {
   const number = n => n.toLocaleString(language);
   const count = step => step?.total ? number(step.done) + ' / ' + number(step.total) : '';
   const step = state?.deleting;
-  const syncing = state?.syncing && state.progress?.total > 20 ? t('syncingSuffix') + ' ' + count(state.progress) : t('syncingSuffix');
+  const syncing = state?.syncing && syncCount(state.progress) ? t('syncingSuffix') + ' ' + syncCount(state.progress) : t('syncingSuffix');
   const suffix = step ? (step.phase === 'download' ? t('driveDeletingDownload', count(step)) : count(step) ? t('driveDeletingFiles', count(step)) : t('driveDeleting'))
     : !state?.connected ? '' : state.syncing ? syncing : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
   $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
@@ -1845,6 +1899,8 @@ function showDrive(state) {
   $('driveConnect').hidden = connected;
   $('driveConnect').disabled = !state.configured;
   $('driveSyncNow').hidden = !connected;
+  // While notes move between folders, sync waits.
+  $('driveSyncNow').disabled = Boolean(folderApi?.status?.().work);
   $('driveSyncNow').disabled = Boolean(state.syncing);
   $('driveDisconnect').hidden = !connected;
   $('driveDeleteSynced').hidden = !connected;
@@ -2124,8 +2180,18 @@ window.addEventListener('plain-notes-synced', event => {
   if (detail.downloaded || detail.deletedHere || detail.conflicts) void checkCloudUpdates(true);
   void pollDrive();
 });
+// Changes held back while editing show once the note is saved (a local read, no network).
+window.setInterval(() => { if (cloudPending) void checkCloudUpdates(true); }, 5000);
+// A dialog closed: show any changes that arrived while it was open.
+document.addEventListener('close', event => {
+  if (cloudPending && event.target instanceof HTMLDialogElement) window.setTimeout(() => void checkCloudUpdates(true), 0);
+}, true);
 window.addEventListener('focus', () => {
   if (!locked && !draggedNotes.length) void refresh().catch(failed);
+  // Another device may still be sending what was just done there: look once more shortly.
+  window.setTimeout(() => {
+    if (driveState?.connected && !driveState.syncing && document.hasFocus()) void api('sync/run', {method: 'POST', data: {}}).then(() => pollDrive()).catch(() => null);
+  }, 20_000);
   // Coming back to the window: catch up with other devices now rather than at the next minute.
   if (driveState?.connected && !driveState.syncing &&
       (!driveState.lastSync || Date.now() - Date.parse(driveState.lastSync) > 15_000)) {

@@ -71,8 +71,11 @@ test('ENEX keeps UTF-8 and UTF-16, metadata, the resource and its reference', as
   assert.match(note.body, /attachment:/);
   assert.deepEqual(await vault.readFile(note.attachments[0].hash), payload);
   const utf16 = new Uint8Array([0xff, 0xfe, ...Buffer.from(enex, 'utf16le')]);
-  assert.equal((await importIntoVault(vault, new Map([['utf16.enex', utf16]]))).imported, 1);
-  assert.equal(vault.list('기록').length, 2);
+  // The same note again (here in UTF-16) is already here: nothing is added.
+  assert.deepEqual(await importIntoVault(vault, new Map([['utf16.enex', utf16]])), {imported: 0, unchanged: 1});
+  const {vault: other} = await memoryVault();
+  assert.equal((await importIntoVault(other, new Map([['utf16.enex', utf16]]))).imported, 1);
+  assert.equal(other.list('기록')[0].title, '기록 & Notes');
 });
 
 test('damaged ENEX and ZIP files leave the notes untouched', async () => {
@@ -413,4 +416,22 @@ test('a large backup is restored file by file from the File itself, ZIP64 includ
   assert.deepEqual(await restoreBackup(vault, file), {imported: 0, folders: 1, unchanged: 1});
   // Anything other than a Plain Notes backup is refused with a clear reason.
   await assert.rejects(restoreBackup(fresh, new Blob([await zipBytes(new Map([['Notion/page.md', bytes('# Page')]]))])), {status: 413});
+});
+
+test('importing the same files again adds nothing: a restored backup keeps its ids, other notes match by content', async () => {
+  const {vault} = await memoryVault();
+  await vault.create({title: 'Kept', folder: 'Work', body: 'one'});
+  await vault.create({title: 'Loose', body: 'two'});
+  const backup = (await exported(vault, undefined, 'zip')).bytes;
+  const {vault: fresh} = await memoryVault();
+  assert.equal((await importIntoVault(fresh, new Map([['b.zip', backup]]))).imported, 2);
+  assert.deepEqual(fresh.list('').map(note => note.id).sort(), vault.list('').map(note => note.id).sort(), 'restored notes keep their ids');
+  assert.deepEqual(await importIntoVault(fresh, new Map([['b.zip', backup]])), {imported: 0, unchanged: 2});
+  assert.deepEqual(await restoreBackup(fresh, new Blob([backup])), {imported: 0, unchanged: 2});
+  // Markdown has no ids: the same file twice is matched by folder, title and text.
+  const markdown = (await exported(vault, undefined, 'md')).bytes;
+  const {vault: third} = await memoryVault();
+  assert.equal((await importIntoVault(third, new Map([['m.zip', markdown]]))).imported, 2);
+  assert.deepEqual(await importIntoVault(third, new Map([['m.zip', markdown]])), {imported: 0, unchanged: 2});
+  assert.equal(third.list('').length, 2);
 });

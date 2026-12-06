@@ -246,5 +246,12 @@
  "installWayEdge": "Edge: menu … → Aplikasi → Instal situs ini sebagai aplikasi.",
  "installWayAndroid": "Android (Chrome): menu ⋮ → Tambahkan ke layar utama → Instal.",
  "installWayIos": "iPhone dan iPad (Safari): Bagikan → Tambah ke Layar Utama.",
- "installWaySafari": "Safari di Mac: File → Tambahkan ke Dock."
+ "installWaySafari": "Safari di Mac: File → Tambahkan ke Dock.",
+ "folderWaitSync": "Sinkronisasi sedang berjalan. Ganti folder setelah selesai.",
+ "folderWorkMove": "Memindahkan catatan ke folder baru… {n}. Biarkan jendela ini terbuka.",
+ "folderWorkWrite": "Menyimpan catatan di folder… {n}. Biarkan jendela ini terbuka.",
+ "folderWorkRelease": "Mengembalikan lampiran ke browser ini… {n}. Biarkan jendela ini terbuka.",
+ "folderStopped": "Berhenti menyimpan ke folder. Catatan Anda kembali disimpan di browser ini; file di folder tetap di tempatnya.",
+ "syncCountNotes": "catatan {n}",
+ "syncCountFiles": "lampiran {n}"
 }

@@ -152,13 +152,17 @@ export function folderMirror(raw, vault) {
     }
   }
 
+  /** Where long folder work reports how far it has come: (done, total). */
+  let report = (done, total) => {};
   async function runPending() {
     if (!ready || !folder) return;
     await loadIndex();
     const paths = [...pending];
     pending.clear();
+    let done = 0;
     for (const path of paths) {
       try { await mirror(path); } catch (error) { console.warn('Plain Notes could not save to the folder:', path, error); pending.add(path); }
+      if (paths.length > 20) report(++done, paths.length);
     }
     await saveIndex();
   }
@@ -193,6 +197,8 @@ export function folderMirror(raw, vault) {
     /** Wait for everything queued to be written. */
     async settle() { clearTimeout(timer); work = work.then(runPending); await work; },
     /** Bring the folder in line with everything stored: after choosing it or allowing access again. */
+    /** Have long work (writing everything, moving, stopping) report its progress. */
+    onProgress(callback) { report = callback || ((done, total) => {}); },
     async reconcile() {
       if (!ready) return;
       await loadIndex();
@@ -315,7 +321,10 @@ export function folderMirror(raw, vault) {
       }
       if (folder && ready) {
         const moved = [];
-        for (const entry of index.values()) {
+        const entries = [...index.values()];
+        let done = 0;
+        for (const entry of entries) {
+          report(++done, entries.length);
           if (entry.rel.endsWith('/')) { await store.makeDirectory(entry.rel); continue; }
           const bytes = await folder.read(entry.rel);
           if (!bytes) continue; // Already gone from the old folder: nothing to move.
@@ -339,8 +348,10 @@ export function folderMirror(raw, vault) {
     /** Stop saving to the folder: attachments kept only there come back into the browser first. */
     async release() {
       await loadIndex();
-      for (const [path, entry] of index) {
-        if (!path.startsWith('files/')) continue;
+      const files = [...index].filter(([path]) => path.startsWith('files/'));
+      let done = 0;
+      for (const [path, entry] of files) {
+        report(++done, files.length);
         const info = await raw.info(path);
         if (!info?.folder) continue;
         const bytes = folder && ready ? await folder.read(entry.rel) : null;

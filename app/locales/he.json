@@ -246,5 +246,12 @@
  "installWayEdge": "Edge: תפריט … ← אפליקציות ← התקנת אתר זה כאפליקציה.",
  "installWayAndroid": "Android‏ (Chrome): תפריט ⋮ ← הוספה למסך הבית ← התקנה.",
  "installWayIos": "iPhone ו-iPad‏ (Safari): שיתוף ← הוספה למסך הבית.",
- "installWaySafari": "Safari ב-Mac: קובץ ← הוספה ל-Dock."
+ "installWaySafari": "Safari ב-Mac: קובץ ← הוספה ל-Dock.",
+ "folderWaitSync": "מתבצע סנכרון. שנה את התיקייה אחרי שיסתיים.",
+ "folderWorkMove": "מעביר את הפתקים לתיקייה החדשה… {n}. השאר את החלון פתוח.",
+ "folderWorkWrite": "שומר את הפתקים בתיקייה… {n}. השאר את החלון פתוח.",
+ "folderWorkRelease": "מחזיר קבצים מצורפים לדפדפן הזה… {n}. השאר את החלון פתוח.",
+ "folderStopped": "השמירה בתיקייה הופסקה. הפתקים נשמרים שוב בדפדפן הזה, והקבצים בתיקייה נשארים במקומם.",
+ "syncCountNotes": "פתקים {n}",
+ "syncCountFiles": "קבצים מצורפים {n}"
 }

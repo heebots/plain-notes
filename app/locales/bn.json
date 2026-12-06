@@ -246,5 +246,12 @@
  "installWayEdge": "Edge: মেনু … → অ্যাপ → এই সাইটটি অ্যাপ হিসেবে ইনস্টল করুন।",
  "installWayAndroid": "Android (Chrome): মেনু ⋮ → হোম স্ক্রিনে যোগ করুন → ইনস্টল।",
  "installWayIos": "iPhone ও iPad (Safari): শেয়ার → হোম স্ক্রিনে যোগ করুন।",
- "installWaySafari": "Mac-এর Safari: ফাইল → Dock-এ যোগ করুন।"
+ "installWaySafari": "Mac-এর Safari: ফাইল → Dock-এ যোগ করুন।",
+ "folderWaitSync": "সিঙ্ক চলছে। শেষ হলে ফোল্ডার বদলান।",
+ "folderWorkMove": "নোটগুলো নতুন ফোল্ডারে সরানো হচ্ছে… {n}। এই উইন্ডোটি খোলা রাখুন।",
+ "folderWorkWrite": "নোটগুলো ফোল্ডারে সংরক্ষণ হচ্ছে… {n}। এই উইন্ডোটি খোলা রাখুন।",
+ "folderWorkRelease": "সংযুক্তিগুলো এই ব্রাউজারে ফেরানো হচ্ছে… {n}। এই উইন্ডোটি খোলা রাখুন।",
+ "folderStopped": "ফোল্ডারে সংরক্ষণ বন্ধ হয়েছে। আপনার নোট আবার এই ব্রাউজারে থাকবে; ফোল্ডারের ফাইল যেমন আছে তেমনই থাকবে।",
+ "syncCountNotes": "নোট {n}",
+ "syncCountFiles": "সংযুক্তি {n}"
 }

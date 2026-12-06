@@ -246,5 +246,12 @@
  "installWayEdge": "Edge: menu … → App → Installa questo sito come app.",
  "installWayAndroid": "Android (Chrome): menu ⋮ → Aggiungi a schermata Home → Installa.",
  "installWayIos": "iPhone e iPad (Safari): Condividi → Aggiungi alla schermata Home.",
- "installWaySafari": "Safari su Mac: File → Aggiungi al Dock."
+ "installWaySafari": "Safari su Mac: File → Aggiungi al Dock.",
+ "folderWaitSync": "La sincronizzazione è in corso. Cambia cartella quando finisce.",
+ "folderWorkMove": "Spostamento delle note nella nuova cartella… {n}. Tieni aperta questa finestra.",
+ "folderWorkWrite": "Salvataggio delle note nella cartella… {n}. Tieni aperta questa finestra.",
+ "folderWorkRelease": "Ritorno degli allegati in questo browser… {n}. Tieni aperta questa finestra.",
+ "folderStopped": "Salvataggio nella cartella interrotto. Le note sono di nuovo conservate in questo browser; i file nella cartella restano dove sono.",
+ "syncCountNotes": "note {n}",
+ "syncCountFiles": "allegati {n}"
 }

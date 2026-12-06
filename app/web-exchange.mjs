@@ -89,15 +89,19 @@ function backupNote(vault, raw, name) {
   return existing && !existing.deleted && existing.title === note.title && existing.body === note.body ? null : note;
 }
 
+/** What makes two notes the same for an import: folder, title and text. */
+const sameNote = note => [(note.folder || '').trim(), (note.title || '').trim(), String(note.body || '').trim()].join('\u0000');
+
 const backupPath = /^(notes\/[^/]+\.md|files\/[a-f0-9]{64}|folders\/[a-f0-9]{64}\.json)$/;
 
 /**
  * Restore a Plain Notes backup of any size from a File, one file at a time, so it never has
  * to fit in memory (the ordinary import holds the whole upload).
  * @param {any} vault @param {Blob} file
+ * @param {(done: number, total: number) => void} [progress] notes saved so far, of how many
  * @returns {Promise<{imported: number, folders?: number, unchanged?: number, missing?: number}>}
  */
-export async function restoreBackup(vault, file) {
+export async function restoreBackup(vault, file, progress = (done, total) => {}) {
   const entries = await openZip(file);
   if (!entries.some(entry => entry.name.startsWith('notes/')) || !entries.every(entry => backupPath.test(entry.name))) {
     throw problem(413, 'This ZIP is too large to import at once. Only Plain Notes backups can be restored at this size; unzip other exports and import them in smaller parts.');
@@ -112,10 +116,16 @@ export async function restoreBackup(vault, file) {
     const raw = text(await entry.read());
     if (!raw.startsWith('<!-- plain-notes ')) throw problem(400, 'This is not a Plain Notes backup');
     const note = backupNote(vault, raw, entry.name);
-    if (note) notes.push(note); else unchanged++;
+    if (note) notes.push({note, keepId: titleOf(entry.name)}); else unchanged++;
+  }
+  // The same notes as ones already here (restored before under other ids) are skipped too.
+  const known = new Set([...vault.notes.values()].filter(note => !note.deleted).map(sameNote));
+  for (let at = notes.length - 1; at >= 0; at--) {
+    const key = sameNote(notes[at].note);
+    if (known.has(key)) { notes.splice(at, 1); unchanged++; } else known.add(key);
   }
   // Attachments: each one read, checked and stored on its own.
-  const names = new Map(notes.flatMap(note => note.attachments.map(file => [file.hash, file.name])));
+  const names = new Map(notes.flatMap(({note}) => note.attachments.map(file => [file.hash, file.name])));
   for (const [hash, name] of names) {
     if (await vault.hasFile(hash)) continue;
     const bytes = stored.has(hash) ? await stored.get(hash).read() : null;
@@ -125,7 +135,7 @@ export async function restoreBackup(vault, file) {
   for (const folder of folders) await vault.createFolder(folder);
   let count = 0;
   try {
-    for (const note of notes) { await vault.create(note); count++; }
+    for (const {note, keepId} of notes) { await vault.create(note, {keepId}); count++; progress(count, notes.length); }
   } catch (error) {
     if (!count) throw error;
     throw problem(500, count + ' notes saved before import stopped. Review storage before retrying.');
@@ -139,9 +149,9 @@ export async function restoreBackup(vault, file) {
  * @param {Map<string, Uint8Array>} uploads
  * @returns {Promise<{imported: number, folders?: number, unchanged?: number, missing?: number}>}
  */
-export async function importIntoVault(vault, uploads, enexNotebooks = false) {
+export async function importIntoVault(vault, uploads, enexNotebooks = false, progress = (done, total) => {}) {
   const entries = await gather(uploads);
-  /** @type {{note: any, path?: string}[]} */ const found = [];
+  /** @type {{note: any, path?: string, keepId?: string}[]} */ const found = [];
   const folders = new Set();
   const assets = new Map();
   const claimed = new Set(); // Files another note links to: attachments, not notes of their own.
@@ -222,7 +232,7 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
         // comes back without that file rather than stopping the whole restore.
         else if (!(await vault.hasFile(file.hash))) missing++;
       }
-      found.push({note});
+      found.push({note, keepId: titleOf(name)});
       continue;
     }
     const note = ext === '.md' || ext === '.markdown' ? markdown(raw, titleOf(name), decode)
@@ -233,7 +243,17 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
     found.push({note, path: name});
   }
 
-  const notes = found.filter(item => !item.path || !claimed.has(item.path)).map(item => item.note);
+  // Importing the same file again adds nothing: a note with the same folder, title and text as
+  // one that is already here is skipped (counted as already here).
+  const known = new Set([...vault.notes.values()].filter(note => !note.deleted).map(sameNote));
+  const items = [];
+  for (const item of found.filter(item => !item.path || !claimed.has(item.path))) {
+    const key = sameNote(item.note);
+    if (known.has(key)) { unchanged++; continue; }
+    known.add(key);
+    items.push(item);
+  }
+  const notes = items.map(item => item.note);
   if (!notes.length && !folders.size && !unchanged) throw problem(400, 'No supported notes found');
   if (notes.some(note => note.body.length > 2_000_000)) throw problem(413, 'Imported note exceeds text limit');
   if (notes.length > 10000) throw problem(413, 'Too many notes');
@@ -241,7 +261,7 @@ export async function importIntoVault(vault, uploads, enexNotebooks = false) {
   for (const folder of folders) await vault.createFolder(folder);
   let count = 0;
   try {
-    for (const note of notes) { await vault.create(note); count++; }
+    for (const item of items) { await vault.create(item.note, {keepId: item.keepId}); count++; progress(count, items.length); }
   } catch (error) {
     if (!count) throw error;
     throw problem(500, count + ' notes saved before import stopped. Review storage before retrying.');

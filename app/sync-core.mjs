@@ -63,12 +63,12 @@ const layoutFromState = saved => ({...saved, folders: new Map(Object.entries(sav
  * Run one sync pass.
  * @param {SyncStore} store
  * @param {ReturnType<typeof import('./drive-client.mjs').driveClient>} drive
- * @param {{device?: string, log?: (message: string) => void, progress?: (done: number, total: number) => void,
+ * @param {{device?: string, log?: (message: string) => void, progress?: (done: number, total: number, parts?: {notes: {done: number, total: number}, files: {done: number, total: number}}) => void,
  *   parallel?: number, keepAttachments?: boolean, full?: boolean}} [options]
  *   keepAttachments: download every attachment instead of leaving placeholders
  */
 export async function syncOnce(store, drive, options = {}) {
-  const {device = 'device', log = () => {}, progress = () => {}, parallel = 4, keepAttachments = false, full = false} = options;
+  const {device = 'device', log = () => {}, progress = () => {}, parallel = 6, keepAttachments = false, full = false} = options;
   const state = (await store.loadState()) || {};
   /** @type {Record<string, {local: string, md5: string, id: string, folder?: string}>} */
   let base = state.base || {};
@@ -201,7 +201,12 @@ export async function syncOnce(store, drive, options = {}) {
     return saving;
   };
   const total = paths.length;
-  if (total) progress(0, total);
+  // Notes and attachments counted apart too, so the numbers match those in Settings.
+  const kindOf = path => path.startsWith('files/') ? 'files' : path.startsWith('folders/') ? '' : 'notes';
+  const parts = {notes: {done: 0, total: 0}, files: {done: 0, total: 0}};
+  for (const path of paths) if (kindOf(path)) parts[kindOf(path)].total++;
+  const report = () => progress(done, total, {notes: {...parts.notes}, files: {...parts.files}});
+  if (total) report();
   async function inParallel(items, work) {
     let next = 0;
     const worker = async () => {
@@ -209,7 +214,8 @@ export async function syncOnce(store, drive, options = {}) {
         const item = items[next++];
         await work(item);
         done++;
-        progress(done, total);
+        if (kindOf(item) && parts[kindOf(item)].done < parts[kindOf(item)].total) parts[kindOf(item)].done++;
+        report();
         await checkpoint();
       }
     };

@@ -228,8 +228,9 @@ test('a large first sync works on several files at once and reports progress', a
       await pc.vault.create({title: 'Note ' + index, body: 'body ' + index, attachments: [file]});
     }
     const steps = [];
-    const first = await syncOnce(pc.store, pc.drive, {device: 'pc', progress: (done, total) => steps.push([done, total])});
+    const first = await syncOnce(pc.store, pc.drive, {device: 'pc', progress: (done, total, parts) => steps.push([done, total, parts])});
     assert.equal(first.uploaded, 80);
+    assert.deepEqual(steps.at(-1)[2], {notes: {done: 40, total: 40}, files: {done: 40, total: 40}}, 'notes and attachments are counted apart, as in Settings');
     assert.ok(steps.some(([done, total]) => done === 80 && total === 80));
     assert.equal(steps[0][0], 0);
     const second = await phone.sync();
