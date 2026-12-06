@@ -71,6 +71,7 @@
       <p id="issues" class="notice" hidden></p>
       <div id="list" class="note-list"></div>
       <div class="count"><span id="count"></span><button id="clearSelection" type="button" data-text="clearSelection" hidden></button></div>
+      <p id="phoneStatus" class="phone-status mobile-only" aria-hidden="true"></p>
     </section>
 
     <section class="workspace-shell">
@@ -181,8 +182,8 @@
           </div>
         </article>
         <footer id="statusBar">
-          <div class="vault-info"><span id="storageLine" data-text="storedInBrowser"></span><span id="createdNote" hidden><span data-text="createdDate"></span> <time id="createdTime"></time></span><span id="trashRetention" class="attention" data-text="trashRetention" hidden></span></div>
           <span id="message" role="status"></span>
+          <div class="vault-info"><span id="storageLine" data-text="storedInBrowser"></span><span id="createdNote" hidden><span data-text="createdDate"></span> <time id="createdTime"></time></span><span id="trashRetention" class="attention" data-text="trashRetention" hidden></span></div>
         </footer>
       </div>
       <input id="workspaceScroll" type="range" min="0" max="1" value="0" aria-orientation="vertical" hidden>
@@ -237,7 +238,6 @@
         <p id="folderDontEdit" class="hint" data-text="folderDontEdit" hidden></p>
         <div class="folder-actions">
           <button id="folderChoose" type="button" class="primary" data-text="folderChoose" hidden></button>
-          <button id="folderChange" type="button" class="secondary" data-text="folderChange" hidden></button>
           <button id="folderStop" type="button" class="secondary" data-text="folderStop" hidden></button>
         </div>
       </fieldset>

@@ -1,6 +1,7 @@
 // Google Drive access for the browser app through Google Identity Services (token model).
-// Tokens last about an hour and are kept in memory only. A fresh one is requested quietly
-// when possible; when Google needs the user (or the browser blocks the pop-up outside a
+// Tokens last about an hour. The current one is also kept in this browser's storage until it
+// expires, so reopening the app (phones close background apps often) does not ask Google again;
+// it allows only the Plain Notes folder (drive.file). A fresh one is requested quietly when possible; when Google needs the user (or the browser blocks the pop-up outside a
 // click), sync reports it and the next "Sync now" or "Connect" click asks again.
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -18,8 +19,12 @@ function loadLibrary() {
 }
 
 /** @param {string} clientId */
+const KEY = 'plain-notes-drive-token';
+const saved = () => { try { const value = JSON.parse(localStorage.getItem(KEY) || 'null'); return value?.token && value.expires > Date.now() ? value : null; } catch { return null; } };
+const keep = value => { try { if (value) localStorage.setItem(KEY, JSON.stringify(value)); else localStorage.removeItem(KEY); } catch { /* Storage unavailable: memory only. */ } };
+
 export function webTokens(clientId) {
-  let current = {token: '', expires: 0};
+  let current = saved() || {token: '', expires: 0};
   return {
     /** @param {boolean} interactive */
     async request(interactive) {
@@ -40,6 +45,7 @@ export function webTokens(clientId) {
               return;
             }
             current = {token: response.access_token, expires: Date.now() + Number(response.expires_in || 3600) * 1000};
+            keep(current);
             resolve(current.token);
           },
           error_callback: () => reject(Object.assign(new Error(interactive ? 'The Google sign-in window was closed or blocked. Allow pop-ups for this site and try again.'
@@ -48,9 +54,12 @@ export function webTokens(clientId) {
         client.requestAccessToken();
       })]).finally(() => clearTimeout(timer));
     },
+    /** Google refused the token: forget it so the next request gets a new one. */
+    forget() { current = {token: '', expires: 0}; keep(null); },
     signOut() {
       const token = current.token;
       current = {token: '', expires: 0};
+      keep(null);
       if (token) void loadLibrary().then(google => google.accounts.oauth2.revoke(token, () => {})).catch(() => {});
     },
   };

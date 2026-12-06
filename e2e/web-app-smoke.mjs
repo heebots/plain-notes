@@ -335,7 +335,7 @@ try {
   });
   await wait('#storageUsage', 'in the folder');
   assert.equal(await page.locator('#browserWarning').isVisible(), false);
-  assert.equal(await page.locator('#folderChange').isVisible(), true);
+  assert.equal(await page.locator('#folderStop').isVisible(), true);
   assert.equal(await page.locator('#folderChoose').isVisible(), false);
   // The × closes Settings.
   // A click outside a window closes it.

@@ -151,8 +151,10 @@ function preview(id, revision, body) {
   previews.set(id, {revision, body, text});
   return text;
 }
-const summarize = ({id, title, body, folder, tags, favorite, updated, deleted, fileConflict, revision}) => ({
+const summarize = ({id, title, body, folder, tags, favorite, updated, deleted, fileConflict, revision, attachments}) => ({
   id, title, folder, tags, favorite, updated, deleted, fileConflict, revision, summary: preview(id, revision, body),
+  // Short attachment keys, so the list can count attachments without counting one twice.
+  files: (attachments || []).map(file => String(file.hash || '').slice(0, 16)),
 });
 function imageType(bytes) {
   const head = Array.from(bytes.subarray(0, 12));
@@ -474,6 +476,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   const drive = () => driveClient({
     ...(driveBase ? {base: driveBase} : {}),
     token: async force => {
+      if (force) /** @type {any} */ (tokens).forget?.();
       if (!accessToken || force) accessToken = await tokens.request(false);
       return accessToken;
     },
@@ -516,7 +519,7 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (!tokens || !(await connected())) return status;
     // While the Drive copy is being deleted, a sync would upload the notes again; while files
     // move between folders, a sync waits too.
-    if (deleting || folderWork) return status;
+    if (deleting || folderWork?.phase === 'release') return status;
     if (running) { if (afterEdit) again = true; return running; }
     running = (async () => {
       try {
@@ -742,7 +745,9 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     folderWork = {phase, done: 0, total: 0};
     mirror.onProgress((done, total) => { if (folderWork) folderWork = {...folderWork, done, total}; });
     try {
-      if (running) await running;
+      // Stopping turns attachments back into browser files: a sync must not run beside it.
+      // Writing notes into a newly chosen folder runs beside sync.
+      if (phase === 'release' && running) await running;
       return await task();
     } finally {
       folderWork = null;
@@ -754,12 +759,12 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     status: () => ({chosen: mirror.chosen, name: mirror.name, ready: mirror.ready, work: folderWork ? {...folderWork} : null, syncing: Boolean(running)}),
     /** Use a folder the person picked. Returns how many notes in it could be brought back. */
     async choose(handle) {
-      return folderTask(mirror.chosen ? 'move' : 'write', async () => {
-        const store = folderStore(handle);
-        const moved = mirror.chosen ? await mirror.moveTo(store) : null;
-        if (!moved) await mirror.use(store);
+      // Another folder: stop using this one first (moving thousands of files was too slow).
+      if (mirror.chosen) throw problem(409, 'Stop using the current folder first.');
+      return folderTask('write', async () => {
+        await mirror.use(folderStore(handle));
         await storage.meta('folderHandle', handle);
-        return {restorable: await mirror.restorable(), moved: Boolean(moved), left: moved?.left || 0};
+        return {restorable: await mirror.restorable()};
       });
     },
     /** After choosing: optionally bring notes back from the folder, then write everything to it. */

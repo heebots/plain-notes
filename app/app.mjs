@@ -19,7 +19,7 @@ import { webLink } from './rich-format.mjs';
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
  * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, folderDialog: HTMLDialogElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
- * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement, folderChoose: HTMLButtonElement, folderChange: HTMLButtonElement, folderStop: HTMLButtonElement
+ * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement, folderChoose: HTMLButtonElement, folderStop: HTMLButtonElement, phoneStatus: HTMLElement
  * }} Controls
  */
 /** @template {string} Id @param {Id} id @returns {Id extends keyof Controls ? Controls[Id] : HTMLElement} */
@@ -226,9 +226,27 @@ async function restoreDraft() {
   explain('draftRecovered');
   if (!conflict) void flush();
 }
-function mobilePane(pane) {
+// On a phone the note and the menu are a step forward in the browser's history, so the Back
+// button (Android) returns to the list instead of leaving Plain Notes.
+const phoneLayout = () => matchMedia('(max-width: 760px)').matches;
+function mobilePane(pane, fromBack = false) {
   /** @type {HTMLElement} */ (document.querySelector('.shell')).dataset.mobilePane = pane;
+  if (fromBack || !phoneLayout()) return;
+  const forward = history.state?.plainPane === true;
+  if (pane !== 'list' && !forward) history.pushState({plainPane: true}, '');
+  else if (pane === 'list' && forward) history.back();
 }
+window.addEventListener('popstate', () => {
+  const shell = /** @type {HTMLElement} */ (document.querySelector('.shell'));
+  if (shell.dataset.mobilePane === 'list') return;
+  const fromNote = shell.dataset.mobilePane === 'editor';
+  if (fromNote && dirty && !conflict) void flush();
+  mobilePane('list', true);
+  if (fromNote) {
+    const row = Array.from($('list').querySelectorAll('button')).find(button => button.dataset.id === active?.id);
+    (row || $('search')).focus();
+  } else $('mobileMenu').focus();
+});
 function updateCreatedDate() {
   const date = active?.created ? new Date(active.created) : null;
   const available = date && Number.isFinite(date.getTime());
@@ -719,7 +737,7 @@ function renderList(notes, issues, savedFolders) {
         selectNote(note.id, event.shiftKey || !checkedNotes.has(note.id), event.shiftKey);
         return;
       }
-      if (active?.id === note.id && matchMedia('(max-width: 760px)').matches) {
+      if (active?.id === note.id && phoneLayout()) {
         mobilePane('editor');
         return;
       }
@@ -775,7 +793,9 @@ function highlight() {
     button.classList.toggle('is-active', id === active?.id);
   }
   $('clearSelection').hidden = !checkedNotes.size;
-  $('count').textContent = checkedNotes.size ? t('selectedCount', checkedNotes.size) : t('count', visibleNotes.length);
+  const files = new Set(visibleNotes.flatMap(note => note.files || [])).size;
+  $('count').textContent = checkedNotes.size ? t('selectedCount', checkedNotes.size)
+    : t('count', visibleNotes.length) + (files ? ' · ' + t('countFiles', files) : '');
 }
 // The empty editor explains where notes are saved until there is a note, then gives the usual hint.
 function updateEmptyText() {
@@ -1724,23 +1744,13 @@ async function pickFolder() {
 }
 /** Use a folder the person picked; offer to bring notes back if it already has some. */
 async function useFolder(handle) {
-  // Changing folders moves the notes and removes Plain Notes' files from the old folder: ask.
-  if (folderApi.status().chosen && !window.confirm(t('folderMoveAsk').replace('{name}', handle.name || ''))) return;
-  let choice;
-  try { choice = await folderApi.choose(handle); } catch (error) {
-    if (error?.code !== 'nested') throw error;
-    $('message').textContent = t('folderNested');
-    return;
-  }
-  const {restorable, moved, left} = choice;
+  const {restorable} = await folderApi.choose(handle);
   const name = folderApi.status().name;
   const restore = restorable > 0 && window.confirm(t('folderRestoreAsk', restorable).replace('{name}', name));
   explain('busy');
   const {restored} = await folderApi.start({restore});
   if (restored) await refresh();
-  $('message').textContent = restored ? t('folderRestored', restored)
-    : moved ? [t('folderMoved').replace('{name}', name), left ? t('folderMoveLeft', left) : ''].filter(Boolean).join(' ')
-    : t('folderChosen').replace('{name}', name);
+  $('message').textContent = restored ? t('folderRestored', restored) : t('folderChosen').replace('{name}', name);
   showStorageWhere();
   showFolderNotice();
   if ($('settingsDialog').open) void showUsage();
@@ -1754,7 +1764,6 @@ function showStorageWhere() {
   $('browserWarning').hidden = state.chosen;
   $('folderDontEdit').hidden = !state.chosen;
   $('folderChoose').hidden = state.chosen || !folderSupported;
-  $('folderChange').hidden = !state.chosen;
   $('folderStop').hidden = !state.chosen;
 }
 function showFolderNotice() {
@@ -1775,20 +1784,20 @@ $('welcomeFolder').onclick = async () => {
 // with many files. It runs beside the app (Settings and the notes stay usable), shows how far
 // it has come, and waits for a sync that is under way; sync waits for it in turn.
 let folderBusy = false;
-const folderButtons = /** @type {const} */ (['folderChoose', 'folderChange', 'folderStop']);
-async function folderAction(task) {
+const folderButtons = /** @type {const} */ (['folderChoose', 'folderStop']);
+async function folderAction(task, stopping = false) {
   if (folderBusy) return;
-  if (folderApi.status().syncing) { $('message').textContent = t('folderWaitSync'); return; }
+  if (stopping && folderApi.status().syncing) { $('message').textContent = t('folderWaitSync'); return; }
   folderBusy = true;
   for (const id of folderButtons) $(id).disabled = true;
-  $('driveSyncNow').disabled = true;
+  if (stopping) $('driveSyncNow').disabled = true;
   const stay = event => { event.preventDefault(); event.returnValue = ''; };
   addEventListener('beforeunload', stay);
   const watch = setInterval(() => {
     const work = folderApi.status().work;
     if (!work) return;
     const count = work.total ? work.done.toLocaleString(language) + ' / ' + work.total.toLocaleString(language) : '';
-    $('message').textContent = t(work.phase === 'move' ? 'folderWorkMove' : work.phase === 'release' ? 'folderWorkRelease' : 'folderWorkWrite', count);
+    $('message').textContent = t(work.phase === 'release' ? 'folderWorkRelease' : 'folderWorkWrite', count);
   }, 500);
   try { await task(); } catch (error) { failed(error); }
   finally {
@@ -1802,14 +1811,14 @@ async function folderAction(task) {
     if ($('settingsDialog').open) void showUsage();
   }
 }
-for (const id of ['folderChoose', 'folderChange']) $(id).onclick = async () => {
+$('folderChoose').onclick = async () => {
   if (folderBusy) return;
   const handle = await pickFolder();
   if (handle) void folderAction(() => useFolder(handle));
 };
 $('folderStop').onclick = () => {
   if (folderBusy || !window.confirm(t('folderStopConfirm'))) return;
-  void folderAction(async () => { await folderApi.stop(); explain('folderStopped'); });
+  void folderAction(async () => { await folderApi.stop(); explain('folderStopped'); }, true);
 };
 $('folderAllow').onclick = () => void run(async () => {
   if (await folderApi.allow()) { showFolderNotice(); showStorageWhere(); }
@@ -1846,6 +1855,20 @@ function driveText(state) {
   if (state.lastError) return tx('driveProblem', state.lastError.replace(/\.?$/, '.'));
   return state.lastSync ? tx('driveAuto', syncAgo(state.lastSync)) : t('driveNever');
 }
+// On a phone the status bar sits under the note only: the list shows sync progress and the
+// latest message too.
+function showPhoneStatus() {
+  const text = [$('message').textContent, $('storageLine').textContent].filter(Boolean).join('\n');
+  $('phoneStatus').textContent = text;
+}
+// A message stays while it keeps changing (progress), then clears after a while so an old
+// result ("Deleted the copy in Google Drive") does not sit beside what is happening now.
+let messageTimer = 0;
+new MutationObserver(() => {
+  clearTimeout(messageTimer);
+  if ($('message').textContent) messageTimer = window.setTimeout(() => { $('message').textContent = ''; }, 20_000);
+  showPhoneStatus();
+}).observe($('message'), {childList: true, characterData: true, subtree: true});
 function showSyncBadge(state) {
   const badge = $('syncBadge');
   const expired = !state?.connected && /sign-in expired/i.test(state?.lastError || '');
@@ -1862,6 +1885,7 @@ function showSyncBadge(state) {
   const suffix = step ? (step.phase === 'download' ? t('driveDeletingDownload', count(step)) : count(step) ? t('driveDeletingFiles', count(step)) : t('driveDeleting'))
     : !state?.connected ? '' : state.syncing ? syncing : (expired || state.lastError) ? t('syncProblemSuffix') : state.lastSync ? t('syncedSuffix') : t('syncingSuffix');
   $('storageLine').textContent = t('storedInBrowser') + (suffix ? ' · ' + suffix : '');
+  showPhoneStatus();
   if (badge.hidden) return;
   if (off) {
     badge.classList.remove('busy', 'problem');
@@ -1900,8 +1924,8 @@ function showDrive(state) {
   $('driveConnect').disabled = !state.configured;
   $('driveSyncNow').hidden = !connected;
   // While notes move between folders, sync waits.
-  $('driveSyncNow').disabled = Boolean(folderApi?.status?.().work);
-  $('driveSyncNow').disabled = Boolean(state.syncing);
+  // Busy syncing, or attachments are moving back from the folder: no second sync.
+  $('driveSyncNow').disabled = Boolean(state.syncing) || folderApi?.status?.().work?.phase === 'release';
   $('driveDisconnect').hidden = !connected;
   $('driveDeleteSynced').hidden = !connected;
   showSyncBadge(state);
