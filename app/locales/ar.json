@@ -247,5 +247,6 @@
  "folderStopped": "توقف الحفظ في المجلد. تُحفظ ملاحظاتك في هذا المتصفح مرة أخرى، وتبقى الملفات في المجلد كما هي.",
  "syncCountNotes": "الملاحظات {n}",
  "syncCountFiles": "المرفقات {n}",
- "countFiles": "{n} مرفقات"
+ "countFiles": "{n} مرفقات",
+ "backAgainToExit": "اضغط رجوع مرة أخرى لمغادرة Plain Notes."
 }

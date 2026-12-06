@@ -247,5 +247,6 @@
  "folderStopped": "已停止保存到文件夹。笔记重新保存在此浏览器中，文件夹中的文件保持不变。",
  "syncCountNotes": "笔记 {n}",
  "syncCountFiles": "附件 {n}",
- "countFiles": "{n} 个附件"
+ "countFiles": "{n} 个附件",
+ "backAgainToExit": "再按一次返回即可退出 Plain Notes。"
 }

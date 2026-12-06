@@ -247,5 +247,6 @@
  "folderStopped": "Zatrzymano zapisywanie w folderze. Notatki znów są przechowywane w tej przeglądarce; pliki w folderze zostają na miejscu.",
  "syncCountNotes": "notatki {n}",
  "syncCountFiles": "załączniki {n}",
- "countFiles": "Załączniki: {n}"
+ "countFiles": "Załączniki: {n}",
+ "backAgainToExit": "Naciśnij Wstecz jeszcze raz, aby opuścić Plain Notes."
 }

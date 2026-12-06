@@ -247,5 +247,6 @@
  "folderStopped": "Berhenti menyimpan ke folder. Catatan Anda kembali disimpan di browser ini; file di folder tetap di tempatnya.",
  "syncCountNotes": "catatan {n}",
  "syncCountFiles": "lampiran {n}",
- "countFiles": "{n} lampiran"
+ "countFiles": "{n} lampiran",
+ "backAgainToExit": "Tekan Kembali sekali lagi untuk keluar dari Plain Notes."
 }

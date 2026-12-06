@@ -408,6 +408,25 @@ try {
   await wait('#listHeading', 'All notes');
   assert.equal(await page.locator('#toggleSidebar').isVisible(), false);
   assert.equal(await page.locator('#mobileMenu').isVisible(), true);
+  // Back (Android) stays inside Plain Notes: note → list, menu → list, a window closes, and at
+  // the list it asks for a second press before leaving.
+  const pane = () => page.locator('.shell').getAttribute('data-mobile-pane');
+  await page.locator('#list button', {hasText: 'Browser note'}).first().click();
+  await page.waitForFunction(() => document.querySelector('.shell')?.getAttribute('data-mobile-pane') === 'editor');
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('.shell')?.getAttribute('data-mobile-pane') === 'list');
+  await page.locator('#mobileMenu').click();
+  assert.equal(await pane(), 'menu');
+  await page.locator('#settings').click();
+  await page.locator('#settingsDialog').waitFor({state: 'visible'});
+  await page.goBack();
+  await page.locator('#settingsDialog').waitFor({state: 'hidden'});
+  assert.equal(await pane(), 'menu', 'Back closed only the window');
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('.shell')?.getAttribute('data-mobile-pane') === 'list');
+  await page.goBack();
+  await wait('#message', 'Press Back again to leave Plain Notes.');
+  assert.match(page.url(), /\/app\//, 'still in Plain Notes');
 
   // On a phone: browser storage, with a plain warning about when it can be erased.
   const phoneContext = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'});

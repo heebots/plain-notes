@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.27
+
+- **Back stays inside Plain Notes on phones and tablets.** The Back button now closes an open window (Settings, Sync, Export…) first, then goes from a note or the menu to the list. At the list, it asks you to press Back again within two seconds before leaving, instead of leaving at once.
+
 ## 0.5.0-alpha.26
 
 - **"Change folder" is gone.** Moving thousands of files between folders took far too long and held up sync. To use another folder, choose **Stop using the folder**, then choose the new one; Plain Notes saves everything there and leaves the old files where they are. Saving into a newly chosen folder no longer holds up sync, and works faster with many files.

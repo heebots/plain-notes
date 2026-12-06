@@ -247,5 +247,6 @@
  "folderStopped": "Salvataggio nella cartella interrotto. Le note sono di nuovo conservate in questo browser; i file nella cartella restano dove sono.",
  "syncCountNotes": "note {n}",
  "syncCountFiles": "allegati {n}",
- "countFiles": "{n} allegati"
+ "countFiles": "{n} allegati",
+ "backAgainToExit": "Premi di nuovo Indietro per uscire da Plain Notes."
 }

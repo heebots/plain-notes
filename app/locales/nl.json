@@ -247,5 +247,6 @@
  "folderStopped": "Opslaan in de map is gestopt. Je notities worden weer in deze browser bewaard; de bestanden in de map blijven staan.",
  "syncCountNotes": "notities {n}",
  "syncCountFiles": "bijlagen {n}",
- "countFiles": "{n} bijlagen"
+ "countFiles": "{n} bijlagen",
+ "backAgainToExit": "Druk nogmaals op Terug om Plain Notes te verlaten."
 }

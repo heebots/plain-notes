@@ -247,5 +247,6 @@
  "folderStopped": "Parou de salvar na pasta. Suas notas voltam a ficar neste navegador; os arquivos da pasta continuam onde estão.",
  "syncCountNotes": "notas {n}",
  "syncCountFiles": "anexos {n}",
- "countFiles": "{n} anexos"
+ "countFiles": "{n} anexos",
+ "backAgainToExit": "Toque em Voltar de novo para sair do Plain Notes."
 }
