@@ -128,3 +128,24 @@ test('changing folders moves the notes and removes Plain Notes files from the ol
   await assert.rejects(pc.mirror.moveTo(folderStore(inner)), {code: 'nested'});
   assert.ok(after.tree().includes('Attachments/beach.jpg'), 'nothing was removed');
 });
+
+test('stop using the folder, then choose it again: its files are taken back, not written twice', async () => {
+  const folder = fakeFolder();
+  const pc = await computer(folder);
+  const photo = await pc.vault.addFile('beach.jpg', bytes('a photo'));
+  await pc.vault.create({title: 'Trip', folder: 'Travel', body: '![p](attachment:' + photo.hash + ')', attachments: [photo]});
+  await pc.vault.create({title: 'Loose', body: 'x'});
+  await pc.mirror.settle();
+  const before = folder.tree();
+  await pc.mirror.release();
+  // Edited while the folder was not used.
+  const loose = pc.vault.list('').find(note => note.title === 'Loose');
+  await pc.vault.update(loose.id, {body: 'changed'}, loose.revision);
+  await pc.mirror.use(folderStore(folder));
+  assert.equal(await pc.mirror.adopt(), 3);
+  await pc.mirror.reconcile();
+  assert.deepEqual(folder.tree(), before, 'no "(2)" copies');
+  assert.match(folder.text('Loose.md'), /changed/, 'the edit reaches the same file');
+  assert.equal((await pc.storage.info('files/' + photo.hash)).folder, true, 'the attachment is kept only in the folder again');
+  assert.equal(text(await pc.vault.readFile(photo.hash)), 'a photo');
+});

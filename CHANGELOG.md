@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-alpha.22
+
+- **Choosing the same folder again no longer doubles the notes.** After **Stop using the folder**, choosing that folder again wrote every note and attachment a second time ("Trip (2).md", "beach (2).jpg"), because Plain Notes no longer recognised the files as its own. It now takes back its files (a note file with the same note, an attachment with the same contents) and updates them in place.
+
 ## 0.5.0-alpha.21
 
 - **Skip on the first screen.** The name question has **Skip** beside Continue (styled like Later on the next screen), so giving a name never feels required. Skipping moves on without a name.

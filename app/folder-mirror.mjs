@@ -220,6 +220,47 @@ export function folderMirror(raw, vault) {
       return count;
     },
     /** Bring notes and their attachments back from the folder. */
+    /**
+     * Take back the files Plain Notes already wrote in a folder chosen again (after Stop using
+     * the folder, or on another browser): a note file with the same note id, and an attachment
+     * with the same contents, become Plain Notes' own again and are updated in place, instead of
+     * being treated as the person's files and written a second time as "Title (2).md".
+     * @returns {Promise<number>} files taken back
+     */
+    async adopt() {
+      if (!ready || !folder) return 0;
+      await loadIndex();
+      let adopted = 0;
+      const attachmentNames = new Set([...vault.notes.values()].flatMap(note => (note.attachments || []).map(file => readableName(file.name, ''))));
+      for await (const [rel, handle] of folder.walk()) {
+        if (used.has(rel)) continue;
+        if (rel.startsWith('Attachments/')) {
+          // Only files named like an attachment are read and compared.
+          const name = rel.slice('Attachments/'.length).replace(/ \(\d+\)(?=\.[^.]*$|$)/, '');
+          if (!attachmentNames.has(name)) continue;
+          const bytes = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+          const hash = await digest(bytes);
+          const path = 'files/' + hash;
+          const info = await raw.info(path);
+          if (!info || index.has(path)) continue;
+          remember(path, {rel, hash: info.hash});
+          // The folder has it: the browser's copy is no longer needed.
+          if (!info.stub) await raw.putStub(path, bytes.length, {folder: true});
+          adopted++;
+          continue;
+        }
+        if (!rel.endsWith('.md')) continue;
+        const id = await noteId(handle);
+        const path = 'notes/' + id + '.md';
+        if (!id || !vault.notes.has(id) || index.has(path)) continue;
+        // Unchanged files stay as they are; a different one is rewritten in its place.
+        const bytes = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+        remember(path, {rel, hash: sha256Hex(bytes)});
+        adopted++;
+      }
+      await saveIndex();
+      return adopted;
+    },
     async restore() {
       if (!ready || !folder) return 0;
       await loadIndex();
