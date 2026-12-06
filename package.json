@@ -15,9 +15,9 @@
     "typecheck": "tsc -p jsconfig.json"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "@types/node": "24.10.1",
-    "playwright": "1.62.1"
+    "typescript": "7.0.2",
+    "@types/node": "26.6.11",
+    "playwright": "1.65.2"
   },
   "engines": {
     "node": ">=24"
