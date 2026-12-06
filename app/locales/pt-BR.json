@@ -242,5 +242,6 @@
  "askFolder": "Mover {n} notas para esta pasta",
  "askTag": "Adicionar esta tag a {n} notas",
  "menuApply": "Aplicar",
- "confirmDeleteForeverMany": "Excluir {n} notas para sempre? Com a sincronização do Google Drive, elas também saem dos seus outros dispositivos e vão para a lixeira do Drive, onde podem ser restauradas por 30 dias. Sem sincronização, não dá para desfazer."
+ "confirmDeleteForeverMany": "Excluir {n} notas para sempre? Com a sincronização do Google Drive, elas também saem dos seus outros dispositivos e vão para a lixeira do Drive, onde podem ser restauradas por 30 dias. Sem sincronização, não dá para desfazer.",
+ "skip": "Pular"
 }

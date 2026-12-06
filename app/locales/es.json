@@ -242,5 +242,6 @@
  "askFolder": "Mover {n} notas a esta carpeta",
  "askTag": "Añadir esta etiqueta a {n} notas",
  "menuApply": "Aplicar",
- "confirmDeleteForeverMany": "¿Eliminar {n} notas para siempre? Con la sincronización de Google Drive también se quitan de tus otros dispositivos y en Drive van a la papelera, donde se pueden restaurar durante 30 días. Sin sincronización no se puede deshacer."
+ "confirmDeleteForeverMany": "¿Eliminar {n} notas para siempre? Con la sincronización de Google Drive también se quitan de tus otros dispositivos y en Drive van a la papelera, donde se pueden restaurar durante 30 días. Sin sincronización no se puede deshacer.",
+ "skip": "Omitir"
 }

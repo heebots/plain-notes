@@ -242,5 +242,6 @@
  "askFolder": "Déplacer {n} notes vers ce dossier",
  "askTag": "Ajouter cette étiquette à {n} notes",
  "menuApply": "Appliquer",
- "confirmDeleteForeverMany": "Supprimer définitivement {n} notes ? Avec la synchronisation Google Drive, elles sont aussi retirées de vos autres appareils et vont dans la corbeille de Drive, où elles restent récupérables 30 jours. Sans synchronisation, c’est irréversible."
+ "confirmDeleteForeverMany": "Supprimer définitivement {n} notes ? Avec la synchronisation Google Drive, elles sont aussi retirées de vos autres appareils et vont dans la corbeille de Drive, où elles restent récupérables 30 jours. Sans synchronisation, c’est irréversible.",
+ "skip": "Passer"
 }

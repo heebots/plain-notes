@@ -1685,6 +1685,8 @@ function showWelcomeStorage() {
   $('welcomeBrowserWarning').hidden = folder.chosen;
   $('welcomeStorage').showModal();
 }
+// Skip the name: the same next step, with no name (Plain Notes then says "notetaker").
+$('welcomeSkip').onclick = () => { $('welcomeName').value = ''; $('welcomeForm').requestSubmit(); };
 $('welcomeFolderLater').onclick = () => { $('welcomeFolderStep').close(); showWelcomeStorage(); };
 $('welcomeFolderStep').addEventListener('cancel', event => {
   event.preventDefault();

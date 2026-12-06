@@ -242,5 +242,6 @@
  "askFolder": "Chuyển {n} ghi chú vào thư mục này",
  "askTag": "Thêm thẻ này cho {n} ghi chú",
  "menuApply": "Áp dụng",
- "confirmDeleteForeverMany": "Xóa vĩnh viễn {n} ghi chú? Khi đồng bộ Google Drive, chúng cũng bị xóa khỏi các thiết bị khác và trên Drive sẽ vào thùng rác, nơi có thể khôi phục trong 30 ngày. Nếu không đồng bộ thì không thể hoàn tác."
+ "confirmDeleteForeverMany": "Xóa vĩnh viễn {n} ghi chú? Khi đồng bộ Google Drive, chúng cũng bị xóa khỏi các thiết bị khác và trên Drive sẽ vào thùng rác, nơi có thể khôi phục trong 30 ngày. Nếu không đồng bộ thì không thể hoàn tác.",
+ "skip": "Bỏ qua"
 }

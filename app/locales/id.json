@@ -242,5 +242,6 @@
  "askFolder": "Pindahkan {n} catatan ke folder ini",
  "askTag": "Tambahkan tag ini ke {n} catatan",
  "menuApply": "Terapkan",
- "confirmDeleteForeverMany": "Hapus {n} catatan secara permanen? Dengan sinkronisasi Google Drive, catatan juga dihapus dari perangkat lain dan masuk ke sampah Drive, tempat catatan dapat dipulihkan selama 30 hari. Tanpa sinkronisasi, tindakan ini tidak dapat dibatalkan."
+ "confirmDeleteForeverMany": "Hapus {n} catatan secara permanen? Dengan sinkronisasi Google Drive, catatan juga dihapus dari perangkat lain dan masuk ke sampah Drive, tempat catatan dapat dipulihkan selama 30 hari. Tanpa sinkronisasi, tindakan ini tidak dapat dibatalkan.",
+ "skip": "Lewati"
 }
