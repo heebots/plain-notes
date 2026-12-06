@@ -233,5 +233,14 @@
  "driveDeleting": "Die synchronisierten Notizen werden aus Google Drive gelöscht … Das kann ein paar Minuten dauern; lass dieses Fenster offen.",
  "driveDeletingDownload": "Zuerst werden Anhänge heruntergeladen, die nur in Google Drive liegen … {n}. Lass dieses Fenster offen.",
  "driveDeletingFiles": "Wird aus Google Drive gelöscht … {n} Dateien. Lass dieses Fenster offen.",
- "driveVaultGone": "Aus – der Ordner „Plain Notes“ in deinem Google Drive wurde gelöscht (auf einem anderen Gerät oder in Drive), deshalb wurde die Synchronisierung hier beendet. Die Notizen auf diesem Gerät sind unverändert; wähle „Google Drive verbinden“, um sie wieder in Drive abzulegen."
+ "driveVaultGone": "Aus – der Ordner „Plain Notes“ in deinem Google Drive wurde gelöscht (auf einem anderen Gerät oder in Drive), deshalb wurde die Synchronisierung hier beendet. Die Notizen auf diesem Gerät sind unverändert; wähle „Google Drive verbinden“, um sie wieder in Drive abzulegen.",
+ "menuTrash": "In den Papierkorb",
+ "menuFavorite": "Zu Favoriten hinzufügen",
+ "menuUnfavorite": "Aus Favoriten entfernen",
+ "menuFolder": "In Ordner verschieben…",
+ "menuTag": "Tag hinzufügen…",
+ "askFolder": "{n} Notizen in diesen Ordner verschieben",
+ "askTag": "Diesen Tag zu {n} Notizen hinzufügen",
+ "menuApply": "Übernehmen",
+ "confirmDeleteForeverMany": "{n} Notizen endgültig löschen? Mit Google-Drive-Synchronisierung werden sie auch auf deinen anderen Geräten entfernt und landen in Drive im Papierkorb, wo sie 30 Tage wiederherstellbar sind. Ohne Synchronisierung lässt sich das nicht rückgängig machen."
 }

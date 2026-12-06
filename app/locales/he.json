@@ -233,5 +233,14 @@
  "driveDeleting": "מוחק את הפתקים המסונכרנים מ-Google Drive… זה עשוי לקחת כמה דקות; השאר את החלון פתוח.",
  "driveDeletingDownload": "קודם מוריד קבצים מצורפים שנמצאים רק ב-Google Drive… {n}. השאר את החלון פתוח.",
  "driveDeletingFiles": "מוחק מ-Google Drive… {n} קבצים. השאר את החלון פתוח.",
- "driveVaultGone": "כבוי — תיקיית „Plain Notes” ב-Google Drive נמחקה (ממכשיר אחר או ב-Drive), ולכן הסנכרון כאן הופסק. הפתקים במכשיר הזה לא השתנו; בחר „חיבור Google Drive” כדי להחזיר אותם ל-Drive."
+ "driveVaultGone": "כבוי — תיקיית „Plain Notes” ב-Google Drive נמחקה (ממכשיר אחר או ב-Drive), ולכן הסנכרון כאן הופסק. הפתקים במכשיר הזה לא השתנו; בחר „חיבור Google Drive” כדי להחזיר אותם ל-Drive.",
+ "menuTrash": "העברה לאשפה",
+ "menuFavorite": "הוספה למועדפים",
+ "menuUnfavorite": "הסרה מהמועדפים",
+ "menuFolder": "העברה לתיקייה…",
+ "menuTag": "הוספת תגית…",
+ "askFolder": "העברת {n} פתקים לתיקייה הזו",
+ "askTag": "הוספת התגית הזו ל-{n} פתקים",
+ "menuApply": "החלה",
+ "confirmDeleteForeverMany": "למחוק לצמיתות {n} פתקים? עם סנכרון Google Drive הם יימחקו גם מהמכשירים האחרים שלך, וב-Drive יעברו לאשפה, שם אפשר לשחזר אותם במשך 30 יום. בלי סנכרון אי אפשר לבטל זאת."
 }

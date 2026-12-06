@@ -279,14 +279,18 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
     },
     async applyToNotes({ids, action, value}) {
       if (!Array.isArray(ids) || !ids.length) throw problem(400, 'Select between 1 and 10,000 valid notes');
-      if (!['favorites', 'trash', 'folder', 'tag'].includes(action)) throw problem(400, 'Unknown note action');
+      if (!['favorites', 'unfavorite', 'trash', 'restore', 'deleteForever', 'folder', 'tag'].includes(action)) throw problem(400, 'Unknown note action');
       const tag = String(value ?? '').trim().slice(0, 80);
       if (action === 'tag' && !tag) throw problem(400, 'Enter a tag');
+      // Restore and delete forever are for notes in Trash; everything else for notes outside it.
+      const inTrash = action === 'restore' || action === 'deleteForever';
       let changed = 0, skipped = 0;
       for (const id of new Set(ids)) {
         const note = notes.get(id);
-        if (!note || note.deleted || note.fileConflict) { skipped++; continue; }
-        const patch = action === 'trash' ? {deleted: true} : action === 'favorites' ? (note.favorite ? null : {favorite: true})
+        if (!note || note.fileConflict || (inTrash ? !note.deleted : note.deleted)) { skipped++; continue; }
+        if (action === 'deleteForever') { await removeForever(note); changed++; continue; }
+        const patch = action === 'trash' ? {deleted: true} : action === 'restore' ? {deleted: false}
+          : action === 'favorites' ? (note.favorite ? null : {favorite: true}) : action === 'unfavorite' ? (note.favorite ? {favorite: false} : null)
           : action === 'folder' ? (note.folder === folderName(value) ? null : {folder: folderName(value)})
           : (note.tags.includes(tag) ? null : {tags: [...note.tags, tag]});
         if (!patch) continue;

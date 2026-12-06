@@ -233,5 +233,14 @@
  "driveDeleting": "Usuwanie zsynchronizowanych notatek z Dysku Google… Może to potrwać kilka minut; nie zamykaj tego okna.",
  "driveDeletingDownload": "Najpierw pobieranie załączników, które są tylko na Dysku Google… {n}. Nie zamykaj tego okna.",
  "driveDeletingFiles": "Usuwanie z Dysku Google… {n} plików. Nie zamykaj tego okna.",
- "driveVaultGone": "Wyłączona — folder „Plain Notes” na Dysku Google został usunięty (na innym urządzeniu lub na Dysku), więc synchronizacja tutaj się zatrzymała. Notatki na tym urządzeniu się nie zmieniły; wybierz Połącz z Dyskiem Google, aby z powrotem umieścić je na Dysku."
+ "driveVaultGone": "Wyłączona — folder „Plain Notes” na Dysku Google został usunięty (na innym urządzeniu lub na Dysku), więc synchronizacja tutaj się zatrzymała. Notatki na tym urządzeniu się nie zmieniły; wybierz Połącz z Dyskiem Google, aby z powrotem umieścić je na Dysku.",
+ "menuTrash": "Przenieś do kosza",
+ "menuFavorite": "Dodaj do ulubionych",
+ "menuUnfavorite": "Usuń z ulubionych",
+ "menuFolder": "Przenieś do folderu…",
+ "menuTag": "Dodaj tag…",
+ "askFolder": "Przenieś {n} notatek do tego folderu",
+ "askTag": "Dodaj ten tag do {n} notatek",
+ "menuApply": "Zastosuj",
+ "confirmDeleteForeverMany": "Trwale usunąć {n} notatek? Z synchronizacją z Dyskiem Google znikną też z innych urządzeń, a na Dysku trafią do kosza, gdzie można je przywrócić przez 30 dni. Bez synchronizacji nie da się tego cofnąć."
 }

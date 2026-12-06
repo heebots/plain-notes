@@ -233,5 +233,14 @@
  "driveDeleting": "Suppression des notes synchronisées dans Google Drive… Cela peut prendre quelques minutes ; gardez cette fenêtre ouverte.",
  "driveDeletingDownload": "Téléchargement d’abord des pièces jointes qui ne sont que dans Google Drive… {n}. Gardez cette fenêtre ouverte.",
  "driveDeletingFiles": "Suppression dans Google Drive… {n} fichiers. Gardez cette fenêtre ouverte.",
- "driveVaultGone": "Désactivée — le dossier « Plain Notes » de votre Google Drive a été supprimé (depuis un autre appareil ou dans Drive), la synchronisation s’est donc arrêtée ici. Les notes de cet appareil sont inchangées ; choisissez Connecter Google Drive pour les remettre dans Drive."
+ "driveVaultGone": "Désactivée — le dossier « Plain Notes » de votre Google Drive a été supprimé (depuis un autre appareil ou dans Drive), la synchronisation s’est donc arrêtée ici. Les notes de cet appareil sont inchangées ; choisissez Connecter Google Drive pour les remettre dans Drive.",
+ "menuTrash": "Mettre à la corbeille",
+ "menuFavorite": "Ajouter aux favoris",
+ "menuUnfavorite": "Retirer des favoris",
+ "menuFolder": "Déplacer vers un dossier…",
+ "menuTag": "Ajouter une étiquette…",
+ "askFolder": "Déplacer {n} notes vers ce dossier",
+ "askTag": "Ajouter cette étiquette à {n} notes",
+ "menuApply": "Appliquer",
+ "confirmDeleteForeverMany": "Supprimer définitivement {n} notes ? Avec la synchronisation Google Drive, elles sont aussi retirées de vos autres appareils et vont dans la corbeille de Drive, où elles restent récupérables 30 jours. Sans synchronisation, c’est irréversible."
 }

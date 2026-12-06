@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-alpha.20
+
+- **Right-click menu on notes.** Right-click a note (or a selection of notes), or long-press on a phone: Move to Trash, Add to / Remove from Favorites, Move to folder…, Add tag…, Export…. In Trash: Restore and Delete forever (after asking). Right-clicking a note outside the selection selects just that note, as in a file manager. **Delete** in the note list moves the selected notes to Trash.
+- **Sync is one click away when it is off.** Where the sync status shows above Settings, "Sync with Google Drive" now appears while sync is off and opens the sync window.
+- **Darker app icon outside the app.** Taskbar, shortcut, dock and home-screen icons use a dark blue disk that stands out; the disk inside the app is unchanged.
+
 ## 0.5.0-alpha.19
 
 - **Clearer sync window.** "Delete synced notes" is now **Delete Drive copy**. The attachments box has one explanation and two buttons side by side: **Download all attachments to this device** (keeps new ones too; the button stays highlighted while on) and **Remove downloaded attachments** (they stay in Drive).

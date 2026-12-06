@@ -233,5 +233,14 @@
  "driveDeleting": "Eşitlenmiş notlar Google Drive’dan siliniyor… Bu birkaç dakika sürebilir; bu pencereyi açık tutun.",
  "driveDeletingDownload": "Önce yalnızca Google Drive’da olan ekler indiriliyor… {n}. Bu pencereyi açık tutun.",
  "driveDeletingFiles": "Google Drive’dan siliniyor… {n} dosya. Bu pencereyi açık tutun.",
- "driveVaultGone": "Kapalı — Google Drive’ınızdaki “Plain Notes” klasörü silindi (başka bir cihazdan ya da Drive’da), bu yüzden burada eşitleme durdu. Bu cihazdaki notlar değişmedi; onları Drive’a geri koymak için Google Drive’ı bağla’yı seçin."
+ "driveVaultGone": "Kapalı — Google Drive’ınızdaki “Plain Notes” klasörü silindi (başka bir cihazdan ya da Drive’da), bu yüzden burada eşitleme durdu. Bu cihazdaki notlar değişmedi; onları Drive’a geri koymak için Google Drive’ı bağla’yı seçin.",
+ "menuTrash": "Çöp kutusuna taşı",
+ "menuFavorite": "Favorilere ekle",
+ "menuUnfavorite": "Favorilerden çıkar",
+ "menuFolder": "Klasöre taşı…",
+ "menuTag": "Etiket ekle…",
+ "askFolder": "{n} notu bu klasöre taşı",
+ "askTag": "Bu etiketi {n} nota ekle",
+ "menuApply": "Uygula",
+ "confirmDeleteForeverMany": "{n} not kalıcı olarak silinsin mi? Google Drive eşitlemesi açıksa diğer cihazlarınızdan da silinir ve Drive’da çöp kutusuna gider; orada 30 gün geri yüklenebilir. Eşitleme yoksa geri alınamaz."
 }

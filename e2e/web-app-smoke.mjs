@@ -347,6 +347,38 @@ try {
   await page.locator('#list').getByText('Packing').first().click();
   await page.waitForFunction(() => document.querySelector('#body img')?.src.startsWith('blob:'));
 
+  // Right-click on notes: a menu of actions for the selected notes.
+  const row = name => page.locator('#list .note').filter({hasText: name}).first();
+  await row('Browser note').click({button: 'right'});
+  await page.locator('#noteMenu').waitFor({state: 'visible'});
+  assert.deepEqual(await page.locator('#noteMenu button').allTextContents(), ['Move to Trash', 'Add to Favorites', 'Move to folder…', 'Add tag…', 'Export…']);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#noteMenu').isVisible(), false);
+  // Two selected notes, one tag for both.
+  await row('Packing').click();
+  await row('Browser note').click({modifiers: ['Control']});
+  await row('Packing').click({button: 'right'});
+  await page.locator('#noteMenu').getByText('Add tag…').click();
+  await page.locator('#askInput').fill('menu-tag');
+  await page.locator('#askForm button.primary').click();
+  await wait('#message', 'Updated 2 notes.');
+  // Move to Trash, then back from Trash with the same menu.
+  await row('Packing').click();
+  await row('Packing').click({button: 'right'});
+  await page.locator('#noteMenu').getByText('Move to Trash').click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('#list .note')].some(note => note.textContent.includes('Packing')));
+  await page.locator('#navigation button').nth(2).click();
+  await row('Packing').click({button: 'right'});
+  assert.deepEqual(await page.locator('#noteMenu button').allTextContents(), ['Restore', 'Delete forever']);
+  await page.locator('#noteMenu').getByText('Restore').click();
+  await page.locator('#navigation button').first().click();
+  await wait('#list', 'Packing');
+  // With sync off, the sync badge offers to turn it on and opens the sync window.
+  await wait('#syncBadge', 'Sync with Google Drive');
+  await page.locator('#syncBadge').click();
+  await page.locator('#cloudAccountDialog').waitFor({state: 'visible'});
+  await page.locator('#cloudAccountDialog [data-close]').click();
+
   // Offline: the app still opens with its notes.
   await context.setOffline(true);
   await page.reload();

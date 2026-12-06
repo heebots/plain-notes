@@ -233,5 +233,14 @@
  "driveDeleting": "Eliminando las notas sincronizadas de Google Drive… Puede tardar unos minutos; deja esta ventana abierta.",
  "driveDeletingDownload": "Primero se descargan los adjuntos que solo están en Google Drive… {n}. Deja esta ventana abierta.",
  "driveDeletingFiles": "Eliminando de Google Drive… {n} archivos. Deja esta ventana abierta.",
- "driveVaultGone": "Desactivado: la carpeta «Plain Notes» de tu Google Drive se eliminó (desde otro dispositivo o en Drive), así que la sincronización se detuvo aquí. Las notas de este dispositivo no cambian; elige Conectar Google Drive para volver a ponerlas en Drive."
+ "driveVaultGone": "Desactivado: la carpeta «Plain Notes» de tu Google Drive se eliminó (desde otro dispositivo o en Drive), así que la sincronización se detuvo aquí. Las notas de este dispositivo no cambian; elige Conectar Google Drive para volver a ponerlas en Drive.",
+ "menuTrash": "Mover a la papelera",
+ "menuFavorite": "Añadir a favoritos",
+ "menuUnfavorite": "Quitar de favoritos",
+ "menuFolder": "Mover a carpeta…",
+ "menuTag": "Añadir etiqueta…",
+ "askFolder": "Mover {n} notas a esta carpeta",
+ "askTag": "Añadir esta etiqueta a {n} notas",
+ "menuApply": "Aplicar",
+ "confirmDeleteForeverMany": "¿Eliminar {n} notas para siempre? Con la sincronización de Google Drive también se quitan de tus otros dispositivos y en Drive van a la papelera, donde se pueden restaurar durante 30 días. Sin sincronización no se puede deshacer."
 }

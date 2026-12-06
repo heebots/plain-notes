@@ -233,5 +233,14 @@
  "driveDeleting": "Menghapus catatan tersinkron dari Google Drive… Ini bisa memakan beberapa menit; biarkan jendela ini terbuka.",
  "driveDeletingDownload": "Mengunduh dulu lampiran yang hanya ada di Google Drive… {n}. Biarkan jendela ini terbuka.",
  "driveDeletingFiles": "Menghapus dari Google Drive… {n} file. Biarkan jendela ini terbuka.",
- "driveVaultGone": "Mati — folder “Plain Notes” di Google Drive Anda telah dihapus (dari perangkat lain atau di Drive), jadi sinkronisasi di sini berhenti. Catatan di perangkat ini tidak berubah; pilih Hubungkan Google Drive untuk mengembalikannya ke Drive."
+ "driveVaultGone": "Mati — folder “Plain Notes” di Google Drive Anda telah dihapus (dari perangkat lain atau di Drive), jadi sinkronisasi di sini berhenti. Catatan di perangkat ini tidak berubah; pilih Hubungkan Google Drive untuk mengembalikannya ke Drive.",
+ "menuTrash": "Pindahkan ke Sampah",
+ "menuFavorite": "Tambahkan ke Favorit",
+ "menuUnfavorite": "Hapus dari Favorit",
+ "menuFolder": "Pindahkan ke folder…",
+ "menuTag": "Tambahkan tag…",
+ "askFolder": "Pindahkan {n} catatan ke folder ini",
+ "askTag": "Tambahkan tag ini ke {n} catatan",
+ "menuApply": "Terapkan",
+ "confirmDeleteForeverMany": "Hapus {n} catatan secara permanen? Dengan sinkronisasi Google Drive, catatan juga dihapus dari perangkat lain dan masuk ke sampah Drive, tempat catatan dapat dipulihkan selama 30 hari. Tanpa sinkronisasi, tindakan ini tidak dapat dibatalkan."
 }

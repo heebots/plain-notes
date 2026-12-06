@@ -339,6 +339,16 @@
       <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button class="primary" data-text="create"></button></div>
     </form>
   </dialog>
+  <!-- Right-click (long press on a phone) on notes in the list -->
+  <div id="noteMenu" class="context-menu" role="menu" hidden></div>
+  <dialog id="askDialog" aria-labelledby="askHeading">
+    <form id="askForm">
+      <h2 id="askHeading"></h2>
+      <input id="askInput" maxlength="240" list="askOptions" required dir="auto">
+      <datalist id="askOptions"></datalist>
+      <div class="dialog-actions"><button type="button" data-close data-text="cancel"></button><button class="primary" data-text="menuApply"></button></div>
+    </form>
+  </dialog>
 </body>
 </html>
 

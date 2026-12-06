@@ -233,5 +233,14 @@
  "driveDeleting": "正在從 Google 雲端硬碟刪除同步筆記… 可能需要幾分鐘，請不要關閉此視窗。",
  "driveDeletingDownload": "正在先下載只存放在 Google 雲端硬碟中的附件… {n}。請不要關閉此視窗。",
  "driveDeletingFiles": "正在從 Google 雲端硬碟刪除… {n} 個檔案。請不要關閉此視窗。",
- "driveVaultGone": "已關閉 — 你的 Google 雲端硬碟中的「Plain Notes」資料夾已被刪除（在其他裝置上或在雲端硬碟中），因此此裝置已停止同步。此裝置上的筆記維持不變；選擇「連結 Google 雲端硬碟」即可將它們放回雲端硬碟。"
+ "driveVaultGone": "已關閉 — 你的 Google 雲端硬碟中的「Plain Notes」資料夾已被刪除（在其他裝置上或在雲端硬碟中），因此此裝置已停止同步。此裝置上的筆記維持不變；選擇「連結 Google 雲端硬碟」即可將它們放回雲端硬碟。",
+ "menuTrash": "移到垃圾桶",
+ "menuFavorite": "加入收藏",
+ "menuUnfavorite": "從收藏中移除",
+ "menuFolder": "移到資料夾…",
+ "menuTag": "新增標籤…",
+ "askFolder": "將 {n} 則筆記移到此資料夾",
+ "askTag": "為 {n} 則筆記新增此標籤",
+ "menuApply": "套用",
+ "confirmDeleteForeverMany": "永久刪除 {n} 則筆記？使用 Google 雲端硬碟同步時，它們也會從你的其他裝置中刪除，並在雲端硬碟中移到垃圾桶，30 天內可復原。未同步時無法復原。"
 }
