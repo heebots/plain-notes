@@ -2,7 +2,7 @@
 
 Distribution: open source on GitHub, with the Plain Notes web app on GitHub Pages (installable, offline). There are no installers and no app stores. Sync goes through each user's own Google Drive; there is no Plain Notes server.
 
-Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.18))
+Status: ✅ done · 🟡 in progress · ⬜ open (as of December 5, 2026 (0.5.0-alpha.19))
 
 ## Stage 1 · Developer alpha on GitHub
 

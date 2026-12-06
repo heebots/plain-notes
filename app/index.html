@@ -237,14 +237,14 @@
         <p id="folderDontEdit" class="hint" data-text="folderDontEdit" hidden></p>
         <div class="folder-actions">
           <button id="folderChoose" type="button" class="primary" data-text="folderChoose" hidden></button>
-          <button id="folderChange" type="button" data-text="folderChange" hidden></button>
-          <button id="folderStop" type="button" data-text="folderStop" hidden></button>
+          <button id="folderChange" type="button" class="secondary" data-text="folderChange" hidden></button>
+          <button id="folderStop" type="button" class="secondary" data-text="folderStop" hidden></button>
         </div>
       </fieldset>
       <fieldset id="installSettings" class="drive-settings" hidden>
         <legend data-text="installApp"></legend>
         <p class="hint" id="installHint" data-text="installHelp"></p>
-        <div><button id="installApp" type="button" data-text="installAdd"></button></div>
+        <div><button id="installApp" type="button" class="secondary" data-text="installAdd"></button></div>
       </fieldset>
       <fieldset id="driveSettings" class="drive-settings">
         <legend data-text="connectCloud"></legend>
@@ -253,7 +253,7 @@
         <div><button id="settingsAccountCloud" type="button" class="primary" data-text="driveConnect"></button></div>
       </fieldset>
       <p class="dialog-error attention" role="status"></p>
-      <div class="dialog-actions"><button id="setVault" class="primary" data-text="backToNotes"></button></div>
+      <div class="dialog-actions"><button id="setVault" data-text="close"></button></div>
     </form>
   </dialog>
   <dialog id="welcomeDialog" aria-labelledby="welcomeHeading">
@@ -293,14 +293,16 @@
     </ul>
     <div id="driveAttachments" class="drive-attachments" hidden>
       <p class="hint" data-text="attachmentsHelp"></p>
-      <label class="check"><input type="checkbox" id="keepAttachments"> <span data-text="keepAttachments"></span></label>
-      <button id="releaseSpace" type="button" data-text="releaseSpace"></button>
+      <div class="button-row">
+        <button id="keepAttachments" type="button" class="secondary" data-text="keepAttachments" aria-pressed="false"></button>
+        <button id="releaseSpace" type="button" class="secondary" data-text="releaseSpace"></button>
+      </div>
     </div>
     <div class="dialog-actions drive-actions">
       <button id="driveConnect" type="button" class="primary" data-text="driveConnect"></button>
       <button id="driveSyncNow" type="button" class="primary" data-text="driveSyncNow" hidden></button>
-      <button id="driveDisconnect" type="button" data-text="driveDisconnect" hidden></button>
-      <button id="driveDeleteSynced" type="button" class="danger" data-text="driveDeleteSynced" hidden></button>
+      <button id="driveDisconnect" type="button" class="secondary" data-text="driveDisconnect" hidden></button>
+      <button id="driveDeleteSynced" type="button" class="secondary danger" data-text="driveDeleteSynced" hidden></button>
       <button type="button" data-close data-text="close"></button>
     </div>
   </dialog>

@@ -51,6 +51,12 @@ button:disabled { cursor: default; opacity: .5; }
 button[aria-pressed="true"] { background: var(--selected); }
 .primary { --button-padding: .52rem; background: var(--action); color: var(--on-accent); border-color: var(--action-line); font-weight: 600; padding-inline: .88rem; }
 .primary:hover { background: var(--selected); border-color: var(--accent); }
+/* Secondary actions: a quiet outline, so they read as buttons beside a primary one. */
+.secondary { background: var(--paper); border-color: var(--line); padding-inline: .8rem; }
+.secondary:hover { background: var(--hover); }
+.secondary[aria-pressed="true"] { background: var(--selected); border-color: var(--action-line); }
+.secondary.danger { color: var(--warning); }
+.button-row { display: flex; flex-wrap: wrap; gap: .5rem; }
 a { color: var(--accent); }
 .shell { --sidebar-width: 204px; --list-width: 296px; display: grid; grid-template-columns: var(--sidebar-width) var(--list-width) minmax(0, 1fr); height: 100dvh; }
 .mobile-only { display: none; }
@@ -275,7 +281,7 @@ a { color: var(--accent); }
 #createdNote::before { content: "·"; margin-inline-end: .6rem; }
 dialog { width: min(92vw, 35rem); max-height: 88dvh; border: 1px solid var(--line); border-radius: 1rem; padding: 1.55rem; background: var(--paper); color: var(--text); box-shadow: var(--card-shadow); }
 dialog::backdrop { background: #162c4970; }
-dialog form { display: grid; gap: .8rem; }
+dialog form { display: grid; gap: 1rem; }
 dialog h2 { margin: 0; font-size: 1.3rem; font-weight: 600; }
 dialog label { display: grid; gap: .33rem; min-width: 0; }
 dialog input, dialog select, dialog textarea { width: 100%; border: 1px solid var(--line); border-radius: .4rem; padding: .48rem; background: var(--canvas); }
@@ -316,12 +322,14 @@ dialog input, dialog select, dialog textarea { width: 100%; border: 1px solid va
 }
 @media (max-width: 390px) { .color-palette { inset-inline-start: -2.8rem; } }
 
-fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; display: grid; gap: .55rem; }
+fieldset.drive-settings { margin: 0; border: 1px solid var(--line); border-radius: .75rem; padding: .85rem 1.05rem 1.05rem; display: grid; gap: .7rem; }
+fieldset.drive-settings legend { padding: 0 .4rem; margin-inline-start: -.4rem; font-size: .9rem; font-weight: 600; color: var(--text); }
+fieldset.drive-settings > div:not(.folder-actions) { display: flex; flex-wrap: wrap; gap: .5rem; }
 .drive-status { margin: 0; font-weight: 600; }
 .status-label { font-weight: 500; color: var(--muted); }
 .status-label::after { content: ':'; }
 .storage-where { margin: 0; }
-.drive-help { margin: .2rem 0 .4rem; padding-inline-start: 1.1rem; display: grid; gap: .3rem; }
+.drive-help { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: .4rem; }
 .sync-badge { display: flex !important; align-items: center; gap: .45rem; color: var(--muted); }
 .sync-badge[hidden] { display: none !important; }
 .sync-dot { width: .55rem; height: .55rem; border-radius: 50%; flex: none; background: #2f8a5b; }
@@ -370,16 +378,17 @@ fieldset.drive-settings { border: 1px solid var(--line); border-radius: 8px; pad
 .drive-status.busy .sync-dot { background: var(--accent); animation: sync-pulse 1.2s ease-in-out infinite; }
 .drive-status.problem .sync-dot { background: var(--warning); }
 #driveStatus, #driveSettingsStatus { font-weight: 400; color: var(--status-text); }
-.drive-actions { flex-wrap: wrap; justify-content: flex-start; }
+.drive-actions { flex-wrap: wrap; justify-content: flex-start; gap: .5rem; margin-top: .2rem; }
 .drive-actions [data-close] { margin-inline-start: auto; }
 .update-notice { position: fixed; inset-inline: 0; bottom: 3.2rem; margin-inline: auto; width: max-content; max-width: calc(100% - 2rem); z-index: 20;
   display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .55rem .7rem .55rem 1rem; border: 1px solid var(--line); border-radius: 10px;
   background: var(--paper); color: var(--text); box-shadow: 0 8px 28px #0f1d3326; font-size: .9rem; }
 .update-notice[hidden] { display: none; }
-.storage-usage { margin: .1rem 0 -.1rem; }
+.storage-usage { margin: -.15rem 0 0; }
 .storage-usage.low { color: var(--warning); }
-.drive-attachments { display: grid; gap: .45rem; justify-items: start; margin: .2rem 0 .6rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; }
+.drive-attachments { display: grid; gap: .7rem; margin: 0; padding: .9rem 1rem 1rem; border: 1px solid var(--line); border-radius: .75rem; }
 .drive-attachments .hint { margin: 0; }
+.drive-attachments .button-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 .export-scope { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem .65rem; display: grid; gap: .35rem; margin: 0 0 .7rem; }
 .export-scope select { margin-inline-start: 1.6rem; width: calc(100% - 1.6rem); }
 .export-drive { margin: .2rem 0 .6rem; padding: .55rem .7rem; border-radius: 8px; background: var(--list); color: var(--text); font-size: .88rem; line-height: 1.5; }
@@ -427,3 +436,8 @@ dialog::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-active); 
   .markdown :is(pre, code, blockquote) { background: none; }
   .markdown a { color: inherit; }
 }
+
+/* The Drive windows: one even rhythm from the title to the buttons. */
+#cloudAccountDialog[open], #driveDeleteDialog[open] { display: grid; gap: .9rem; }
+#cloudAccountDialog > *, #driveDeleteDialog > * { margin: 0; }
+#cloudAccountDialog h2 + .drive-status { margin-top: -.45rem; }

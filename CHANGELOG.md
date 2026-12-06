@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-alpha.19
+
+- **Clearer sync window.** "Delete synced notes" is now **Delete Drive copy**. The attachments box has one explanation and two buttons side by side: **Download all attachments to this device** (keeps new ones too; the button stays highlighted while on) and **Remove downloaded attachments** (they stay in Drive).
+- **Settings:** the bottom button says **Close** and, like the sync window's Close, has no blue background. Secondary buttons have a light outline so they read as buttons; section titles are bold; spacing is even in Settings and the sync windows.
+- **Click outside a window to close it**, like pressing Esc (first-run windows excepted).
+
 ## 0.5.0-alpha.18
 
 - **Sync progress in the status bar.** The line under the note ("Saved on this device · …") now shows how far a sync has come ("Syncing… 120 / 3,200"), then "Synced to Google Drive". Delete synced notes shows its progress there too, and only its result appears as a message.
