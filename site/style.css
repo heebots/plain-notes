@@ -81,3 +81,19 @@ code { overflow-wrap: anywhere; }
 .toc a { text-decoration: none; color: var(--accent); font-weight: 600; }
 .guide .checklist li { padding: .35rem 0 .35rem 1.8rem; }
 @media (max-width: 700px) { .header { flex-wrap: wrap; padding-block: .8rem; min-height: 0; } nav { flex-wrap: wrap; gap: .35rem 1rem; font-size: .93rem; } nav a { white-space: nowrap; } }
+
+/* Language menu and translated pages */
+.lang { position: relative; font-size: .93rem; }
+.lang summary { cursor: pointer; list-style: none; color: var(--muted); white-space: nowrap; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang[open] summary, .lang summary:hover { color: inherit; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 5; display: flex; flex-direction: column; min-width: 9rem; padding: .35rem; background: #fff; border: 1px solid var(--line); border-radius: .6rem; box-shadow: 0 10px 30px #1a59a020; }
+.lang-menu a { padding: .45rem .6rem; border-radius: .4rem; text-decoration: none; }
+.lang-menu a:hover { background: #eaf5ff; }
+.lang-menu a[aria-current] { font-weight: 650; color: var(--accent); }
+.translation-note { margin-top: -.4rem; }
+:lang(ja) { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", system-ui, sans-serif; }
+:lang(zh-Hans) { font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; }
+:lang(ja) h1, :lang(zh-Hans) h1, :lang(ko) h1 { letter-spacing: -.02em; word-break: auto-phrase; }
+:lang(ko) h1, :lang(ko) h2 { word-break: keep-all; }
+@media (max-width: 700px) { .lang-menu { right: auto; left: 0; } }

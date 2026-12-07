@@ -27,7 +27,7 @@ npm run test:extension     # the Chrome extension handing a selection to the app
 npm run build              # website + app into _site/
 ~~~
 
-There are no runtime dependencies and no bundler. `npm run build` copies `site/` and `app/` into `_site/`, inserts the Google client ID from `scripts/web-app.config.json`, and writes the web app manifest (with an Android share target) and a versioned service worker. The tests never touch a real Google account; `test/fake-drive.mjs` stands in for Drive. The app icons are drawn in `assets/icon.svg` (large) and `assets/icon-small.svg` (48 px and below); `node scripts/render-icons.mjs` renders the PNGs in `app/icons/`.
+There are no runtime dependencies and no bundler. `npm run build` copies `site/` and `app/` into `_site/`, writes the translated website pages from `site/i18n/` (`scripts/site-languages.mjs`), inserts the Google client ID from `scripts/web-app.config.json`, and writes the web app manifest (with an Android share target) and a versioned service worker. The tests never touch a real Google account; `test/fake-drive.mjs` stands in for Drive. The app icons are drawn in `assets/icon.svg` (large) and `assets/icon-small.svg` (48 px and below); `node scripts/render-icons.mjs` renders the PNGs in `app/icons/`.
 
 ## How it fits together
 
@@ -46,7 +46,7 @@ There are no runtime dependencies and no bundler. `npm run build` copies `site/`
 | `app/export-render.mjs` | Markdown (with front matter), plain text and HTML rendering for exports. |
 | `app/strings.mjs`, `app/locales/*.json` | English and Korean built in; 21 more languages loaded on demand. The app starts in the device's language. |
 | `browser-extension/` | A Manifest V3 extension: "Save selection to Plain Notes" from any page. |
-| `site/` | The website: home, user guide, privacy policy. |
+| `site/` | The website: home, user guide, privacy policy. English is the source; `site/i18n/` holds the Korean, Japanese, Simplified Chinese, Spanish and German translations. |
 | `test/`, `e2e/` | Unit tests (node:test) and Playwright end-to-end tests. |
 
 More detail is in [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [DECISIONS.md](DECISIONS.md) and [docs/DATA-AND-DELETION.md](docs/DATA-AND-DELETION.md).

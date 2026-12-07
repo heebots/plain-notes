@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-alpha.37
+
+- **The website in six languages:** English, Korean, Japanese, Simplified Chinese, Spanish and German. A first visit opens the browser's language when the site has it; the 🌐 menu at the top switches and remembers the choice. Translated privacy policies say that the English text is the reference. The English pages stay the only source: translations live in `site/i18n/`, and a test fails when English text has no translation.
+- Status on the website: real use with a collection of several gigabytes is now listed under Still to do.
+- Publishing the website now runs every CI check (syntax, licenses, types) and only runs from `main`.
+- docs/GOOGLE-DRIVE-SETUP.md describes the current, readable Drive layout.
+
 ## 0.5.0-alpha.36
 
 - Offline, the sync status shows a hollow grey dot instead of the green one used for "synced".

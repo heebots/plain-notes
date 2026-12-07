@@ -14,9 +14,9 @@
 1. **Device validation.** Install on Windows (Chrome, Edge), Mac, Android and iPhone. On each, sync two devices, check offline use, conflict copies, deletion and **Delete Drive copy**, and import and export.
 2. Publish the Chrome extension in the Chrome Web Store so it no longer needs Developer mode.
 3. A small beta: 10 to 30 people for a few weeks without data loss.
-4. **The website in the main languages** (the app already has 23), shortly before the public announcement: English plus a few main languages, chosen by the browser's language with a menu to switch; translated privacy policies say that the English text is the reference.
+4. Real use with a notes collection of several gigabytes.
 
-Done for the beta: update notice, issue forms, the known-limitations list on the website, every menu in 23 languages, a readable Drive folder.
+Done for the beta: update notice, issue forms, the known-limitations list on the website, every menu in 23 languages, a readable Drive folder, the website in six languages.
 
 ## Toward 1.0
 
