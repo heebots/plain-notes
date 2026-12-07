@@ -2,9 +2,11 @@
 
 **Simply, your notes.** A local-first, MIT-licensed notes web app. There's no sign-in and no server. Notes live in the browser on each device (IndexedDB), optionally also in a folder on the computer, and sync is optional: it goes straight from the browser to the user's own Google Drive (`drive.file` scope), where notes are readable Markdown files.
 
-Plain Notes was made by someone who kept a couple of thousand text notes in several notes services without ever really owning them. Here the notes stay on your device and in your own storage, as ordinary files, and they come in from Evernote, Google Keep, Notion, Obsidian, Bear, Simplenote, Day One, Ulysses, Craft, iA Writer, Word, Markdown, text and HTML, and go out again at any time. Notetakers who build things are warmly invited to build on it.
+I made Plain Notes after keeping a couple of thousand text notes in several notes services without ever really owning them. Here your notes stay on your device and in your own storage, as ordinary files. They come in from Evernote, Google Keep, Notion, Obsidian, Bear, Simplenote, Day One, Ulysses, Craft, iA Writer, Word, Markdown, text and HTML, and go out again at any time. If you take notes and build things, you're warmly invited to build on it.
 
-- **Using Plain Notes?** Open **[heebots.github.io/plain-notes/app](https://heebots.github.io/plain-notes/app/)**. The [user guide](https://heebots.github.io/plain-notes/install.html) and [project status](https://heebots.github.io/plain-notes/#status) are on the website.
+- **Website:** [heebots.github.io/plain-notes](https://heebots.github.io/plain-notes/)
+- **Open the app:** [heebots.github.io/plain-notes/app](https://heebots.github.io/plain-notes/app/)
+- **Guide:** [heebots.github.io/plain-notes/install.html](https://heebots.github.io/plain-notes/install.html)
 - **Developing or forking?** Read on.
 
 Public alpha: the code is tested automatically on every change and has been tried on Windows, Mac, a Chromebook, Android and iPad; iPhone is still to come (see [RELEASE-READINESS.md](RELEASE-READINESS.md)). Keep a backup of notes you can't lose.
