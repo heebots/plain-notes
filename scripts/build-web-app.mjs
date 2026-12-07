@@ -1,11 +1,12 @@
 // Build the website with the Plain Notes app under /app/.
-// Output: _site/ (the website from site/ plus the app). Run: node scripts/build-web-app.mjs
+// Output: _site/ (the website from site/ in every language, plus the app). Run: node scripts/build-web-app.mjs
 // The Google client ID comes from GOOGLE_WEB_CLIENT_ID or scripts/web-app.config.json;
 // forks use their own (docs/GOOGLE-DRIVE-SETUP.md). Without one the app works device-only.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSiteLanguages } from './site-languages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, process.argv[2] || '_site');
@@ -15,7 +16,10 @@ const googleClientId = process.env.GOOGLE_WEB_CLIENT_ID || config.googleClientId
 if (googleClientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(googleClientId)) throw new Error('GOOGLE_WEB_CLIENT_ID does not look like a Google OAuth client ID');
 
 rmSync(out, {recursive: true, force: true});
-cpSync(join(root, 'site'), out, {recursive: true});
+cpSync(join(root, 'site'), out, {recursive: true, filter: source => !source.includes(join('site', 'i18n'))});
+// The website in English plus its translations (site/i18n): ko/, ja/, zh-Hans/, es/, de/.
+const untranslated = buildSiteLanguages(join(root, 'site'), out);
+if (untranslated.length) throw new Error('Website text without a translation (update site/i18n):\n' + untranslated.join('\n'));
 mkdirSync(target, {recursive: true});
 for (const name of readdirSync(join(root, 'app'))) cpSync(join(root, 'app', name), join(target, name), {recursive: true});
 const escape = value => value.replace(/[&"<>]/g, char => ({'&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;'})[char]);

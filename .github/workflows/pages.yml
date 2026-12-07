@@ -19,8 +19,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
-      # Publishing the browser app is a release: test it first.
+      # Publishing the browser app is a release: run the same checks as CI first, and only from main.
+      - if: github.ref != 'refs/heads/main'
+        run: echo "Publish only from main (this run is on ${{ github.ref }})." && exit 1
       - run: npm ci
+      - run: npm run check
+      - run: npm run check:licenses
+      - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:web
