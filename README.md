@@ -10,6 +10,7 @@ I made Plain Notes after keeping a couple of thousand text notes in several note
 - **Developing or forking?** Read on.
 
 Public alpha: the code is tested automatically on every change and has been tried on Windows, Mac, a Chromebook, Android and iPad; iPhone is still to come (see [RELEASE-READINESS.md](RELEASE-READINESS.md)). Keep a backup of notes you can't lose.
+Built by heebots, with help from ChatGPT (early code) and Claude.
 
 ## Quick start
 
