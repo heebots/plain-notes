@@ -18,7 +18,8 @@ export const LANGUAGES = [
 ];
 
 const BLOCK = '(title|h1|h2|h3|p|figcaption|li|strong|small|button)';
-const hasWords = (s) => /[A-Za-z]/.test(s.replace(/<[^>]+>/g, ''));
+// Whether a segment has Latin letters outside its tags (only words need translating).
+const hasWords = (s) => s.split(/<[^>]*>/).some((text) => /[A-Za-z]/.test(text));
 
 /** The English text segments of a page that need a translation. */
 export function extractSegments(html) {
