@@ -60,7 +60,7 @@ function languageMenu(current, page, prefix) {
   const links = LANGUAGES.map(({code, name}) => {
     const href = code === 'en' ? `${prefix}${page}` : `${prefix}${code}/${page}`;
     const here = code === current ? ' aria-current="true"' : '';
-    return `<a href="${href}" hreflang="${code}" lang="${code}" data-lang="${code}"${here}>${name}</a>`;
+    return `<a href="${href}" hreflang="${code}" lang="${code}"${here}>${name}</a>`;
   }).join('');
   const name = LANGUAGES.find((l) => l.code === current).name;
   return `<details class="lang"><summary><span aria-hidden="true">🌐</span> ${name}</summary><div class="lang-menu">${links}</div></details>`;
@@ -72,11 +72,11 @@ function alternates(page) {
     + `\n  <link rel="alternate" hreflang="x-default" href="${url('en')}">`;
 }
 
-/** Adds the language menu, hreflang links and language script to a page in language `code`. */
+/** Adds the language menu and hreflang links to a page in language `code`. */
 export function decorate(html, code, page) {
   const prefix = code === 'en' ? '' : '../';
   return html
-    .replace('</head>', `  ${alternates(page)}\n  <script src="${prefix}lang.js" defer></script>\n</head>`)
+    .replace('</head>', `  ${alternates(page)}\n</head>`)
     .replace(/(<header class="header wrap">[\s\S]*?<\/nav>)/, `$1${languageMenu(code, page, prefix)}`);
 }
 
