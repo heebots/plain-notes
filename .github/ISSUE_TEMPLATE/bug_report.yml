@@ -1,0 +1,75 @@
+name: Something isn't working
+description: Report a problem with Plain Notes. Please never paste personal note content.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please **do not paste personal notes**: describe the problem or use a made-up example.
+        Security problems go to **Security → Report a vulnerability**, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "1. Opened … 2. Clicked … 3. Saw …"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device and browser
+      options:
+        - Windows · Chrome
+        - Windows · Edge
+        - Mac · Chrome
+        - Mac · Safari
+        - Android · Chrome
+        - iPhone or iPad · Safari
+        - Linux · Chrome
+        - Other (write below)
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you open Plain Notes?
+      options:
+        - In a browser tab
+        - As an app (shortcut / Home Screen)
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Writing and editing
+        - Folders, tags, search
+        - Trash and deleting
+        - Import
+        - Export or backup
+        - Google Drive sync
+        - Chrome extension
+        - Android share menu
+        - Installing / shortcut
+        - Other
+  - type: dropdown
+    id: data
+    attributes:
+      label: Did you lose any notes?
+      options:
+        - "No"
+        - "Yes — please tell us as soon as possible"
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version (optional)
+      description: The newest entry in CHANGELOG.md when this happened, if you know it.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else? (optional)
+      description: Screenshots without personal content, error messages, how often it happens.

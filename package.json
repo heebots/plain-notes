@@ -1,0 +1,25 @@
+{
+  "name": "plain-notes",
+  "version": "0.5.0-alpha.36",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build-web-app.mjs",
+    "test": "node --test",
+    "test:web": "node e2e/web-app-smoke.mjs",
+    "test:extension": "node e2e/extension-smoke.mjs",
+    "check": "node scripts/check.mjs",
+    "check:licenses": "node scripts/check-dependencies.mjs",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1",
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A free, open-source notes app that runs in your browser on any device. No sign-in; optional sync through your own Google Drive.">
+  <title>Plain Notes — simply, your notes</title>
+  <link rel="icon" href="app/icons/icon-48.png" sizes="48x48">
+  <link rel="icon" href="app/icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header wrap">
+    <a class="wordmark" href="index.html"><img src="app/icons/icon-192.png" alt="" width="26" height="26"> Plain Notes</a>
+    <nav aria-label="Site"><a href="#ways">How to use</a><a href="install.html">Guide</a><a href="#status">Status</a><a href="privacy.html">Privacy</a><a href="app/">Open the app</a></nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">WEB APP FOR OLD-FASHIONED NOTETAKERS</p>
+      <h1>Simply, your notes<span>.</span></h1>
+      <p class="tagline">No sign&#8209;in. No server.</p>
+      <figure class="demo" aria-labelledby="demo-caption">
+          <div class="demo-top"><span></span><span></span><span></span><strong>Plain Notes</strong></div>
+          <div class="demo-grid" aria-hidden="true">
+            <div class="demo-nav"><b>＋ New note</b><span>All notes</span><span>Favorites</span><span>Folders</span><span>Travel</span></div>
+            <div class="demo-list"><b>All notes</b><span class="demo-search">⌕ Search notes</span><strong>Weekend trip</strong><span>Reading list</span></div>
+            <div class="demo-note"><small>Saved</small><h2>Weekend trip</h2><p>Next week we take the train to the sea.</p><h3>To pack</h3><ul><li>Small camera</li><li>The book I'm reading</li></ul></div>
+          </div>
+          <figcaption id="demo-caption">Example of the Plain Notes editor</figcaption>
+        </figure>
+      <p class="lede">A simple, light notes app for people who like to type their own notes. Your notes stay only in your browser or in a folder you choose on your computer. Write, import and export them, and sync them through your own Google Drive if you want.</p>
+      <p class="cta-row"><a class="cta" href="app/">Open Plain Notes</a></p>
+      <p class="small">Public alpha: keep a backup of important notes. <a href="#status">What we're finishing</a></p>
+    </section>
+    <section id="ways" class="ways wrap">
+      <p class="eyebrow">FOUR WAYS TO USE IT</p>
+      <h2>Start simple, add more when you need it</h2>
+      <p>Choose how far you want to go.</p>
+      <ol>
+        <li><h3>Open the website and write</h3><p>Nothing to install or sign up for. Open Plain Notes in your browser and start a note; it is saved on this device as you type. Remember the web address and come back anytime to keep writing.</p><a href="app/">Open Plain Notes →</a></li>
+        <li><h3>Use it as an app</h3><p>Install it from your browser to get its own window and an icon on your desktop, dock or home screen. It opens even without internet.</p><a href="install.html#app">How to install →</a></li>
+        <li><h3>Sync with Google Drive</h3><p>Connect your own Google Drive to use the same notes on your computer, phone and tablet. They are kept as ordinary files in a "Plain Notes" folder in your Google Drive.</p><a href="install.html#sync">Set up sync →</a></li>
+        <li><h3>Save from web pages and AI chats</h3><p>Add the Plain Notes Chrome extension, then select text on any web page or AI service and send it straight into a note. For now it installs by hand; one-click install from the Chrome Web Store is coming. On Android, use Share from other apps.</p><a href="install.html#capture">Add the extension →</a></li>
+      </ol>
+      <p class="note">Whatever level you choose, you can save all your notes as files at any time with <b>Export… → All notes</b> in the app. If you want to be sure you always have your notes, export them now and then.</p>
+    </section>
+    <section id="why" class="status why wrap">
+      <p class="eyebrow">WHY I MADE IT</p>
+      <h2>Notes you actually own</h2>
+      <p>Over the years I kept a couple of thousand text notes across several notes services. In none of them did the notes really feel like mine: the service decided how I could reach them, and that access kept being limited and changed. I got tired of it, so I made Plain Notes: your notes stay on your device and in your own storage, as ordinary files.</p>
+      <p>You can bring your notes with you: Plain Notes imports from Evernote, Google Keep, Notion, Obsidian, Bear, Simplenote, Day One, Ulysses, Craft and iA Writer, as well as Word documents, Markdown, text and HTML files. And you can take all of them out again at any time, as a Plain Notes backup with every attachment, Markdown with your folders kept, plain text or HTML, or print a note or save it as a PDF.</p>
+      <p>All of it is on <a href="https://github.com/heebots/plain-notes">GitHub</a> as open source. I'm inviting every notetaker who builds things to build on Plain Notes (<a href="install.html#develop">here's how to join</a>). Please help me make it better, and thank you in advance!</p>
+    </section>
+    <section id="status" class="status wrap">
+      <p class="eyebrow">STATUS · DECEMBER 2026 · PUBLIC ALPHA</p>
+      <h2>Where Plain Notes is today</h2>
+      <p>Plain Notes is a public alpha: anyone can use it, everything described here works and is tested automatically on every change, and it has been tried on real computers and phones, but not yet by many people. Use it, and keep a backup of notes you can't lose: turn on Google Drive sync, choose a notes folder on your computer, or use <b>Export… → All notes</b> now and then.</p>
+      <h3>Done</h3>
+      <ul class="checklist">
+        <li class="done"><b>Tested on real devices:</b> Chrome and Edge on Windows, Chrome on Mac, a Chromebook and Android, and Safari on iPad. Installing, syncing two devices, conflicts, Trash, attachments, working offline, deleting the Drive copy, importing from Evernote.</li>
+        <li class="done"><b>Update notice.</b> When a new version is ready, the app says so and offers to reload.</li>
+        <li class="done"><b>Every menu in 23 languages.</b></li>
+        <li class="done"><b>Readable Google Drive folder.</b> Notes by title in their folders, attachments under their own names.</li>
+      </ul>
+      <h3>Still to do</h3>
+      <ul class="checklist">
+        <li><b>iPhone.</b> Safari on iPhone has not been tried on a real device yet (iPad works).</li>
+        <li><b>A place to report problems</b> and ideas on GitHub, with forms that never ask for your notes.</li>
+        <li><b>An optional app lock</b> (under consideration): a password, turned on in Settings, to keep your notes from others who use the same computer.</li>
+        <li><b>Chrome extension in the Chrome Web Store,</b> so it installs with one click and updates itself. Developer registration is under way; until then it installs by hand (see the <a href="install.html#capture">guide</a>).</li>
+      </ul>
+      <h3>Good to know now</h3>
+      <ul>
+        <li>Without sync or a notes folder, your notes live only in this browser on this device. Clearing the browser's site data deletes them.</li>
+        <li>The first sync of many notes takes a while: Google Drive accepts about three new files per second, so 1,000 notes with attachments can take 10 minutes or more. After that, only changes travel, in seconds.</li>
+        <li>Google may ask you to confirm your sign-in again after about an hour; the app shows <b>Check sync</b> and one tap continues.</li>
+        <li>In a notes folder on your computer, changes you make to the files outside Plain Notes are not read back. Make changes in Plain Notes.</li>
+        <li>Firefox asks whether to allow persistent storage: choose <b>Allow</b>, so the browser keeps your notes when space runs low.</li>
+        <li>The copy in your Drive is plain text, not encrypted. Protect your Google account with 2-Step Verification.</li>
+        <li>If you edit the same note on two devices before they sync, both versions are kept as separate notes.</li>
+      </ul>
+      <p>Found a problem or have an idea? <a href="https://github.com/heebots/plain-notes/issues/new/choose">Tell us on GitHub</a> (a free GitHub account is needed). Please don't include your personal notes.</p>
+    </section>
+  </main>
+  <footer class="footer wrap"><strong>Plain Notes</strong><span>Free and open source · <a href="install.html">Guide</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/heebots/plain-notes">For developers</a></span></footer>
+</body>
+</html>

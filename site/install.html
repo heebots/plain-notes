@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guide · Plain Notes</title>
+  <link rel="icon" href="app/icons/icon-48.png" sizes="48x48">
+  <link rel="icon" href="app/icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header wrap"><a class="wordmark" href="index.html"><img src="app/icons/icon-192.png" alt="" width="26" height="26"> Plain Notes</a><nav aria-label="Site"><a href="index.html#ways">How to use</a><a href="install.html" aria-current="page">Guide</a><a href="index.html#status">Status</a><a href="privacy.html">Privacy</a><a href="app/">Open the app</a></nav></header>
+  <main class="wrap guide">
+    <p class="eyebrow">GUIDE · COMPUTER · ANDROID · IPHONE</p>
+    <h1>How to use Plain Notes</h1>
+    <p class="lede">Plain Notes runs in your browser: no sign-in, nothing to download. Here is everything you need, from the first note to syncing your phone.</p>
+    <nav class="toc" aria-label="On this page"><a href="#start">Get started</a><a href="#app">Use it as an app</a><a href="#safe">Keep notes safe</a><a href="#sync">Sync with Google Drive</a><a href="#capture">Save from Chrome and AI apps</a><a href="#move">Import and export</a><a href="#delete">Deleting</a><a href="#develop">Join as a developer</a><a href="#help">Help</a></nav>
+
+    <h2 id="start">Get started</h2>
+    <ol>
+      <li><strong>Open the app</strong><p>Go to <a href="app/">heebots.github.io/plain-notes/app</a>. Type your name if you like (it only appears on your screen) and check the language. Then choose where your notes are kept: on this device only, in a folder on your computer, or synced with Google Drive. You can change this later in <b>Settings</b>.</p></li>
+      <li><strong>Write</strong><p>Choose <b>New note</b>. Notes save by themselves as you type. Use the toolbar for headings, lists, to-dos, colours and tables, or type shortcuts like <code>#</code> and <code>-</code>.</p></li>
+      <li><strong>Organise</strong><p>Use <b>+</b> next to Folders to make a folder, and add tags under the title. On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.</p></li>
+      <li><strong>Language and text size</strong><p>Plain Notes starts in your device's language when it has it. To choose another of its 23 languages, use the menu on the first screen or in <b>Settings</b> (<b>Device language</b> follows the device again), and drag <b>Editor text size</b> from small to large.</p></li>
+    </ol>
+
+    <h2 id="app">Use it as an app</h2>
+    <p>In Plain Notes, open <b>Settings</b>: at the bottom, <b>Use it as an app</b> shows how to install it in your browser (with an <b>Install as an app</b> button where the browser offers one). Plain Notes gets its own window and an icon, opens without internet, and updates itself; when a new version is ready it tells you and offers to reload.</p>
+    <ul>
+      <li><b>Windows, Mac, Linux:</b> use Chrome or Edge. The shortcut appears on the desktop and in the Start menu or Applications.</li>
+      <li><b>Android:</b> use Chrome: menu ⋮ → <b>Add to Home screen</b> → <b>Install</b>. Choose Install rather than Create shortcut: a shortcut opens in a Chrome tab and its icon carries a Chrome badge. Installed, Plain Notes also appears in other apps' <b>Share</b> menu. Works on work-managed phones too.</li>
+      <li><b>iPhone and iPad:</b> in Safari, tap <b>Share → Add to Home Screen</b>.</li>
+    </ul>
+    <p>Remove it later like any other app. The notes on that device go with it; the copy in your Drive stays.</p>
+
+    <h2 id="safe">Where your notes are, and keeping them safe</h2>
+    <h3>On a computer: a folder you choose</h3>
+    <p>When you first open Plain Notes in Chrome or Edge on Windows, Mac or Linux, choose <b>Choose a folder for my notes</b> (or later, <b>Settings → Save notes in a folder on this computer</b>). Plain Notes then saves your notes as ordinary files in that folder:</p>
+    <ul>
+      <li><code>Title.md</code> and <code>Folder/Title.md</code> for notes (Markdown, readable in any text editor), <code>Trash/</code> for notes in Trash, <code>Attachments/</code> for pictures and files under their own names.</li>
+      <li>Browsers show only the folder's name, not its full path, so pick a place you will recognise, for example <b>Documents › Plain Notes</b>. You can create the folder in the picker.</li>
+      <li>After restarting the browser, Plain Notes may ask once for permission to keep saving there: choose <b>Allow</b>.</li>
+      <li>Make changes in Plain Notes, not in the files: edits, renames or moves made to the files outside Plain Notes are not read back.</li>
+      <li>If this browser's data is ever cleared, open Plain Notes, choose the same folder again, and accept <b>Bring them back</b>: your notes and attachments return.</li>
+      <li>To use another folder, choose <b>Settings → Stop using the folder</b>, then choose the new folder. Plain Notes saves everything there; the files in the old folder stay where they are, and you can delete them yourself.</li>
+    </ul>
+    <h3>On a phone (and in Safari or Firefox): this browser's storage</h3>
+    <p>Phones can't give a web app a folder, so notes are saved in the browser's storage on the phone, not on a website or server. They can be erased if you clear the browser's history and site data, if the phone runs very low on space, or, in Safari, if Plain Notes is not added to the Home Screen and goes unused for a few weeks. Turn on <b>Sync with Google Drive</b> so a safe copy is always in your Drive, and add Plain Notes to the Home Screen.</p>
+    <h3>How much you have</h3>
+    <p><b>Settings → Where your notes are</b> shows how many notes and attachments you have, how much space they use, and how much room this browser still gives Plain Notes; it warns you when space runs low, and tells you whether the browser has promised to keep its storage. The sync window shows how much is in your Drive folder.</p>
+    <h3>Your notes as files on your computer, through Google Drive</h3>
+    <p>With sync on, you can also keep the Drive copy as real files on any computer: install <a href="https://www.google.com/drive/download/">Google Drive for desktop</a>, open the <b>Plain Notes</b> folder in your Drive, and make it <b>Available offline</b> (or choose <b>Mirror files</b> in Google Drive's settings). The same notes then sit in a folder on your computer, kept up to date by Google Drive, even if the browser's data is cleared.</p>
+
+    <h2 id="sync">Sync with Google Drive</h2>
+    <ol>
+      <li><strong>Connect</strong><p>Open <b>Settings → Sync with Google Drive → Connect Google Drive</b> and sign in to Google. Do the same on each device, with the same Google account.</p></li>
+      <li><strong>That's it</strong><p>Sync runs by itself: a few seconds after you edit, and while Plain Notes is open, every minute when you are using it or every 5 minutes when idle. The status at the bottom of the menu shows <b>Synced</b>, and the bottom of the window shows <b>Saved on this device · Synced to Google Drive</b>.</p></li>
+    </ol>
+    <p><b>Your notes in Drive are ordinary files.</b> Plain Notes creates one folder, <b>Plain Notes</b>, in your Drive and can't see anything else there. Inside, each note is a Markdown file named after its title, in a folder named after its Plain Notes folder; attachments are in <b>Attachments</b>, and deleted notes in <b>Trash</b>. Open them in drive.google.com, in Google Drive for desktop, or in any text editor.</p>
+    <ul>
+      <li>If you edit the same note on two devices before they sync, both versions are kept.</li>
+      <li><b>Disconnect</b> stops syncing on this device. Your notes stay here and in Drive.</li>
+      <li><b>Attachments download when you open them.</b> Pictures and files added on another device stay in Drive until you open them, so a large collection doesn't fill your phone. Choose <b>Download all attachments to this device</b> to have them all for offline use (new ones are then kept too), or <b>Remove downloaded attachments</b> to free space (they stay in Drive and download again when opened).</li>
+      <li><b>Deleted by mistake? Get it back from Drive's trash.</b> When a note is deleted forever (or expires from Plain Notes' Trash), the file in Drive goes to <b>Drive's trash</b>, where Google keeps it for 30 days:
+        <ol>
+          <li>Open <a href="https://drive.google.com/drive/trash">drive.google.com → Trash</a>.</li>
+          <li>Find the note by its title, for example <code>Meeting notes.md</code> (use the search box; its pictures are files under their own names).</li>
+          <li>Right-click it and choose <b>Restore</b>. Restore its attachments too if it had any.</li>
+          <li>Open Plain Notes: within a minute the note is back on all your devices, in its folder.</li>
+        </ol>
+      </li>
+      <li><b>Delete Drive copy</b> deletes the Drive folder after asking you. The notes on your devices stay; attachments a device never opened are only in Drive, so this device downloads its missing ones first. Plain Notes can only delete files it created: if you put other files in the folder (or an older version of the app made some), those stay, together with the folders that hold them, and you can delete them at drive.google.com.</li>
+      <li>Please don't rename or move files inside the Drive folder; Plain Notes keeps them tidy itself and may move them back.</li>
+    </ul>
+
+    <h2 id="capture">Save from Chrome and AI apps</h2>
+    <p>The <b>Plain Notes Chrome extension</b> is a small add-on for the Chrome browser on a computer (it is separate from installing Plain Notes as an app). On any page, including ChatGPT, Claude or Gemini, select text, right-click and choose <b>Save selection to Plain Notes</b>. Plain Notes opens with the text and the page's link; check it and save. The extension can't read pages by itself: it only receives the text you select and send.</p>
+    <h3>Installing the Chrome extension</h3>
+    <p>We are registering as a Chrome Web Store developer, so the extension will soon install in one click and update itself. Until then, you can install it by hand in Chrome (or Edge) on a computer:</p>
+    <ol>
+      <li><strong>Download it</strong><p>Download <a href="https://github.com/heebots/plain-notes/archive/refs/heads/main.zip">Plain Notes as a ZIP file</a> from GitHub and unzip it. Move the unzipped folder somewhere it can stay, for example Documents: Chrome loads the extension from this folder, so deleting the folder removes the extension.</p></li>
+      <li><strong>Open the extensions page</strong><p>Type <code>chrome://extensions</code> in the address bar (in Edge, <code>edge://extensions</code>) and turn on <b>Developer mode</b>.</p></li>
+      <li><strong>Load it</strong><p>Choose <b>Load unpacked</b> and select the <b>browser-extension</b> folder inside the unzipped folder. <b>Plain Notes</b> appears in the list of extensions.</p></li>
+      <li><strong>Use it</strong><p>Select text on any page, right-click and choose <b>Save selection to Plain Notes</b>.</p></li>
+    </ol>
+    <p class="small">Chrome may remind you at start-up that a developer-mode extension is on; that is expected. An extension installed this way doesn't update itself: to update it, download the ZIP again, replace the folder and press the reload button on Plain Notes in the extensions page.</p>
+    <h3>On other devices</h3>
+    <ul>
+      <li><b>Android apps:</b> after <b>Install as an app</b>, choose <b>Share → Plain Notes</b> in any app, including AI chat apps.</li>
+      <li><b>iPhone and desktop AI apps:</b> copy and paste into a note. Formatting is kept.</li>
+    </ul>
+
+    <h2 id="move">Import and export</h2>
+    <p>Open <b>Import / Export</b> below New note.</p>
+    <ul>
+      <li><b>Import</b> Evernote (.enex), Obsidian or Notion exports (.zip), Google Keep, Simplenote, Bear, Day One, Word documents (.docx), TextBundles (Ulysses, Craft, iA Writer), Markdown, text and HTML files. <b>Import folder</b> takes a whole Obsidian vault.</li>
+      <li><b>From Google Keep:</b> go to <a href="https://takeout.google.com">Google Takeout</a>, choose only <b>Keep</b>, and download the export. Import the .zip as it is. Checklists, labels, pinned notes and pictures come along; archived notes get an <i>Archived</i> tag, and notes in Keep's trash are left out.</li>
+      <li><b>From Word:</b> import the .docx file. Headings, bold and italic text, lists, links, tables and pictures come along. Page layout, comments and tracked changes do not.</li>
+      <li><b>From Simplenote:</b> in Simplenote, open <b>Settings → Tools → Export notes</b> and import the notes.zip as it is. Tags, pinned notes and dates come along; notes in Simplenote's trash are left out.</li>
+      <li><b>From Bear:</b> on a Mac choose <b>File → Backup Notes…</b> (on iPhone or iPad: the ⋮ menu → <b>Backup all notes</b>) and import the .bear2bk file. Tags, pinned and archived notes, pictures and dates come along; trashed and locked notes are left out. Ulysses, Craft and iA Writer can export notes as <b>TextBundle</b> or <b>TextPack</b>, which you import the same way.</li>
+      <li><b>From Day One:</b> export as <b>JSON</b> with media included and import the .zip. Each journal becomes a folder; photos, tags, starred entries and places come along.</li>
+      <li><b>From Google Docs:</b> choose <b>File → Download → Microsoft Word (.docx)</b>, then import that file.</li>
+      <li><b>From Samsung Notes:</b> open a note, choose <b>Save as file → Microsoft Word file</b>, then import the .docx.</li>
+      <li><b>From Apple Notes:</b> Apple has no full export. You can ask for a copy at <a href="https://privacy.apple.com">privacy.apple.com</a> (choose <b>iCloud Notes</b>); it arrives within a few days as text files you can import, but formatting, links and tables are lost. For a few notes, copying and pasting keeps more.</li>
+      <li><b>Export…</b> opens a window where you choose what to export (the selected notes, one folder, or all notes) and the format: a Plain Notes backup (.zip, can be imported again, folders included), Markdown, plain text or HTML. Markdown, text and HTML exports keep your folders as folders, name each file after its note, and put attachments in an <i>attachments</i> folder. Markdown files also carry tags and dates in a header that Obsidian and other apps read. File names include the date, so a new backup never replaces an older one. Backups of any size can be made and imported again.</li>
+      <li><b>Right-click a note</b> (or a selection; long-press on a phone) to move it to Trash, add it to Favorites, move it to a folder, tag it or export it. In Trash the same menu restores or deletes forever. <b>Delete</b> in the note list moves the selected notes to Trash.</li>
+      <li><b>Print or PDF:</b> open a note and choose <b>Print / PDF</b> (the printer icon on a phone). In the print window, pick a printer or <b>Save as PDF</b>. Only the note is printed.</li>
+      <li><b>With Google Drive sync on, your full backup is already in Drive.</b> The "Plain Notes" folder holds every note and attachment as files and stays up to date by itself. Export when you want a copy somewhere else or everything in one file.</li>
+    </ul>
+
+    <h2 id="delete">Deleting</h2>
+    <ul>
+      <li><b>Delete</b> moves a note to Trash, where you can restore it. Notes in Trash are deleted for good after 30 days.</li>
+      <li><b>Delete forever</b> and <b>Empty Trash</b> delete at once, on all your synced devices and in Drive.</li>
+      <li>To remove everything: <b>Delete Drive copy</b> in Settings, remove Plain Notes at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>, then on each device uninstall the shortcut and clear the site data for heebots.github.io.</li>
+    </ul>
+
+    <h2 id="develop">Join as a developer</h2>
+    <p>Plain Notes is free and open source under the MIT License, and all of it is on <a href="https://github.com/heebots/plain-notes">GitHub</a>. Anyone is welcome to improve it, take it further or build their own notes app on it.</p>
+    <ol>
+      <li><strong>Look around</strong><p>The <a href="https://github.com/heebots/plain-notes#readme">README</a> explains what is where, <a href="https://github.com/heebots/plain-notes/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a> how storage and sync work, and <a href="https://github.com/heebots/plain-notes/blob/main/ROADMAP.md">ROADMAP.md</a> what comes next. The app is plain JavaScript that runs in the browser, with no framework and no server.</p></li>
+      <li><strong>Run it on your computer</strong><p>Install Node.js 24 or later, download or clone the repository, then run <code>npm ci</code> and <code>npm start</code>. The app opens at <code>http://127.0.0.1:8080/plain-notes/app/</code>. The tests (<code>npm test</code>, <code>npm run test:web</code>) use a stand-in Google Drive, so they never touch a real account.</p></li>
+      <li><strong>Suggest a change</strong><p>Open an issue to report a problem or discuss an idea, or send a pull request. <a href="https://github.com/heebots/plain-notes/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> lists the checks to run first and a few rules, such as adding new interface text in all 23 languages.</p></li>
+      <li><strong>Build your own</strong><p>You can copy Plain Notes and publish your own version; the README explains how to set up your own Google sign-in for sync.</p></li>
+    </ol>
+    <p class="small">Never attach personal notes to an issue: describe the problem or use made-up notes instead.</p>
+
+    <h2 id="help">Help</h2>
+    <p>Something not working, or an idea? <a href="https://github.com/heebots/plain-notes/issues/new/choose">Tell us on GitHub</a> (a free GitHub account is needed). Please never include your personal notes. See also <a href="index.html#status">what we're still finishing</a> and the <a href="privacy.html">privacy policy</a>.</p>
+  </main>
+  <footer class="footer wrap"><strong>Plain Notes</strong><span>Free and open source · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/heebots/plain-notes">For developers</a></span></footer>
+</body>
+</html>

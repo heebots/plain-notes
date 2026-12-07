@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Save to Plain Notes",
+  "version": "0.3.0",
+  "description": "Save selected web text, such as an AI chat answer, to Plain Notes with a link back to the page.",
+  "permissions": ["contextMenus", "storage"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{"matches": ["https://heebots.github.io/plain-notes/app/*"], "js": ["handoff.js"], "run_at": "document_idle"}]
+}

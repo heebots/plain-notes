@@ -1,0 +1,13 @@
+node_modules/
+_site/
+coverage/
+*.log
+*.tmp
+.env
+
+*.jks
+*.keystore
+*.pfx
+*.p12
+*.pem
+*.key

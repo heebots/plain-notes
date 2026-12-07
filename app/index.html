@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' blob: data:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="plain-notes-web" content="__WEB_CONFIG__">
+  <meta name="plain-notes-preferences" content="{}">
+  <meta name="theme-color" content="#f6f7f9">
+  <meta name="description" content="Plain Notes: notes saved on your device, synced through your own Google Drive.">
+  <title>Plain Notes</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-48.png" sizes="48x48">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <!-- iPhone and iPad fill transparency with black: this one has a background. -->
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./boot.mjs"></script>
+</head>
+<body>
+  <section id="startup" class="startup" aria-labelledby="startupTitle">
+    <span class="mark big" aria-hidden="true"><span class="disk"></span></span>
+    <h1 id="startupTitle">Starting Plain Notes</h1>
+    <p id="startupMessage" role="status">Opening your notes…</p>
+    <noscript><p>Plain Notes needs JavaScript.</p></noscript>
+  </section>
+  <main class="shell" data-mobile-pane="list" hidden>
+    <aside class="sidebar" aria-label="Plain Notes">
+      <button class="mobile-only mobile-back" id="mobileMenuBack" type="button" data-text="backToNotes"></button>
+      <div class="brand-row">
+        <button id="home" class="brand" type="button"><span class="mark" aria-hidden="true"><span class="disk"></span></span><strong id="brandName" dir="auto">Plain Notes</strong></button>
+        <button id="toggleSidebar" class="pane-toggle desktop-only" type="button" data-label="collapseSidebar" aria-pressed="false"><span aria-hidden="true">«</span></button>
+      </div>
+      <button id="new" class="primary"><span aria-hidden="true">+</span><span class="nav-label" data-text="newNote"></span></button>
+      <div id="transfer">
+        <button id="transferToggle" type="button" aria-controls="transferActions" aria-expanded="false"><span data-text="transfer"></span><span class="transfer-chevron" aria-hidden="true"></span></button>
+        <div id="transferActions" class="transfer-actions" hidden>
+          <button id="import" type="button" data-text="import"></button>
+          <button id="folderImport" type="button" data-text="folderImport"></button>
+          <button id="export" type="button" data-text="exportNotes"></button>
+        </div>
+      </div>
+      <nav id="navigation" aria-label="Notes"></nav>
+      <div class="groups">
+        <div class="group-title"><h2><button id="foldersToggle" class="group-toggle" type="button" aria-expanded="true" aria-controls="folders"><span class="chevron" aria-hidden="true"></span><span data-text="folders"></span><span id="foldersCount" class="group-count"></span></button></h2><button id="addFolder" type="button" data-label="createFolder">+</button></div>
+        <div id="folders" class="facets"></div>
+        <div class="group-title"><h2><button id="tagsToggle" class="group-toggle" type="button" aria-expanded="true" aria-controls="tags"><span class="chevron" aria-hidden="true"></span><span data-text="tags"></span><span id="tagsCount" class="group-count"></span></button></h2></div>
+        <div id="tags" class="facets"></div>
+      </div>
+      <div class="utility">
+        <button id="syncBadge" type="button" class="sync-badge" hidden><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeText"></span></button>
+        <button id="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label" data-text="settings"></span></button>
+      </div>
+    </aside>
+
+    <section class="collection" aria-labelledby="listHeading">
+      <header class="collection-head">
+        <div class="mobile-only mobile-list-actions">
+          <button id="mobileMenu" type="button" data-label="mobileMenu" aria-label="Menu">
+            <span class="hamburger-icon" aria-hidden="true"></span>
+          </button>
+          <button id="mobileNew" class="primary" type="button" data-text="newNote"></button>
+        </div>
+        <div class="collection-title">
+          <h1 id="listHeading"></h1>
+          <button id="toggleList" class="pane-toggle desktop-only" type="button" data-label="collapseList" aria-pressed="false"><span aria-hidden="true">‹</span></button>
+          <button id="emptyTrash" type="button" class="attention" data-text="emptyTrash" hidden disabled></button>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-placeholder="search"></label>
+      </header>
+      <p id="issues" class="notice" hidden></p>
+      <div id="list" class="note-list"></div>
+      <div class="count"><span id="count"></span><button id="clearSelection" type="button" data-text="clearSelection" hidden></button></div>
+      <p id="phoneStatus" class="phone-status mobile-only" aria-hidden="true"></p>
+    </section>
+
+    <section class="workspace-shell">
+      <div id="workspace" class="workspace" tabindex="0">
+        <div id="empty" class="empty">
+          <div class="mark big" aria-hidden="true"><span class="disk"></span></div>
+          <h2 data-text="empty"></h2>
+          <p id="emptyText" data-text="emptyStorageWeb"></p>
+          <div class="empty-actions">
+            <button id="emptyNew" class="primary" data-text="newNote"></button>
+            <button id="emptyImport" type="button" data-text="importExisting"></button>
+          </div>
+        </div>
+        <article id="editor" hidden>
+          <header class="editor-head">
+            <button class="mobile-only mobile-back" id="mobileNoteBack" type="button" data-text="backToNotes"></button>
+            <span id="saveStatus" role="status"></span>
+            <div class="editor-actions">
+              <button id="recover" data-text="keepCopy" hidden></button>
+              <button id="printNote" type="button" data-label="printNoteHelp"><svg class="print-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span class="print-label" data-text="printNote"></span></button>
+              <button id="favorite"></button>
+              <button id="trash"></button>
+              <button id="deleteForever" type="button" class="danger" data-text="deleteForever" hidden></button>
+            </div>
+          </header>
+          <div class="paper">
+            <h1 id="printTitle" class="print-only"></h1>
+            <input id="title" data-placeholder="untitled" maxlength="300" autocomplete="off">
+            <div class="metadata">
+              <label><span data-text="folder"></span><input id="folder" maxlength="240" list="folderOptions" data-placeholder="noFolder"></label>
+              <datalist id="folderOptions"></datalist>
+              <label><span data-text="tags"></span><input id="tagInput" data-placeholder="emptyTags" maxlength="8100"></label>
+              <a id="source" target="_blank" rel="noreferrer noopener" hidden data-text="original"></a>
+            </div>
+            <div class="textbar">
+              <div id="format" class="format" role="group" aria-label="Formatting">
+                <div class="format-group" role="group" data-aria="textStyles">
+                  <select id="fontFamily" data-label="fontFamily">
+                      <option value="" disabled>Sans serif</option><option value="sans-serif">Sans serif</option><option value="serif">Serif</option><option value="monospace">Monospace</option><option>Arial</option><option>Georgia</option><option>Verdana</option>
+                    </select>
+                  <label class="font-size-tool"><span aria-hidden="true">tT</span><select id="fontScale" data-label="fontScale">
+                      <option value="" data-text="fontScale"></option><option value="2">13</option><option value="3">16</option><option value="4">18</option><option value="5">24</option><option value="6">32</option><option value="7">48</option>
+                    </select></label>
+                  <button data-format="bold" data-label="bold"><strong>B</strong></button>
+                  <button data-format="italic" data-label="italic"><em>I</em></button>
+                  <button data-format="underline" data-label="underline"><u>U</u></button>
+                  <div id="colorControl" class="color-control">
+                    <button id="textColor" type="button" data-label="textColor" aria-expanded="false" aria-controls="colorPalette"><span class="color-letter" aria-hidden="true">A<span id="colorIndicator"></span></span><span class="color-chevron" aria-hidden="true"></span></button>
+                    <div id="colorPalette" class="color-palette" role="group" data-aria="textColor" hidden>
+                      <span class="color-palette-title" data-text="textColor"></span>
+                      <div id="colorSwatches" class="color-swatches"></div>
+                      <label class="color-custom"><span data-text="customColor"></span><input id="customTextColor" type="color" value="#355982"></label>
+                    </div>
+                  </div>
+                </div>
+                <details id="formatDetails" class="tool-menu">
+                  <summary data-label="moreFormat"><span class="more-dots" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+                  <div class="tool-panel extra-toolbar">
+                    <select id="paragraphStyle" data-label="paragraphTools">
+                      <option value="" data-text="paragraphStyle"></option>
+                      <option value="p" data-text="normalText"></option>
+                      <option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option>
+                      <option value="h4">H4</option><option value="h5">H5</option><option value="h6">H6</option>
+                    </select>
+                    <div class="tool-options">
+                      <button type="button" data-extra="justifyLeft" data-label="alignLeft" class="align-tool justifyLeft">≡</button>
+                      <button type="button" data-extra="justifyCenter" data-label="alignCenter" class="align-tool justifyCenter">≡</button>
+                      <button type="button" data-extra="justifyRight" data-label="alignRight" class="align-tool justifyRight">≡</button>
+                      <button type="button" data-extra="justifyFull" data-label="alignJustify" class="align-tool justifyFull">☰</button>
+                      <button type="button" data-extra="indent" data-label="indent" class="align-tool indent">⇥</button>
+                      <button type="button" data-extra="outdent" data-label="outdent" class="align-tool outdent">⇤</button>
+                      <button type="button" data-format="strike" data-label="strike"><s>S</s></button>
+                      <button type="button" data-format="clear" data-label="clearFormat">Tx</button>
+                      <button type="button" data-format="bullet" data-label="bullet">≡</button>
+                      <button type="button" data-format="numbered" data-label="numbered">1.</button>
+                      <button type="button" data-format="quote" data-label="quote">❝</button>
+                      <button type="button" data-format="link" data-label="insertLink">↗</button>
+                      <button type="button" data-format="highlight" data-label="highlight">▨</button>
+                      <button type="button" data-format="code" data-label="code">&lt;/&gt;</button>
+                      <button type="button" data-format="codeBlock" data-label="codeBlock">{ }</button>
+                    </div>
+                    <label class="highlight-control"><input id="highlightColor" type="color" value="#ffe58e" data-label="highlightColor"></label>
+                  </div>
+                </details>
+                <details id="insertDetails" class="tool-menu">
+                  <summary data-label="insertMenu"><span aria-hidden="true">＋</span><span class="tool-label" data-text="insertMenu"></span></summary>
+                  <div class="tool-panel">
+                    <button id="insertImage" type="button" data-label="insertImage"><span aria-hidden="true">▧</span><span data-text="insertImage"></span></button>
+                    <button type="button" data-format="todo" data-text="todo"></button>
+                    <button type="button" data-format="table" data-text="gridTable"></button>
+                    <button type="button" data-format="divider" data-text="divider"></button>
+                    <button type="button" data-extra="checklist" data-text="checklist"></button>
+                    <button type="button" data-extra="richTable" data-text="richTable"></button>
+                    <select id="tableFormat" data-label="tableFormat">
+                      <option value="" data-text="tableFormat"></option>
+                      <option value="mergeCell" data-text="mergeCell"></option><option value="splitCell" data-text="splitCell"></option><option value="cellWidth" data-text="cellWidth"></option>
+                    </select>
+                  </div>
+                </details>
+              </div>
+              <button id="attach" type="button" data-label="addFile"><svg class="clip-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> <span class="tool-label" data-text="addFile"></span></button>
+            </div>
+            <div id="body" class="markdown" role="textbox" aria-multiline="true" spellcheck="true"></div>
+            <div id="imageActions" class="image-actions" hidden><button id="imageSize" type="button" data-text="imageSize"></button><button id="imageCaption" type="button" data-text="imageCaption"></button></div>
+            <section id="attachments" class="attachments" hidden>
+              <h2 data-text="attachments"></h2><div id="attachmentList"></div>
+            </section>
+          </div>
+        </article>
+        <footer id="statusBar">
+          <span id="message" role="status"></span>
+          <div class="vault-info"><span id="storageLine" data-text="storedInBrowser"></span><span id="createdNote" hidden><span data-text="createdDate"></span> <time id="createdTime"></time></span><span id="trashRetention" class="attention" data-text="trashRetention" hidden></span></div>
+        </footer>
+      </div>
+      <input id="workspaceScroll" type="range" min="0" max="1" value="0" aria-orientation="vertical" hidden>
+    </section>
+    <div id="folderNotice" class="update-notice" role="status" hidden><span id="folderNoticeText"></span><button id="folderAllow" class="primary" type="button" data-text="folderAllow"></button></div>
+    <div id="updateNotice" class="update-notice" role="status" hidden><span data-text="updateReady"></span><button id="updateReload" class="primary" type="button" data-text="updateReload"></button><button id="updateLater" type="button" data-text="updateLater"></button></div>
+  </main>
+
+  <input id="importInput" type="file" multiple hidden accept=".md,.markdown,.txt,.html,.htm,.enex,.zip,.docx,.json,.textpack,.bearbk,.bear2bk">
+  <input id="folderInput" type="file" webkitdirectory multiple hidden>
+  <input id="imageInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+  <input id="attachmentInput" type="file" multiple hidden>
+
+  <dialog id="exportDialog" aria-labelledby="exportHeading">
+    <form id="exportForm">
+      <h2 id="exportHeading" data-text="exportHeading"></h2>
+      <fieldset class="export-scope">
+        <legend data-text="exportWhat"></legend>
+        <label class="check"><input type="radio" name="exportScope" value="selected" id="exportScopeSelected"> <span id="exportSelectedLabel"></span></label>
+        <label class="check"><input type="radio" name="exportScope" value="folder" id="exportScopeFolder"> <span data-text="exportScopeFolder"></span></label>
+        <select id="exportFolder" aria-labelledby="exportScopeFolder"></select>
+        <label class="check"><input type="radio" name="exportScope" value="all" id="exportScopeAll"> <span data-text="exportScopeAll"></span></label>
+      </fieldset>
+      <label><span data-text="exportFormat"></span><select id="exportFormat">
+        <option value="zip" data-text="formatZip"></option>
+        <option value="md">Markdown (.md)</option>
+        <option value="txt" data-text="formatText"></option>
+        <option value="html">HTML (.html)</option>
+      </select></label>
+      <p class="hint" id="exportHint"></p>
+      <p class="export-drive" id="exportDrive"></p>
+      <p class="dialog-error attention" role="status"></p>
+      <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button id="confirmExport" class="primary" data-text="downloadExport"></button></div>
+    </form>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsHeading">
+    <form id="settingsForm">
+      <div class="dialog-head"><h2 id="settingsHeading" data-text="settings"></h2><button id="settingsClose" type="button" class="dialog-x" data-label="close" aria-label="Close"><span aria-hidden="true">×</span></button></div>
+      <label><span data-text="notetakerDisplayName"></span><input id="displayName" maxlength="40" dir="auto" data-placeholder="displayNameHint"></label>
+      <div class="settings-row">
+        <label><span data-text="language"></span><select id="language"></select></label>
+        <label><span data-text="appearance"></span><select id="theme"><option value="system" data-text="system"></option><option value="light" data-text="light"></option><option value="dark" data-text="dark"></option></select></label>
+      </div>
+      <label class="size-control"><span data-text="editorSize"></span>
+        <span class="size-row"><span class="size-mark small" aria-hidden="true">A</span><input id="editorSize" type="range" min="12" max="22" step="1"><span class="size-mark large" aria-hidden="true">A</span><output id="editorSizeValue" for="editorSize"></output></span>
+      </label>
+      <p id="storageUsage" class="hint storage-usage" aria-live="polite"></p>
+      <fieldset id="storageSettings" class="drive-settings">
+        <legend data-text="storageWhereLabel"></legend>
+        <p id="storageWhereText" class="storage-where" hidden></p>
+        <p id="browserWarning" class="hint storage-warning" data-text="browserStorageWarning" hidden></p>
+        <p id="folderDontEdit" class="hint" data-text="folderDontEdit" hidden></p>
+        <div class="folder-actions">
+          <button id="folderChoose" type="button" class="primary" data-text="folderChoose" hidden></button>
+          <button id="folderStop" type="button" class="secondary" data-text="folderStop" hidden></button>
+        </div>
+        <p id="folderLocationHint" class="hint" data-text="folderLocationHint" hidden></p>
+      </fieldset>
+      <fieldset id="driveSettings" class="drive-settings">
+        <legend data-text="connectCloud"></legend>
+        <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveSettingsDot" aria-hidden="true"></span> <span id="driveSettingsStatus" role="status"></span></p>
+        <p class="hint" data-text="driveFolderHelp"></p>
+        <div><button id="settingsAccountCloud" type="button" class="primary" data-text="driveConnect"></button></div>
+      </fieldset>
+      <fieldset id="installSettings" class="drive-settings" hidden>
+        <legend data-text="installApp"></legend>
+        <p class="hint" id="installHint" data-text="installIntro"></p>
+        <ul id="installWays" class="install-ways hint">
+          <li data-text="installWayChrome"></li>
+          <li data-text="installWayEdge"></li>
+          <li data-text="installWayAndroid"></li>
+          <li data-text="installWayIos"></li>
+          <li data-text="installWaySafari"></li>
+        </ul>
+        <div><button id="installApp" type="button" class="secondary" data-text="installAdd" hidden></button></div>
+      </fieldset>
+      <p class="dialog-error attention" role="status"></p>
+      <p id="appVersion" class="hint app-version"></p>
+      <div class="dialog-actions"><button id="setVault" data-text="close"></button></div>
+    </form>
+  </dialog>
+  <dialog id="welcomeDialog" aria-labelledby="welcomeHeading">
+    <form id="welcomeForm">
+      <span class="mark big" aria-hidden="true"><span class="disk"></span></span>
+      <h2 id="welcomeHeading" data-text="welcome"></h2>
+      <label><span data-text="displayName"></span><input id="welcomeName" maxlength="40" dir="auto" autocomplete="given-name" data-placeholder="displayNameHint"></label>
+      <label><span data-text="language"></span><select id="welcomeLanguage" aria-describedby="welcomeLanguageHint"></select></label>
+      <p id="welcomeLanguageHint" class="hint welcome-language-hint" data-text="welcomeLanguageHint"></p>
+      <div class="dialog-actions"><button type="button" id="welcomeSkip" data-text="skip"></button><button type="submit" id="welcomeContinue" class="primary" data-text="continue"></button></div>
+    </form>
+  </dialog>
+  <dialog id="welcomeStorage" aria-labelledby="welcomeStorageHeading">
+    <form method="dialog">
+      <h2 id="welcomeStorageHeading" data-text="welcomeStorage"></h2>
+      <p class="hint" data-text="cloudWelcome"></p>
+      <p id="welcomeBrowserWarning" class="storage-warning" data-text="browserStorageWarning" hidden></p>
+      <div class="dialog-actions welcome-actions"><button id="skipWelcome" type="button" data-text="deviceOnly"></button><button id="welcomeFolder" type="button" class="secondary" data-text="welcomeFolder" hidden></button><button id="welcomeCloud" type="button" class="primary" data-text="connectCloud"></button></div>
+    </form>
+  </dialog>
+  <dialog id="cloudAccountDialog" aria-labelledby="cloudAccountHeading">
+    <h2 id="cloudAccountHeading" data-text="connectCloud"></h2>
+    <p class="drive-status"><span class="status-label" data-text="statusLabel"></span> <span class="sync-dot" id="driveDot" aria-hidden="true"></span> <span id="driveStatus" role="status"></span></p>
+    <p id="driveUsage" class="hint" hidden></p>
+    <ul class="drive-help hint">
+      <li data-text="driveHelpFolder"></li>
+      <li data-text="driveHelpPrivacy"></li>
+      <li data-text="driveHelpAuto"></li>
+      <li data-text="driveHelpOffline"></li>
+    </ul>
+    <div id="driveAttachments" class="drive-attachments" hidden>
+      <p class="hint" data-text="attachmentsHelp"></p>
+      <div class="button-row">
+        <button id="keepAttachments" type="button" class="secondary" data-text="keepAttachments" aria-pressed="false"></button>
+        <button id="releaseSpace" type="button" class="secondary" data-text="releaseSpace"></button>
+      </div>
+    </div>
+    <div class="dialog-actions drive-actions">
+      <button id="driveConnect" type="button" class="primary" data-text="driveConnect"></button>
+      <button id="driveSyncNow" type="button" class="primary" data-text="driveSyncNow" hidden></button>
+      <button id="driveDisconnect" type="button" class="secondary" data-text="driveDisconnect" hidden></button>
+      <button id="driveDeleteSynced" type="button" class="secondary danger" data-text="driveDeleteSynced" hidden></button>
+      <button type="button" data-close data-text="close"></button>
+    </div>
+  </dialog>
+  <dialog id="driveDeleteDialog" aria-labelledby="driveDeleteHeading">
+    <h2 id="driveDeleteHeading" data-text="driveDeleteHeading"></h2>
+    <ul class="drive-help hint">
+      <li data-text="driveDeleteWhat"></li>
+      <li data-text="driveDeleteHere"></li>
+      <li data-text="driveDeleteOthers"></li>
+      <li data-text="driveDeleteAttachments"></li>
+      <li data-text="driveDeleteFinal"></li>
+    </ul>
+    <div class="dialog-actions">
+      <button id="driveDeleteConfirm" type="button" class="danger" data-text="driveDeleteConfirm"></button>
+      <button type="button" data-close data-text="cancel"></button>
+    </div>
+  </dialog>
+  <dialog id="selectionCaptureDialog" aria-labelledby="selectionCaptureHeading">
+    <form id="selectionCaptureForm">
+      <h2 id="selectionCaptureHeading" data-text="reviewCapture"></h2>
+      <label><span data-text="captureTitle"></span><input name="title" maxlength="300" required></label>
+      <label><span data-text="captureSource"></span><input name="source" type="url" readonly></label>
+      <label><span data-text="captureText"></span><textarea name="body" rows="7" maxlength="100000" required></textarea></label>
+      <p id="captureShortened" class="hint" data-text="captureShortened" hidden></p>
+      <p class="dialog-error attention" role="status"></p>
+      <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button class="primary" data-text="saveCapture"></button></div>
+    </form>
+  </dialog>
+  <dialog id="folderDialog" aria-labelledby="folderHeading">
+    <form id="folderForm">
+      <h2 id="folderHeading" data-text="createFolder"></h2>
+      <label><span data-text="folderName"></span><input id="folderName" maxlength="240" required dir="auto"></label>
+      <p class="dialog-error attention" role="status"></p>
+      <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button class="primary" data-text="create"></button></div>
+    </form>
+  </dialog>
+  <!-- Right-click (long press on a phone) on notes in the list -->
+  <div id="noteMenu" class="context-menu" role="menu" hidden></div>
+  <dialog id="shareFileDialog" aria-labelledby="shareFileName">
+    <form method="dialog">
+      <h2 id="shareFileName"></h2>
+      <p class="hint" data-text="shareFileHelp"></p>
+      <div class="dialog-actions"><button type="submit" data-text="close"></button><button id="shareFile" type="button" class="primary" data-text="shareFileOpen"></button></div>
+    </form>
+  </dialog>
+  <dialog id="askDialog" aria-labelledby="askHeading">
+    <form id="askForm">
+      <h2 id="askHeading"></h2>
+      <input id="askInput" maxlength="240" list="askOptions" required dir="auto">
+      <datalist id="askOptions"></datalist>
+      <div class="dialog-actions"><button type="button" data-close data-text="cancel"></button><button class="primary" data-text="menuApply"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>
+
