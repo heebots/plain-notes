@@ -48,7 +48,12 @@ try {
   });
   const token = drive.issue();
   await context.addInitScript(value => {
-    /** @type {any} */ (globalThis).__PLAIN_NOTES_TEST_TOKENS__ = {request: async () => value, signOut() {}};
+    // fresh() says whether the hour-long token is still good; the test makes it run out.
+    const g = /** @type {any} */ (globalThis);
+    g.__PLAIN_NOTES_TEST_TOKENS__ = {
+      request: async () => { g.tokenRequests = (g.tokenRequests || 0) + 1; g.tokenExpired = false; return value; },
+      fresh: () => g.tokenExpired ? '' : value, forget() {}, signOut() {},
+    };
     // The folder picker cannot be clicked in a test: use the browser's private file system instead.
     /** @type {any} */ (globalThis).__PLAIN_NOTES_TEST_FOLDER__ = true;
   }, token);
@@ -282,6 +287,23 @@ try {
   await page.waitForFunction(() => /Attachments: 1 ·/.test(document.querySelector('#storageUsage')?.textContent || ''));
   await page.keyboard.press('Escape');
   await wait('#storageLine', 'Saved on this device · Synced to Google Drive');
+  // The hour-long Google sign-in runs out: syncs on their own never open Google sign-in (on a
+  // phone that window closed the keyboard mid-word); one tap on Sync now renews it.
+  await page.evaluate(() => { const g = /** @type {any} */ (globalThis); g.tokenExpired = true; g.tokenRequests = 0; });
+  await page.locator('#list').getByText('Browser note').first().click();
+  await page.locator('#body').click();
+  await page.keyboard.type(' more');
+  await saved();
+  await wait('#syncBadgeText', 'Check sync');
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (globalThis).tokenRequests), 0);
+  await page.locator('#syncBadge').click();
+  await wait('#driveStatus', 'about once an hour');
+  await page.locator('#driveSyncNow').click();
+  await wait('#driveStatus', 'On · last synced');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (globalThis).tokenRequests), 1);
+  await page.locator('#cloudAccountDialog [data-close]').click();
+  await wait('#syncBadgeText', 'Synced');
 
   // Two tabs at once: a note written in one shows up in the other, and only one syncs at a time.
   const second = await context.newPage();
@@ -373,6 +395,51 @@ try {
   await page.locator('#noteMenu').getByText('Restore').click();
   await page.locator('#navigation button').first().click();
   await wait('#list', 'Packing');
+  // Opening a note does not select it; an action ends the selection.
+  await row('Packing').click();
+  assert.equal(await page.locator('#clearSelection').isVisible(), false);
+  await row('Browser note').click({modifiers: ['Control']});
+  await wait('#count', '2 selected');
+  await row('Packing').click({button: 'right'});
+  await page.locator('#noteMenu').getByText('Add to Favorites').click();
+  await wait('#message', 'Updated 2 notes.');
+  assert.equal(await page.locator('#clearSelection').isVisible(), false);
+  // The note's folder is picked from a menu, with "New folder…" at the end.
+  await row('Browser note').click();
+  assert.ok((await page.locator('#folder option').allTextContents()).includes('Trip'));
+  await page.locator('#folder').selectOption({label: 'New folder…'});
+  await page.locator('#folderDialog').waitFor({state: 'visible'});
+  await page.locator('#folderName').fill('Ideas');
+  await page.locator('#folderForm button.primary').click();
+  await page.waitForFunction(() => /** @type {HTMLSelectElement} */ (document.querySelector('#folder')).value === 'Ideas');
+  await wait('#list .note.is-active', 'Ideas');
+  await saved();
+  await wait('#folders', 'Ideas');
+  // Folders: rename (⋯ next to the folder), then delete it, keeping its note.
+  const facet = name => page.locator('#folders .facet-row').filter({hasText: name}).first();
+  await facet('Ideas').hover();
+  await facet('Ideas').locator('.facet-more').click();
+  await page.locator('#noteMenu').getByText('Rename folder…').click();
+  await page.locator('#renameInput').fill('Ideas 2');
+  await page.locator('#renameForm button.primary').click();
+  await page.waitForFunction(() => document.querySelector('#folders')?.textContent.includes('Ideas 2'));
+  assert.equal(await page.locator('#folder').inputValue(), 'Ideas 2');
+  await facet('Ideas 2').hover();
+  await facet('Ideas 2').locator('.facet-more').click();
+  await page.locator('#noteMenu').getByText('Delete folder, keep notes').click();
+  await page.waitForFunction(() => !document.querySelector('#folders')?.textContent.includes('Ideas'));
+  await wait('#message', 'Deleted the folder “Ideas 2”. 1 notes are now without a folder.');
+  assert.equal(await page.locator('#folder').inputValue(), '');
+  // Delete a folder with its notes: they go to Trash.
+  await facet('Trip').locator('.facet-more').click({force: true});
+  await page.locator('#noteMenu').getByText('Delete folder and its notes').click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('#list .note')].some(note => note.textContent.includes('Packing')));
+  await page.locator('#navigation button').nth(2).click();
+  await row('Packing').click({button: 'right'});
+  await page.locator('#noteMenu').getByText('Restore').click();
+  await page.locator('#navigation button').first().click();
+  await wait('#list', 'Packing');
+  await wait('#folders', 'Trip');
   // With sync off, the sync badge offers to turn it on and opens the sync window.
   await wait('#syncBadge', 'Sync with Google Drive');
   await page.locator('#syncBadge').click();

@@ -76,7 +76,6 @@
  "Write": "書く",
  "Choose <b>New note</b>. Notes save by themselves as you type. Use the toolbar for headings, lists, to-dos, colours and tables, or type shortcuts like <code>#</code> and <code>-</code>.": "<b>新規ノート</b>を選びます。ノートは入力するそばから自動で保存されます。ツールバーで見出し、リスト、チェックリスト、色、表を入れるか、<code>#</code> や <code>-</code> などのショートカットを使ってください。",
  "Organise": "整理する",
- "Use <b>+</b> next to Folders to make a folder, and add tags under the title. On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "フォルダーの横の <b>+</b> でフォルダを作り、タイトルの下にタグを付けます。パソコンでは <b>«</b> でメニューを、<b>‹</b> でノート一覧を折りたたんで広く使えます。",
  "Language and text size": "言語と文字サイズ",
  "Plain Notes starts in your device's language when it has it. To choose another of its 23 languages, use the menu on the first screen or in <b>Settings</b> (<b>Device language</b> follows the device again), and drag <b>Editor text size</b> from small to large.": "Plain Notes は端末の言語に対応していれば、その言語で起動します。23 言語からほかの言語を選ぶには、最初の画面か<b>設定</b>のメニューを使ってください（<b>デバイスの言語</b>を選ぶと、また端末に従います）。<b>編集画面の文字サイズ</b>は小から大まで変えられます。",
  "In Plain Notes, open <b>Settings</b>: at the bottom, <b>Use it as an app</b> shows how to install it in your browser (with an <b>Install as an app</b> button where the browser offers one). Plain Notes gets its own window and an icon, opens without internet, and updates itself; when a new version is ready it tells you and offers to reload.": "Plain Notes で<b>設定</b>を開くと、いちばん下の<b>アプリとして使う</b>にブラウザごとの方法があります（ブラウザが対応していれば<b>アプリとしてインストール</b>ボタンもあります）。Plain Notes は専用のウィンドウとアイコンを持ち、インターネットなしで開き、自動で更新されます。新しいバージョンの準備ができると知らせて、再読み込みを提案します。",
@@ -188,5 +187,6 @@
  "Open Plain Notes →": "Plain Notes を開く →",
  "How to install →": "インストール方法 →",
  "Set up sync →": "同期を設定 →",
- "Add the extension →": "拡張機能を追加 →"
+ "Add the extension →": "拡張機能を追加 →",
+ "Use <b>+</b> next to Folders to make a folder, and pick a note's folder or add tags under its title. <b>⋯</b> next to a folder or tag renames or deletes it (a folder can go with its notes, to Trash, or without them). On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "フォルダーの横の <b>+</b> でフォルダを作り、タイトルの下でノートのフォルダを選んだりタグを付けたりします。フォルダやタグの横の <b>⋯</b> で名前の変更や削除ができます（フォルダはノートごとゴミ箱に移すことも、ノートを残して削除することもできます）。パソコンでは <b>«</b> でメニューを、<b>‹</b> でノート一覧を折りたたんで広く使えます。"
 }

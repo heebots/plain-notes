@@ -92,3 +92,39 @@ test('folders are validated and survive reopening', async () => {
   await assert.rejects(vault.createFolder('bad\nname'), {status: 400});
   assert.deepEqual((await deviceVault(storage)).folders(), ['아이디어 / Ideas']);
 });
+
+test('folders can be renamed (joining an existing one) and deleted, keeping or trashing their notes', async () => {
+  const {storage, vault} = await memoryVault();
+  await vault.createFolder('Trip');
+  await vault.createFolder('Travel');
+  const a = await vault.create({title: 'A', folder: 'Trip'});
+  const b = await vault.create({title: 'B', folder: 'Travel'});
+  const renamed = await vault.renameFolder('Trip', 'Travel');
+  assert.deepEqual(renamed, {name: 'Travel', changed: 1});
+  assert.equal(vault.get(a.id).folder, 'Travel');
+  assert.deepEqual(vault.folders(), ['Travel']);
+  assert.equal(await storage.get('folders/' + (await import('../app/note-format.mjs')).sha256Hex('Trip') + '.json'), null);
+  // Delete, keeping the notes: they stay, without a folder.
+  await vault.createFolder('Work');
+  const c = await vault.create({title: 'C', folder: 'Work'});
+  assert.deepEqual(await vault.deleteFolder('Work', 'keep'), {changed: 1});
+  assert.equal(vault.get(c.id).folder, '');
+  assert.ok(!vault.folders().includes('Work'));
+  // Delete with the notes: they go to Trash, still in their folder, so restoring brings it back.
+  assert.deepEqual(await vault.deleteFolder('Travel', 'trash'), {changed: 2});
+  for (const id of [a.id, b.id]) assert.equal(vault.get(id).deleted, true);
+  assert.equal(vault.get(b.id).folder, 'Travel');
+  assert.deepEqual(vault.folders(), []);
+  await assert.rejects(vault.deleteFolder('Travel', 'everything'), {status: 400});
+});
+
+test('a tag can be renamed on every note, or removed from every note', async () => {
+  const {vault} = await memoryVault();
+  const a = await vault.create({title: 'A', tags: ['todo', 'home']});
+  const b = await vault.create({title: 'B', tags: ['home']});
+  assert.deepEqual(await vault.renameTag('todo', 'home'), {name: 'home', changed: 1});
+  assert.deepEqual(vault.get(a.id).tags, ['home']);
+  assert.deepEqual(await vault.renameTag('home', ''), {name: '', changed: 2});
+  assert.deepEqual(vault.get(a.id).tags, []);
+  assert.deepEqual(vault.get(b.id).tags, []);
+});

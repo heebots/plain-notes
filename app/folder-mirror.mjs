@@ -21,6 +21,8 @@ export function attachmentNames(vault) {
 }
 
 const SYSTEM = new Set(['attachments', 'trash']);
+/** Files written to the folder at the same time. */
+const WRITERS = 6;
 const textDecoder = new TextDecoder();
 
 /** A folder name for a Plain Notes folder that never clashes with Attachments or Trash. */
@@ -107,15 +109,29 @@ export function folderMirror(raw, vault) {
     return unique;
   }
 
+  /** Choosing a file name and claiming it happen one at a time, so two notes with the same
+   * title never take the same name; the writing itself runs several at once. */
+  let naming = Promise.resolve();
+  /** @template T @param {() => Promise<T>} fn @returns {Promise<T>} */
+  const oneAtATime = fn => { const result = naming.then(fn); naming = result.then(() => {}, () => {}); return result; };
+  /** A folder left empty by a note that moved or was deleted goes too (unless a Plain Notes folder
+   * keeps it, or the person put other files there). */
+  async function tidy(rel) {
+    const dir = rel.endsWith('/') ? rel.slice(0, -1) : rel.slice(0, rel.lastIndexOf('/'));
+    if (!dir || SYSTEM.has(dir.toLowerCase()) || used.has(dir + '/')) return;
+    if ([...used].some(other => other.startsWith(dir + '/'))) return;
+    await /** @type {any} */ (folder).removeDirectory(dir);
+  }
   async function mirror(path) {
     if (!(path.startsWith('notes/') || path.startsWith('files/') || path.startsWith('folders/'))) return;
     const info = await raw.info(path);
     const entry = index.get(path);
     if (!info) {
-      // Removed in Plain Notes (or by sync): remove the file too.
+      // Removed in Plain Notes (or by sync): remove the file too, and a folder left empty.
       if (entry) {
-        if (!entry.rel.endsWith('/')) await /** @type {any} */ (folder).remove(entry.rel);
         remember(path, null);
+        if (!entry.rel.endsWith('/')) await /** @type {any} */ (folder).remove(entry.rel);
+        await tidy(entry.rel);
       }
       return;
     }
@@ -135,16 +151,24 @@ export function folderMirror(raw, vault) {
     if (!bytes) return;
     // No note names this attachment yet: wait, so it is not saved under its hash.
     if (path.startsWith('files/') && !attachmentName(path.slice(6))) { unnamed.add(path); return; }
-    let rel = place(path, bytes);
-    // Never overwrite a file that is already in the folder but not Plain Notes' own.
-    if (!entry || entry.rel !== rel) {
-      const dot = rel.lastIndexOf('.'), slash = rel.lastIndexOf('/');
-      const [stem, ext] = dot > slash + 1 ? [rel.slice(0, dot), rel.slice(dot)] : [rel, ''];
-      for (let n = 2; await /** @type {any} */ (folder).exists(rel) && !used.has(rel); n++) rel = stem + ' (' + n + ')' + ext;
+    const rel = await oneAtATime(async () => {
+      let rel = place(path, bytes);
+      // Never overwrite a file that is already in the folder but not Plain Notes' own.
+      if (!entry || entry.rel !== rel) {
+        const dot = rel.lastIndexOf('.'), slash = rel.lastIndexOf('/');
+        const [stem, ext] = dot > slash + 1 ? [rel.slice(0, dot), rel.slice(dot)] : [rel, ''];
+        for (let n = 2; await /** @type {any} */ (folder).exists(rel) && !used.has(rel); n++) rel = stem + ' (' + n + ')' + ext;
+      }
+      remember(path, {rel, hash: info.hash});
+      return rel;
+    });
+    try {
+      await /** @type {any} */ (folder).write(rel, bytes);
+    } catch (error) {
+      remember(path, entry || null);
+      throw error;
     }
-    await /** @type {any} */ (folder).write(rel, bytes);
-    if (entry && entry.rel !== rel) await /** @type {any} */ (folder).remove(entry.rel);
-    remember(path, {rel, hash: info.hash});
+    if (entry && entry.rel !== rel) { await /** @type {any} */ (folder).remove(entry.rel); await tidy(entry.rel); }
     // Attachments are kept only in the folder from now on.
     if (path.startsWith('files/')) await raw.putStub(path, bytes.length, {folder: true});
     // A note now names attachments that were waiting: write them too.
@@ -161,13 +185,18 @@ export function folderMirror(raw, vault) {
   async function runPending() {
     if (!ready || !folder) return;
     await loadIndex();
-    const paths = [...pending];
+    // Notes and folders before attachments, so attachments find their names; several files are
+    // written at once (one at a time made writing a large collection take many minutes).
+    const paths = [...pending].sort((a, b) => Number(a.startsWith('files/')) - Number(b.startsWith('files/')));
     pending.clear();
-    let done = 0;
-    for (const path of paths) {
-      try { await mirror(path); } catch (error) { console.warn('Plain Notes could not save to the folder:', path, error); pending.add(path); }
-      if (paths.length > 20) report(++done, paths.length);
-    }
+    let done = 0, next = 0;
+    await Promise.all(Array.from({length: Math.min(WRITERS, paths.length)}, async () => {
+      while (next < paths.length) {
+        const path = paths[next++];
+        try { await mirror(path); } catch (error) { console.warn('Plain Notes could not save to the folder:', path, error); pending.add(path); }
+        if (paths.length > 20) report(++done, paths.length);
+      }
+    }));
     await saveIndex();
   }
   const schedule = () => {

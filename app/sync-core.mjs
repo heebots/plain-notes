@@ -312,7 +312,10 @@ export async function syncOnce(store, drive, options = {}) {
 
   // This device keeps every attachment: download placeholders a batch at a time.
   if (keepAttachments && store.stubs) {
-    const waiting = (await store.stubs()).filter(path => remote.get(path)).slice(0, 200);
+    const all = (await store.stubs()).filter(path => remote.get(path));
+    const waiting = all.slice(0, 200);
+    // More than one batch: the caller syncs again right away instead of at the next interval.
+    if (all.length > waiting.length) summary.attachmentsWaiting = all.length - waiting.length;
     await pool(waiting, parallel, async path => {
       try {
         const bytes = await download(path, /** @type {RemoteFile} */ (remote.get(path)));

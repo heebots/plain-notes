@@ -40,8 +40,10 @@ export function driveClient({token, base = 'https://www.googleapis.com', fetch: 
     const limit = timeout + Math.ceil(bytes / (256 * 1024)) * 1000;
     const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(limit) : undefined;
     let response;
+    // A sign-in problem is reported as one, not as being offline.
+    const authorization = 'Bearer ' + await token(false);
     try {
-      response = await fetcher(base + path, {...init, ...(signal ? {signal} : {}), headers: {...init.headers, Authorization: 'Bearer ' + await token(false)}});
+      response = await fetcher(base + path, {...init, ...(signal ? {signal} : {}), headers: {...init.headers, Authorization: authorization}});
     } catch (error) {
       const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
       // No network at all (not a slow answer): reported as offline rather than as a problem.

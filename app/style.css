@@ -86,6 +86,13 @@ a { color: var(--accent); }
 #addFolder { --button-padding: .1rem; min-height: 1.55rem; min-width: 1.65rem; color: var(--accent); padding-inline: .28rem; font-size: .98rem; }
 .facets { margin-bottom: .72rem; gap: .04rem; }
 .facet { --button-padding: .21rem; min-height: 1.72rem; }
+/* A folder or tag with its ⋯ button (rename, delete): shown on hover or focus, always on touch screens. */
+.facet-row { display: flex; align-items: center; gap: .1rem; }
+.facet-row .facet { flex: 1; min-width: 0; }
+.facet-more { --button-padding: .1rem; flex: none; min-width: 1.6rem; min-height: 1.6rem; color: var(--muted); opacity: 0; letter-spacing: .05em; }
+.facet-row:is(:hover, :focus-within) .facet-more, .facet-more[aria-expanded="true"] { opacity: 1; }
+@media (pointer: coarse) { .facet-more { opacity: 1; min-width: 2.2rem; min-height: 2.2rem; } }
+
 .drop-target { border-color: var(--accent); background: var(--selected); }
 .note[draggable="true"] { cursor: grab; }
 .note[draggable="true"]:active { cursor: grabbing; }
@@ -165,6 +172,8 @@ a { color: var(--accent); }
 .metadata input { background: transparent; border: 0; color: var(--metadata-ink); width: 8ch; max-width: min(20rem, 52vw); min-width: 4.1rem; padding: .15rem .14rem; field-sizing: content; border-radius: .25rem; }
 @supports (field-sizing: content) { .metadata input { width: auto; } }
 .metadata input::placeholder { color: var(--metadata-ink); }
+.metadata select { background: transparent; border: 0; color: var(--metadata-ink); font: inherit; padding: .15rem .14rem; border-radius: .25rem; max-width: min(16rem, 52vw); cursor: pointer; }
+.metadata select:not(:disabled):hover, .metadata select:focus { background: var(--selected); }
 .metadata input:not(:read-only):hover, .metadata input:not(:read-only):focus { background: var(--selected); }
 #folder::-webkit-calendar-picker-indicator { opacity: 0; }
 #folder:hover::-webkit-calendar-picker-indicator, #folder:focus::-webkit-calendar-picker-indicator { opacity: 1; }

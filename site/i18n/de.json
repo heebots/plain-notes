@@ -76,7 +76,6 @@
  "Write": "Schreiben",
  "Choose <b>New note</b>. Notes save by themselves as you type. Use the toolbar for headings, lists, to-dos, colours and tables, or type shortcuts like <code>#</code> and <code>-</code>.": "Wähle <b>Neue Notiz</b>. Notizen speichern sich beim Tippen von selbst. Nutze die Werkzeugleiste für Überschriften, Listen, Checklisten, Farben und Tabellen oder Kürzel wie <code>#</code> und <code>-</code>.",
  "Organise": "Ordnen",
- "Use <b>+</b> next to Folders to make a folder, and add tags under the title. On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "Mit <b>+</b> neben Ordner legst du einen Ordner an, Tags fügst du unter dem Titel hinzu. Am Computer klappt <b>«</b> das Menü und <b>‹</b> die Notizliste ein, um Platz zu schaffen.",
  "Language and text size": "Sprache und Schriftgröße",
  "Plain Notes starts in your device's language when it has it. To choose another of its 23 languages, use the menu on the first screen or in <b>Settings</b> (<b>Device language</b> follows the device again), and drag <b>Editor text size</b> from small to large.": "Plain Notes startet in der Sprache deines Geräts, wenn es sie hat. Um eine andere seiner 23 Sprachen zu wählen, nutze das Menü auf dem ersten Bildschirm oder in den <b>Einstellungen</b> (<b>Gerätesprache</b> folgt wieder dem Gerät). Die <b>Schriftgröße im Editor</b> reicht von klein bis groß.",
  "In Plain Notes, open <b>Settings</b>: at the bottom, <b>Use it as an app</b> shows how to install it in your browser (with an <b>Install as an app</b> button where the browser offers one). Plain Notes gets its own window and an icon, opens without internet, and updates itself; when a new version is ready it tells you and offers to reload.": "Öffne in Plain Notes die <b>Einstellungen</b>: Ganz unten zeigt <b>Als App verwenden</b>, wie es in deinem Browser geht (mit einer Schaltfläche <b>Als App installieren</b>, wenn dein Browser sie anbietet). Plain Notes bekommt dann ein eigenes Fenster und Symbol, öffnet sich ohne Internet und aktualisiert sich selbst: Wenn eine neue Version bereitsteht, sagt es Bescheid und bietet an, neu zu laden.",
@@ -188,5 +187,6 @@
  "Open Plain Notes →": "Plain Notes öffnen →",
  "How to install →": "So installierst du es →",
  "Set up sync →": "Synchronisierung einrichten →",
- "Add the extension →": "Erweiterung hinzufügen →"
+ "Add the extension →": "Erweiterung hinzufügen →",
+ "Use <b>+</b> next to Folders to make a folder, and pick a note's folder or add tags under its title. <b>⋯</b> next to a folder or tag renames or deletes it (a folder can go with its notes, to Trash, or without them). On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "Mit <b>+</b> neben Ordner legst du einen Ordner an; unter dem Titel wählst du den Ordner einer Notiz oder fügst Tags hinzu. <b>⋯</b> neben einem Ordner oder Tag benennt ihn um oder löscht ihn (ein Ordner kann mit seinen Notizen in den Papierkorb gehen oder ohne sie gelöscht werden). Am Computer klappt <b>«</b> das Menü und <b>‹</b> die Notizliste ein, um Platz zu schaffen."
 }

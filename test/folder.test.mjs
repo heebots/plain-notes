@@ -130,3 +130,29 @@ test('stop using the folder, then choose it again: its files are taken back, not
   assert.equal((await pc.storage.info('files/' + photo.hash)).folder, true, 'the attachment is kept only in the folder again');
   assert.equal(text(await pc.vault.readFile(photo.hash)), 'a photo');
 });
+
+test('renaming or deleting a folder leaves no empty folder behind; same titles get unique names when written together', async () => {
+  const folder = fakeFolder();
+  const pc = await computer(folder);
+  await pc.vault.createFolder('Trip');
+  const notes = [];
+  for (let i = 0; i < 8; i++) notes.push(await pc.vault.create({title: 'Packing', body: 'list ' + i, folder: 'Trip'}));
+  await pc.mirror.settle();
+  const tripFiles = folder.tree().filter(path => path.startsWith('Trip/') && path.endsWith('.md'));
+  assert.equal(new Set(tripFiles).size, 8, 'eight files, none overwritten');
+  await pc.vault.renameFolder('Trip', 'Travel');
+  await pc.mirror.settle();
+  assert.ok(!folder.tree().some(path => path.startsWith('Trip/')), 'the old folder is gone');
+  assert.equal(folder.tree().filter(path => path.startsWith('Travel/') && path.endsWith('.md')).length, 8);
+  await pc.vault.deleteFolder('Travel', 'trash');
+  await pc.mirror.settle();
+  assert.ok(!folder.tree().some(path => path.startsWith('Travel/')));
+  assert.equal(folder.tree().filter(path => path.startsWith('Trash/') && path.endsWith('.md')).length, 8);
+  // A folder the person also keeps their own files in is left alone.
+  await pc.vault.createFolder('Mine');
+  await pc.mirror.settle();
+  await (await folder.getDirectoryHandle('Mine')).getFileHandle('own.txt', {create: true});
+  await pc.vault.deleteFolder('Mine', 'keep');
+  await pc.mirror.settle();
+  assert.ok(folder.tree().includes('Mine/own.txt'));
+});

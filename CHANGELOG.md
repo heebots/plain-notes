@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-alpha.38
+
+- **Typing on a phone is no longer interrupted.** Once the hour-long Google sign-in ran out, every automatic sync (a few seconds after each edit) tried to renew it with a Google window over the app, which closed the keyboard mid-word. Automatic syncs now never open Google sign-in: the sync status shows **Check sync**, and one tap on **Sync now** renews it. A sign-in problem is no longer shown as being offline.
+- **Opening a note no longer selects it.** Selection (Ctrl or Shift click, a long press) is for acting on several notes, and ends once the action is done; a menu opened on one note does not leave it selected. Ctrl-click after opening a note selects both.
+- **Folders and tags can be renamed and deleted:** the **⋯** next to each (or a right-click) offers Rename, Delete folder (keeping its notes) and Delete folder and its notes (to Trash, restorable). Renaming to an existing name joins the two.
+- **A note's folder is picked from a menu**, with **New folder…** at the end. Typing a folder name saved every half-typed name, which left notes and folders in two places.
+- **Notes folder on a computer, faster:** files are written six at a time, folders are opened once instead of for every file, and with Drive sync every attachment is fetched in back-to-back batches instead of 200 per sync. A folder left empty by a rename or delete is removed (unless it holds the person's own files), so it does not come back.
+
 ## 0.5.0-alpha.37
 
 - **The website in six languages:** English, Korean, Japanese, Simplified Chinese, Spanish and German. The site opens in English; the 🌐 menu at the top switches language. Translated privacy policies say that the English text is the reference. The English pages stay the only source: translations live in `site/i18n/`, and a test fails when English text has no translation.

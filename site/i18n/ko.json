@@ -76,7 +76,6 @@
  "Write": "쓰기",
  "Choose <b>New note</b>. Notes save by themselves as you type. Use the toolbar for headings, lists, to-dos, colours and tables, or type shortcuts like <code>#</code> and <code>-</code>.": "<b>새 노트</b>를 누르세요. 노트는 입력하는 대로 저장됩니다. 도구 막대로 제목, 목록, 할 일, 색, 표를 넣거나 <code>#</code>, <code>-</code> 같은 단축 입력을 쓰세요.",
  "Organise": "정리하기",
- "Use <b>+</b> next to Folders to make a folder, and add tags under the title. On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "폴더 옆 <b>+</b>로 폴더를 만들고, 제목 아래에 태그를 붙이세요. 컴퓨터에서는 <b>«</b>로 메뉴를, <b>‹</b>로 노트 목록을 접어 공간을 넓힐 수 있습니다.",
  "Language and text size": "언어와 글자 크기",
  "Plain Notes starts in your device's language when it has it. To choose another of its 23 languages, use the menu on the first screen or in <b>Settings</b> (<b>Device language</b> follows the device again), and drag <b>Editor text size</b> from small to large.": "Plain Notes는 기기 언어를 지원하면 그 언어로 시작합니다. 23개 언어 중 다른 언어를 쓰려면 첫 화면이나 <b>설정</b>의 메뉴에서 고르세요(<b>기기 언어</b>를 고르면 다시 기기를 따릅니다). <b>편집기 글자 크기</b>는 작게에서 크게까지 조절할 수 있습니다.",
  "In Plain Notes, open <b>Settings</b>: at the bottom, <b>Use it as an app</b> shows how to install it in your browser (with an <b>Install as an app</b> button where the browser offers one). Plain Notes gets its own window and an icon, opens without internet, and updates itself; when a new version is ready it tells you and offers to reload.": "Plain Notes에서 <b>설정</b>을 여세요. 맨 아래 <b>앱처럼 사용하기</b>에 브라우저별 설치 방법이 나옵니다(브라우저가 지원하면 <b>앱으로 설치</b> 버튼도 있습니다). Plain Notes가 자체 창과 아이콘을 갖고, 인터넷 없이 열리며, 스스로 업데이트됩니다. 새 버전이 준비되면 알려 주고 새로고침을 제안합니다.",
@@ -188,5 +187,6 @@
  "Open Plain Notes →": "Plain Notes 열기 →",
  "How to install →": "설치 방법 →",
  "Set up sync →": "동기화 설정 →",
- "Add the extension →": "확장 프로그램 추가 →"
+ "Add the extension →": "확장 프로그램 추가 →",
+ "Use <b>+</b> next to Folders to make a folder, and pick a note's folder or add tags under its title. <b>⋯</b> next to a folder or tag renames or deletes it (a folder can go with its notes, to Trash, or without them). On a computer, <b>«</b> folds the menu and <b>‹</b> folds the note list to give you more room.": "폴더 옆 <b>+</b>로 폴더를 만들고, 제목 아래에서 노트의 폴더를 고르거나 태그를 붙이세요. 폴더나 태그 옆 <b>⋯</b>로 이름을 바꾸거나 삭제할 수 있습니다(폴더는 노트와 함께 휴지통으로 보내거나, 노트는 남기고 지울 수 있습니다). 컴퓨터에서는 <b>«</b>로 메뉴를, <b>‹</b>로 노트 목록을 접어 공간을 넓힐 수 있습니다."
 }

@@ -101,8 +101,7 @@
             <h1 id="printTitle" class="print-only"></h1>
             <input id="title" data-placeholder="untitled" maxlength="300" autocomplete="off">
             <div class="metadata">
-              <label><span data-text="folder"></span><input id="folder" maxlength="240" list="folderOptions" data-placeholder="noFolder"></label>
-              <datalist id="folderOptions"></datalist>
+              <label><span data-text="folder"></span><select id="folder"></select></label>
               <label><span data-text="tags"></span><input id="tagInput" data-placeholder="emptyTags" maxlength="8100"></label>
               <a id="source" target="_blank" rel="noreferrer noopener" hidden data-text="original"></a>
             </div>
@@ -341,7 +340,16 @@
       <div class="dialog-actions"><button type="button" data-close data-text="close"></button><button class="primary" data-text="create"></button></div>
     </form>
   </dialog>
-  <!-- Right-click (long press on a phone) on notes in the list -->
+  <dialog id="renameDialog" aria-labelledby="renameHeading">
+    <form id="renameForm">
+      <h2 id="renameHeading"></h2>
+      <label><span id="renameLabel"></span><input id="renameInput" maxlength="240" required dir="auto"></label>
+      <p id="renameHint" class="hint" hidden></p>
+      <p class="dialog-error attention" role="status"></p>
+      <div class="dialog-actions"><button type="button" data-close data-text="cancel"></button><button class="primary" data-text="rename"></button></div>
+    </form>
+  </dialog>
+  <!-- Right-click (long press on a phone) on notes in the list, or on a folder or tag -->
   <div id="noteMenu" class="context-menu" role="menu" hidden></div>
   <dialog id="shareFileDialog" aria-labelledby="shareFileName">
     <form method="dialog">
