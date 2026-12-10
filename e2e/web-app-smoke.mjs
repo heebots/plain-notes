@@ -411,8 +411,9 @@ try {
   await page.locator('#folderDialog').waitFor({state: 'visible'});
   await page.locator('#folderName').fill('Ideas');
   await page.locator('#folderForm button.primary').click();
+  await page.waitForFunction(() => /** @type {HTMLSelectElement} */ (document.querySelector('#folder')).value === 'Ideas');
+  await wait('#list .note.is-active', 'Ideas');
   await saved();
-  assert.equal(await page.locator('#folder').inputValue(), 'Ideas');
   await wait('#folders', 'Ideas');
   // Folders: rename (⋯ next to the folder), then delete it, keeping its note.
   const facet = name => page.locator('#folders .facet-row').filter({hasText: name}).first();
