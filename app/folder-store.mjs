@@ -7,11 +7,19 @@ export function folderStore(root) {
     const parts = rel.split('/').filter(Boolean);
     return {dirs: parts.slice(0, -1), name: parts.at(-1) || ''};
   };
+  /** Folders already opened, by path: writing many files no longer opens each folder again. */
+  const opened = new Map();
   async function directory(parts, create) {
+    const key = parts.join('/');
+    const known = opened.get(key);
+    if (known) return known;
     let dir = root;
     for (const part of parts) dir = await dir.getDirectoryHandle(part, {create});
+    opened.set(key, dir);
     return dir;
   }
+  /** A folder was removed: forget it and everything in it. */
+  const forget = key => { for (const other of [...opened.keys()]) if (other === key || other.startsWith(key + '/')) opened.delete(other); };
   return {
     get name() { return root.name || ''; },
     handle: root,
@@ -26,10 +34,18 @@ export function folderStore(root) {
     /** @param {string} rel @param {Uint8Array} bytes */
     async write(rel, bytes) {
       const {dirs, name} = split(rel);
-      const file = await (await directory(dirs, true)).getFileHandle(name, {create: true});
-      const writable = await file.createWritable();
-      await writable.write(bytes);
-      await writable.close();
+      const put = async () => {
+        const file = await (await directory(dirs, true)).getFileHandle(name, {create: true});
+        const writable = await file.createWritable();
+        await writable.write(bytes);
+        await writable.close();
+      };
+      // A folder removed outside Plain Notes since it was opened: open it again, once.
+      try { await put(); } catch (error) {
+        if (/** @type {any} */ (error)?.name !== 'NotFoundError' || !dirs.length) throw error;
+        forget(dirs[0]);
+        await put();
+      }
     },
     /** @param {string} rel @returns {Promise<Uint8Array | null>} */
     async read(rel) {
@@ -59,6 +75,7 @@ export function folderStore(root) {
       try {
         const {dirs, name} = split(rel);
         await (await directory(dirs, false)).removeEntry(name);
+        forget([...dirs, name].join('/'));
       } catch { /* Not empty, or already gone. */ }
     },
     /** @param {string} rel */

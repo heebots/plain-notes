@@ -312,6 +312,51 @@ export async function deviceVault(storage, {fetchMissing} = {}) {
       folders.add(name);
       return name;
     },
+    /** Rename a folder: its notes (in Trash too) move to the new name, which may be an existing folder. */
+    async renameFolder(from, to) {
+      const old = folderName(from), name = folderName(to);
+      let changed = 0;
+      if (old !== name) {
+        for (const note of [...notes.values()]) {
+          if (note.folder !== old || note.fileConflict) continue;
+          await writeUpdate(note, {folder: name});
+          changed++;
+        }
+        if (folders.has(old)) { await storage.delete('folders/' + sha256Hex(old) + '.json'); folders.delete(old); }
+      }
+      await this.createFolder(name);
+      return {name, changed};
+    },
+    /**
+     * Delete a folder. Its notes either stay, without a folder ('keep'), or go to Trash with it
+     * ('trash': restoring a note brings the folder back).
+     */
+    async deleteFolder(value, notesTo = 'keep') {
+      const name = folderName(value);
+      if (!['keep', 'trash'].includes(notesTo)) throw problem(400, 'Choose what happens to the notes');
+      let changed = 0;
+      for (const note of [...notes.values()]) {
+        if (note.folder !== name || note.fileConflict) continue;
+        if (notesTo === 'trash') { if (note.deleted) continue; await writeUpdate(note, {deleted: true}); }
+        else await writeUpdate(note, {folder: ''});
+        changed++;
+      }
+      if (folders.has(name)) { await storage.delete('folders/' + sha256Hex(name) + '.json'); folders.delete(name); }
+      return {changed};
+    },
+    /** Rename a tag on every note, or remove it from every note (to: ''). */
+    async renameTag(from, to = '') {
+      const old = String(from ?? '').trim(), name = String(to ?? '').trim().slice(0, 80);
+      if (!old) throw problem(400, 'Enter a tag');
+      let changed = 0;
+      for (const note of [...notes.values()]) {
+        if (!note.tags.includes(old) || note.fileConflict) continue;
+        const tags = [...new Set(note.tags.map(tag => tag === old ? name : tag).filter(Boolean))];
+        await writeUpdate(note, {tags});
+        changed++;
+      }
+      return {name, changed};
+    },
     async applyToNotes({ids, action, value}) {
       if (!Array.isArray(ids) || !ids.length) throw problem(400, 'Select between 1 and 10,000 valid notes');
       if (!['favorites', 'unfavorite', 'trash', 'restore', 'deleteForever', 'folder', 'tag'].includes(action)) throw problem(400, 'Unknown note action');
@@ -501,9 +546,15 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
   const drive = () => driveClient({
     ...(driveBase ? {base: driveBase} : {}),
     token: async force => {
-      // A refused or expired token is dropped here, so a failed quiet renewal leaves none behind
-      // and the next Sync now asks Google in the open.
-      if (force || (/** @type {any} */ (tokens).fresh && !(/** @type {any} */ (tokens).fresh()))) { /** @type {any} */ (tokens).forget?.(); accessToken = ''; }
+      const web = /** @type {any} */ (tokens);
+      // A refused or expired token is dropped here.
+      if (force || (web.fresh && !web.fresh())) { web.forget?.(); accessToken = ''; }
+      if (!accessToken && web.fresh) accessToken = web.fresh();
+      // Syncs run on their own (after edits, every minute, on return to the app) and never open
+      // Google sign-in: in a browser that is a window over the app, which on a phone closes the
+      // keyboard mid-sentence. Without a valid token the sync stops and asks for one tap on
+      // "Check sync" (Sync now gets a new token, in the open, from that tap).
+      if (!accessToken && web.fresh) throw Object.assign(new Error('Google needs you to confirm sign-in. Choose Sync now.'), {status: 401, signIn: true});
       if (!accessToken) accessToken = await tokens.request(false);
       return accessToken;
     },
@@ -521,13 +572,15 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
       // Changes from another device count as activity: more may follow soon.
       const summary = status.summary || {};
       if (summary.downloaded || summary.deletedHere || summary.conflicts) lastActivity = Date.now();
+      // Attachments still to download (a notes folder keeps every one): the next batch now.
+      if (summary.attachmentsWaiting) again = true;
       channel?.postMessage({type: 'synced', status});
       /** @type {any} */ (window).dispatchEvent(new CustomEvent('plain-notes-synced', {detail: status.summary}));
     } catch (error) {
       // Google could not be reached at all (no network, even if the device says it is online,
       // as Safari can in airplane mode): offline, not a sync problem. Cleared by the next sync.
       const offline = Boolean(error.offline) || (error.status === 503 && /Could not reach Google/.test(error.message || ''));
-      status = offline ? {...status, lastError: '', offline: true} : {...status, lastError: error.message, offline: false};
+      status = offline ? {...status, lastError: '', offline: true} : {...status, lastError: error.message, offline: false, signIn: Boolean(error.signIn)};
       // The Drive folder is gone: this device stops syncing, as when disconnecting.
       if (error.vaultGone) {
         await storage.meta('driveConnected', null);
@@ -623,6 +676,9 @@ export async function startDeviceBackend({storage, tokens, driveBase, device = '
     if (p === '/api/trash' && method === 'GET') return json(vault.trashSnapshot(vault.list('', true)));
     if (p === '/api/trash' && method === 'DELETE') { const result = await vault.emptyTrash((await body()).revision); touch(); return json(result); }
     if (p === '/api/folders' && method === 'POST') { const name = await vault.createFolder((await body()).name); touch(); return json({name}, 201); }
+    if (p === '/api/folders/rename' && method === 'POST') { const {from, to} = await body(); const result = await vault.renameFolder(from, to); touch(); return json(result); }
+    if (p === '/api/folders/delete' && method === 'POST') { const {name, notes} = await body(); const result = await vault.deleteFolder(name, notes); touch(); return json(result); }
+    if (p === '/api/tags/rename' && method === 'POST') { const {from, to} = await body(); const result = await vault.renameTag(from, to); touch(); return json(result); }
     if (/^\/api\/notes\/[a-f0-9-]{36}\/history/.test(p)) return method === 'GET' ? json({revisions: []}) : json({error: 'History is available on the computer.'}, 404);
     const id = p.match(/^\/api\/notes\/([a-f0-9-]{36}|copy-[a-f0-9]{32})$/)?.[1];
     if (id && method === 'GET') return json(vault.get(id));

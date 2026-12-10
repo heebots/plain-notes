@@ -4,7 +4,7 @@ import { webLink } from './rich-format.mjs';
 
 /**
  * @typedef {{
- * title: HTMLInputElement, folder: HTMLInputElement, search: HTMLInputElement,
+ * title: HTMLInputElement, folder: HTMLSelectElement, search: HTMLInputElement,
  * tagInput: HTMLInputElement,
  * displayName: HTMLInputElement, welcomeName: HTMLInputElement, folderName: HTMLInputElement,
  * importInput: HTMLInputElement, folderInput: HTMLInputElement, attachmentInput: HTMLInputElement, imageInput: HTMLInputElement,
@@ -18,6 +18,7 @@ import { webLink } from './rich-format.mjs';
  * settingsDialog: HTMLDialogElement, cloudAccountDialog: HTMLDialogElement, emptyTrash: HTMLButtonElement,
  * selectionCaptureDialog: HTMLDialogElement, selectionCaptureForm: HTMLFormElement,
  * welcomeDialog: HTMLDialogElement, welcomeStorage: HTMLDialogElement, folderDialog: HTMLDialogElement,
+ * renameDialog: HTMLDialogElement, renameForm: HTMLFormElement, renameInput: HTMLInputElement,
  * settingsForm: HTMLFormElement, welcomeForm: HTMLFormElement, folderForm: HTMLFormElement,
  * driveConnect: HTMLButtonElement, driveSyncNow: HTMLButtonElement, driveDisconnect: HTMLButtonElement, driveDeleteSynced: HTMLButtonElement, folderChoose: HTMLButtonElement, folderStop: HTMLButtonElement, phoneStatus: HTMLElement, welcomeLanguage: HTMLSelectElement, shareFileDialog: HTMLDialogElement
  * }} Controls
@@ -108,6 +109,8 @@ function size(bytes) {
   return new Intl.NumberFormat(language, {style: 'unit', unit, maximumFractionDigits: value < 10 ? 1 : 0}).format(value);
 }
 const t = (key, n) => (strings[language]?.[key] || strings.en[key] || key).replace('{n}', n === undefined ? '' : typeof n === 'string' ? n : new Intl.NumberFormat(language).format(n));
+/** A text with a {name} (a folder or tag) and, if given, a {n}. */
+const tn = (key, name, n) => t(key, n).replace('{name}', name);
 const explain = (key, n) => { $('message').textContent = t(key, n); };
 function failed(error) {
   const text = t('failed') + ' · ' + error.message;
@@ -316,7 +319,8 @@ function updateCreatedDate() {
 function updateEditorActions() {
   if (!active) return;
   const editable = !active.deleted && !active.fileConflict && !locked;
-  for (const id of /** @type {const} */ (['title', 'folder', 'tagInput'])) $(id).readOnly = !editable;
+  for (const id of /** @type {const} */ (['title', 'tagInput'])) $(id).readOnly = !editable;
+  $('folder').disabled = !editable;
   $('body').contentEditable = String(editable);
   $('body').setAttribute('aria-readonly', String(!editable));
   for (const control of $('format').querySelectorAll('button, select, input')) control.toggleAttribute('disabled', !editable);
@@ -364,7 +368,7 @@ function display(note) {
     return;
   }
   $('title').value = note.title;
-  $('folder').value = note.folder;
+  fillFolderChoices(note.folder);
   $('tagInput').value = note.tags.join(', ');
   draftBody = note.body;
   $('source').hidden = !note.source;
@@ -385,9 +389,9 @@ function syncWorkspaceScroll() {
 }
 function displayCreatedNote(note) {
   checkedNotes.clear();
-  checkedNotes.add(note.id);
   selectionAnchor = note.id;
   display(note);
+  highlight();
 }
 function changes() {
   dirty = true;
@@ -632,6 +636,8 @@ async function applyDrop(ids, action, value) {
   await run(async () => {
     explain('busy');
     const result = await api('notes/batch', {method: 'POST', data: {ids, action, value}});
+    checkedNotes.clear();
+    selectionAnchor = '';
     if (ids.includes(active?.id)) {
       try {
         const note = await api('notes/' + active.id);
@@ -649,9 +655,16 @@ async function applyDrop(ids, action, value) {
 // Right-clicking a note outside the selection selects just that note first, as in a file manager.
 const noteMenu = $('noteMenu');
 let longPressAt = 0;
-const closeNoteMenu = () => { noteMenu.hidden = true; };
+/** The menu selected its note itself (it was not selected before): dismissing the menu unselects it. */
+let menuSelectedNote = false;
+const closeNoteMenu = (dismissed = true) => {
+  if (noteMenu.hidden) return;
+  noteMenu.hidden = true;
+  if (dismissed && menuSelectedNote) { checkedNotes.clear(); highlight(); }
+  menuSelectedNote = false;
+};
 function selectedIds(id) {
-  if (!checkedNotes.has(id)) { checkedNotes.clear(); selectionAnchor = ''; selectNote(id, true); }
+  if (!checkedNotes.has(id)) { checkedNotes.clear(); selectionAnchor = ''; selectNote(id, true); menuSelectedNote = true; }
   return visibleNotes.filter(note => checkedNotes.has(note.id) && !note.fileConflict).map(note => note.id);
 }
 function deleteForeverMany(ids) {
@@ -683,13 +696,17 @@ function openNoteMenu(id, x, y) {
     : [['menuTrash', () => void applyDrop(ids, 'trash'), 'danger'],
       notes.every(note => note.favorite) ? ['menuUnfavorite', () => void applyDrop(ids, 'unfavorite')] : ['menuFavorite', () => void applyDrop(ids, 'favorites')],
       ['menuFolder', () => askAndApply('folder', ids)], ['menuTag', () => askAndApply('tag', ids)], ['exportNotes', () => openExport(ids)]];
+  showMenu(items, x, y);
+}
+/** @param {Array<[string, () => void, string?]>} items */
+function showMenu(items, x, y) {
   noteMenu.replaceChildren(...items.map(([key, action, kind]) => {
     const item = document.createElement('button');
     item.type = 'button';
     item.setAttribute('role', 'menuitem');
     item.textContent = t(key);
     if (kind) item.className = kind;
-    item.onclick = () => { closeNoteMenu(); action(); };
+    item.onclick = () => { closeNoteMenu(false); action(); };
     return item;
   }));
   noteMenu.hidden = false;
@@ -728,8 +745,8 @@ $('list').addEventListener('pointermove', event => {
 $('list').addEventListener('click', event => { if (pressed) { pressed = false; event.preventDefault(); event.stopPropagation(); } }, true);
 document.addEventListener('pointerdown', event => { if (!noteMenu.hidden && !(event.target instanceof Node && noteMenu.contains(event.target))) closeNoteMenu(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !noteMenu.hidden) closeNoteMenu(); });
-for (const type of ['resize', 'blur']) addEventListener(type, closeNoteMenu);
-$('list').addEventListener('scroll', closeNoteMenu);
+for (const type of ['resize', 'blur']) addEventListener(type, () => closeNoteMenu());
+$('list').addEventListener('scroll', () => closeNoteMenu());
 // Delete in the list: the selected notes go to Trash (in Trash: deleted forever, after asking).
 $('list').addEventListener('keydown', event => {
   if (event.key !== 'Delete' || locked) return;
@@ -774,10 +791,19 @@ function renderList(notes, issues, savedFolders) {
       const button = navigationButton(kind === 'tag' ? '#' : '›', value, () => void navigate(kind, value), 'facet');
       button.setAttribute('aria-pressed', String(selected(kind, value)));
       dropTarget(button, kind, value);
-      return button;
+      // Rename or delete: the ⋯ button, a right-click, or a long press on a phone.
+      const row = document.createElement('div');
+      row.className = 'facet-row';
+      const more = makeButton('⋯', event => { const box = more.getBoundingClientRect(); openFacetMenu(kind, value, box.left, box.bottom); event.stopPropagation(); }, 'facet-more');
+      more.setAttribute('aria-label', tn(kind === 'tag' ? 'tagActions' : 'folderActions', value));
+      more.title = more.getAttribute('aria-label');
+      button.addEventListener('contextmenu', event => { event.preventDefault(); openFacetMenu(kind, value, event.clientX, event.clientY); });
+      row.append(button, more);
+      return row;
     }));
   }
-  $('folderOptions').replaceChildren(...folderNames.map(value => Object.assign(document.createElement('option'), {value})));
+  folderChoices = folderNames;
+  if (active) fillFolderChoices($('folder').value);
   $('listHeading').textContent = view.value || t(view.kind);
   $('issues').hidden = !issues.length;
   $('issues').textContent = t('issues', issues.length);
@@ -791,6 +817,8 @@ function renderList(notes, issues, savedFolders) {
     const button = makeButton('', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) {
         if (event.shiftKey && !selectionAnchor && visibleIds.has(active?.id)) selectionAnchor = active.id;
+        // Ctrl-click after opening a note: the open note joins the selection, as in a file manager.
+        if (!checkedNotes.size && active && active.id !== note.id && visibleIds.has(active.id)) checkedNotes.add(active.id);
         selectNote(note.id, event.shiftKey || !checkedNotes.has(note.id), event.shiftKey);
         return;
       }
@@ -798,10 +826,13 @@ function renderList(notes, issues, savedFolders) {
         mobilePane('editor');
         return;
       }
+      // Opening a note shows it as the open one; it does not select it. Selection (Ctrl or Shift
+      // click, a long press) is only for acting on several notes, and ends with the action.
       void run(async () => {
         display(await api('notes/' + note.id));
         checkedNotes.clear();
-        selectNote(note.id, true);
+        selectionAnchor = note.id;
+        highlight();
         if (matchMedia('(max-width: 760px)').matches) $('workspace').scrollTop = 0;
       });
     }, 'note');
@@ -1325,7 +1356,29 @@ function applyPanes() {
 }
 $('toggleSidebar').onclick = () => { preference('sidebarPane', preference('sidebarPane') === 'rail' ? 'full' : 'rail'); applyPanes(); };
 $('toggleList').onclick = () => { preference('listPane', preference('listPane') === 'rail' ? 'full' : 'rail'); applyPanes(); };
+/** Folder names for the note's folder menu, kept from the last list. */
+let folderChoices = [];
+const NEW_FOLDER = '\u0000new';
+// The note's folder is chosen from a menu (typing a name saved every half-typed name as a folder).
+function fillFolderChoices(current) {
+  const names = [...new Set([...folderChoices, ...(current ? [current] : [])])].sort((a, b) => a.localeCompare(b, language));
+  $('folder').replaceChildren(new Option(t('noFolder'), ''), ...names.map(name => new Option(name, name)), new Option(t('newFolderChoice'), NEW_FOLDER));
+  $('folder').value = current || '';
+  $('folder').dataset.current = current || '';
+}
+/** Whether the folder window creates a folder for the open note (from its folder menu). */
+let folderForNote = false;
+$('folder').addEventListener('change', () => {
+  if ($('folder').value !== NEW_FOLDER) { $('folder').dataset.current = $('folder').value; changes(); return; }
+  $('folder').value = $('folder').dataset.current || '';
+  folderForNote = true;
+  $('folderForm').reset();
+  $('folderDialog').showModal();
+  $('folderName').focus();
+});
+$('folderDialog').addEventListener('close', () => { folderForNote = false; });
 $('addFolder').onclick = () => {
+  folderForNote = false;
   $('folderForm').reset();
   $('folderDialog').showModal();
   $('folderName').focus();
@@ -1334,16 +1387,98 @@ $('folderForm').onsubmit = event => {
   event.preventDefault();
   const name = $('folderName').value.trim();
   if (!name) { $('folderName').focus(); return; }
+  const forNote = folderForNote && active && !active.deleted;
   void run(async () => {
     const folder = await api('folders', {method: 'POST', data: {name}});
     $('folderDialog').close();
+    if (forNote) {
+      folderChoices = [...new Set([...folderChoices, folder.name])];
+      fillFolderChoices(folder.name);
+      changes();
+      await flush();
+      await refresh();
+      return;
+    }
     view = {kind: 'folder', value: folder.name};
     $('search').value = '';
     if (active?.folder !== folder.name) display(null);
     await refresh();
   });
 };
-for (const id of ['title', 'folder', 'tagInput']) $(id).addEventListener('input', changes);
+// Folders and tags in the menu: rename, delete (a folder: keeping its notes, or with them).
+function openFacetMenu(kind, value, x, y) {
+  if (locked) return;
+  closeNoteMenu();
+  /** @type {Array<[string, () => void, string?]>} */
+  const items = kind === 'folder'
+    ? [['renameFolder', () => askRename('folder', value)], ['deleteFolderKeep', () => deleteFolder(value, 'keep')], ['deleteFolderNotes', () => deleteFolder(value, 'trash'), 'danger']]
+    : [['renameTag', () => askRename('tag', value)], ['deleteTag', () => deleteTag(value), 'danger']];
+  showMenu(items, x, y);
+}
+function askRename(kind, value) {
+  $('renameHeading').textContent = t(kind === 'folder' ? 'renameFolder' : 'renameTag').replace(/\s*…$/, '');
+  $('renameLabel').textContent = t(kind === 'folder' ? 'folderName' : 'tagName');
+  $('renameInput').value = value;
+  $('renameInput').maxLength = kind === 'folder' ? 240 : 80;
+  const others = kind === 'folder' ? folderChoices : [...new Set(collection.flatMap(note => note.tags))];
+  $('renameHint').hidden = true;
+  $('renameInput').oninput = () => {
+    const next = $('renameInput').value.trim();
+    // Renaming to a name already in use joins the two.
+    $('renameHint').hidden = !next || next === value || !others.includes(next);
+    $('renameHint').textContent = tn(kind === 'folder' ? 'renameFolderMerge' : 'renameTagMerge', next);
+  };
+  $('renameForm').onsubmit = event => {
+    event.preventDefault();
+    const next = $('renameInput').value.trim();
+    if (!next) return;
+    $('renameDialog').close();
+    if (next === value) return;
+    void run(async () => {
+      const result = await api(kind === 'folder' ? 'folders/rename' : 'tags/rename', {method: 'POST', data: {from: value, to: next}});
+      if (selected(kind, value)) view = {kind, value: result.name};
+      await reopenActive();
+      await refresh();
+      $('message').textContent = t('batchUpdated', result.changed);
+    });
+  };
+  $('renameDialog').showModal();
+  $('renameInput').select();
+}
+function deleteFolder(name, notesTo) {
+  const count = collection.filter(note => note.folder === name).length;
+  const question = notesTo === 'trash' ? tn('confirmDeleteFolderNotes', name, count) : tn('confirmDeleteFolderKeep', name, count);
+  if (!window.confirm(question)) return;
+  void run(async () => {
+    const result = await api('folders/delete', {method: 'POST', data: {name, notes: notesTo}});
+    if (selected('folder', name)) view = {kind: 'all', value: ''};
+    await reopenActive();
+    await refresh();
+    $('message').textContent = tn(notesTo === 'trash' ? 'folderDeletedNotes' : 'folderDeleted', name, result.changed);
+  });
+}
+function deleteTag(name) {
+  if (!window.confirm(tn('confirmDeleteTag', name))) return;
+  void run(async () => {
+    const result = await api('tags/rename', {method: 'POST', data: {from: name, to: ''}});
+    if (selected('tag', name)) view = {kind: 'all', value: ''};
+    await reopenActive();
+    await refresh();
+    $('message').textContent = t('batchUpdated', result.changed);
+  });
+}
+/** The open note after a change to many notes: shown again as it is now (or closed if it went to Trash). */
+async function reopenActive() {
+  if (!active) return;
+  try {
+    const note = await api('notes/' + active.id);
+    display(note.deleted && view.kind !== 'trash' ? null : note);
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    display(null);
+  }
+}
+for (const id of ['title', 'tagInput']) $(id).addEventListener('input', changes);
 $('body').addEventListener('beforeinput', event => { if (event.target === $('body')) typeAfterMark(event); });
 $('body').addEventListener('input', event => {
   if (event.target !== $('body')) return;
@@ -1691,15 +1826,17 @@ for (const id of /** @type {const} */ (['importInput', 'folderInput'])) $(id).on
 // Export: the selected notes, one folder, or everything, in the chosen format. With Google
 // Drive sync on, the full backup is already in Drive; the window says so.
 const exportScope = () => /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="exportScope"]:checked'))?.value || 'all';
+/** The selected notes, or else the open note. */
+const selectionOrOpen = () => checkedNotes.size ? [...checkedNotes] : active && !active.deleted && !active.fileConflict ? [active.id] : [];
 function exportIds() {
   const scope = exportScope();
-  if (scope === 'selected') return [...checkedNotes];
+  if (scope === 'selected') return selectionOrOpen();
   if (scope === 'folder') return collection.filter(note => note.folder === $('exportFolder').value && !note.fileConflict).map(note => note.id);
   return null;
 }
 function updateExportDialog() {
-  $('exportSelectedLabel').textContent = t('exportScopeSelected', checkedNotes.size);
-  $('exportScopeSelected').disabled = !checkedNotes.size;
+  $('exportSelectedLabel').textContent = t('exportScopeSelected', selectionOrOpen().length);
+  $('exportScopeSelected').disabled = !selectionOrOpen().length;
   $('exportFolder').disabled = exportScope() !== 'folder';
   $('exportScopeFolder').disabled = !$('exportFolder').options.length;
   const ids = exportIds();
@@ -1940,6 +2077,8 @@ function driveText(state) {
     if (!state.lastSync) return t('driveFirstSync') + (progress ? ' ' + progress : '');
     return progress || t('driveSyncing');
   }
+  // The hour-long Google sign-in ran out: one tap on Sync now renews it (never asked on its own).
+  if (state.lastError && state.signIn) return t('driveSignInAgain');
   if (state.lastError) return tx('driveProblem', state.lastError.replace(/\.?$/, '.'));
   // Attachments this device only had as placeholders, from a Drive copy since deleted.
   const unavailable = (state.summary?.unavailable ? ' ' + t('driveUnavailable', state.summary.unavailable) : '')
