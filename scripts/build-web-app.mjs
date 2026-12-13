@@ -82,22 +82,48 @@ self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(name => name.startsWith('plain-notes-') && name !== CACHE).map(name => caches.delete(name))))
     .then(() => self.clients.claim()));
 });
+// A file of this version missing from its cache (the browser dropped part of it, or a download
+// was cut off) is downloaded again in the background, so the next opening needs no network.
+let healed = false;
+async function heal() {
+  if (healed) return;
+  healed = true;
+  const cache = await caches.open(CACHE);
+  for (const [url, hash] of CORE) {
+    if (await cache.match(key(url, hash))) continue;
+    try {
+      const response = await fetch(url, {cache: 'no-cache'});
+      if (response.ok) await cache.put(key(url, hash), response);
+    } catch { healed = false; return; }
+  }
+}
+/** How long a file not in the cache may take from the network before an older copy is used. */
+const PATIENCE = 4000;
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   // Only this app's own files; Google sign-in and Drive always go to the network.
   if (event.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(new URL('./', location.href).pathname)) return;
+  const navigate = event.request.mode === 'navigate';
+  if (navigate) event.waitUntil(heal().catch(() => null));
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(event.request, {ignoreSearch: true});
     if (hit) return hit;
-    try {
-      const response = await fetch(event.request);
+    const network = fetch(event.request).then(async response => {
       const lazy = LAZY.get(url.origin + url.pathname);
       if (lazy && response.ok) await cache.put(key(url.origin + url.pathname, lazy), response.clone());
       return response;
-    } catch {
-      return event.request.mode === 'navigate' ? (await cache.match('./', {ignoreSearch: true})) || Response.error() : Response.error();
-    }
+    });
+    // Not in this version's cache: a copy from any cache (an earlier version, or the app page for
+    // any address inside the app) is the fallback. On a connection that is up but barely moving,
+    // the network can take minutes to give up; the app opens from the fallback after a few seconds.
+    const fallback = (await caches.match(event.request, {ignoreSearch: true}))
+      || (navigate ? (await cache.match('./', {ignoreSearch: true})) || (await caches.match('./', {ignoreSearch: true})) : undefined);
+    if (!fallback) return network.catch(() => Response.error());
+    return Promise.race([
+      network.then(response => response.ok ? response : fallback, () => fallback),
+      new Promise(resolve => setTimeout(() => resolve(fallback), PATIENCE)),
+    ]);
   })());
 });
 `);
